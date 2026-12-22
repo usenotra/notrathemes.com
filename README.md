@@ -62,7 +62,7 @@ bun run build               # the gallery, prerendered
 
 The live demos at `notrathemes.com/demo/<name>` are a second, static Vercel project, `notra-themes-demos`. After a theme or `content/demo` changes, a maintainer rebuilds them with `bun run demos` and deploys `.demos/`; `scripts/build-demos.ts` has the commands.
 
- The live gallery counts page views, installs, copied commands and opened demos in [Databuddy](https://www.databuddy.cc). It loads no tracking script, sends no visitor ID and stores nothing in the browser (`apps/gallery/src/utils/analytics.ts`). Without `NEXT_PUBLIC_DATABUDDY_CLIENT_ID`, as in forks and local builds, it sends nothing.
+ The live gallery uses [Notra web analytics](https://docs.usenotra.com/analytics/web-analytics), which sets no cookies and stores nothing in the browser. It only loads when `NEXT_PUBLIC_NOTRA_WEB_KEY` is set, so forks and local builds send nothing.
 
 ## License
 

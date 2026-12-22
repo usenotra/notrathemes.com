@@ -20,5 +20,5 @@ export const MODE_STORAGE_KEY = "notrathemes-mode";
 export const DEMO_MODE_STORAGE_KEY = "notra-theme";
 
 export const PRIVACY_URL = "https://www.usenotra.com/privacy";
-/** Only set for the live site. Without it, nothing is counted. */
-export const DATABUDDY_CLIENT_ID = process.env.NEXT_PUBLIC_DATABUDDY_CLIENT_ID;
+/** Notra web analytics. Only set for the live site, so forks don't load it. */
+export const NOTRA_WEB_KEY = process.env.NEXT_PUBLIC_NOTRA_WEB_KEY;

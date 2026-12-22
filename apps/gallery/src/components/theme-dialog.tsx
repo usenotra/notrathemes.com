@@ -16,7 +16,6 @@ import {
 } from "@/constants/site";
 import { useMode } from "@/hooks/use-mode";
 import type { Mode, ThemeSummary } from "@/types/gallery";
-import { track } from "@/utils/analytics";
 
 const PAGE_OPTIONS = [
   { value: "blog", label: "Blog" },
@@ -38,8 +37,7 @@ interface ThemeDialogProps {
 }
 
 /** The demos share this origin, so they open in the mode you were looking at. */
-function openDemo(theme: string, mode: Mode) {
-  track({ name: "theme_demo_opened", theme });
+function openDemoIn(mode: Mode) {
   localStorage.setItem(DEMO_MODE_STORAGE_KEY, mode);
 }
 
@@ -123,7 +121,7 @@ export function ThemeDialog({ theme, onClose }: ThemeDialogProps) {
                 Every site starts with this theme. To switch back, set this in
                 blog.json:
               </p>
-              <CopyCommand command={theme.snippet} theme={theme.id} />
+              <CopyCommand command={theme.snippet} />
             </div>
           ) : (
             <>
@@ -131,9 +129,6 @@ export function ThemeDialog({ theme, onClose }: ThemeDialogProps) {
                 <ButtonLink
                   className="w-full"
                   href={`${INSTALL_URL}/${theme.id}`}
-                  onClick={() =>
-                    track({ name: "theme_install_clicked", theme: theme.id })
-                  }
                 >
                   Install in Notra
                 </ButtonLink>
@@ -146,7 +141,7 @@ export function ThemeDialog({ theme, onClose }: ThemeDialogProps) {
                 <p className={`${LABEL} pl-5`}>
                   Or run this in your site's repository
                 </p>
-                <CopyCommand command={theme.install} theme={theme.id} />
+                <CopyCommand command={theme.install} />
               </div>
             </>
           )}
@@ -154,7 +149,7 @@ export function ThemeDialog({ theme, onClose }: ThemeDialogProps) {
             <ButtonLink
               aria-label={`Open the ${theme.title} demo in a new tab`}
               href={demo}
-              onClick={() => openDemo(theme.id, mode ?? siteMode)}
+              onClick={() => openDemoIn(mode ?? siteMode)}
               rel="noopener"
               target="_blank"
               variant="light"
@@ -194,7 +189,7 @@ export function ThemeDialog({ theme, onClose }: ThemeDialogProps) {
             aria-label={`Open the ${theme.title} demo in a new tab`}
             className="block"
             href={demo}
-            onClick={() => openDemo(theme.id, mode ?? siteMode)}
+            onClick={() => openDemoIn(mode ?? siteMode)}
             rel="noopener"
             target="_blank"
           >
