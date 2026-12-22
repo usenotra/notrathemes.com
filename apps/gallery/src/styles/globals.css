@@ -324,6 +324,11 @@
     background: #ffffff0d;
   }
 
+  /* Solid on a wash, so its dots don't show through. */
+  .dark .wash .command {
+    background: #2f2849;
+  }
+
   .command code {
     flex: 1;
     min-width: 0;
