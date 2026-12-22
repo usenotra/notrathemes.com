@@ -19,6 +19,15 @@ const config: NextConfig = {
   transpilePackages: ["@notra-themes/core"],
   // next build can't run TypeScript 7. `bun run check-types` runs tsc instead.
   typescript: { ignoreBuildErrors: true },
+  rewrites() {
+    // The themes' live demos, a static project of their own. See scripts/build-demos.ts.
+    return Promise.resolve([
+      {
+        source: "/demo/:path*",
+        destination: "https://notra-themes-demos.vercel.app/demo/:path*",
+      },
+    ]);
+  },
   headers() {
     // Dev needs eval for Fast Refresh, so the headers only apply to builds.
     if (process.env.NODE_ENV !== "production") {

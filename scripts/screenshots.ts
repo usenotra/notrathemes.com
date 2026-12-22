@@ -15,19 +15,16 @@ import { spawn } from "node:child_process";
 import { mkdir, stat } from "node:fs/promises";
 import { join } from "node:path";
 
-import { SHOT_MODES, SHOT_PAGES } from "@notra-themes/core/constants/theme";
-import type { ShotPage } from "@notra-themes/core/types/theme";
+import {
+  SHOT_MODES,
+  SHOT_PAGES,
+  SHOT_PATHS,
+} from "@notra-themes/core/constants/theme";
 import { buildRegistry } from "@notra-themes/core/utils/registry";
 
 import { REPO_PATHS } from "./paths";
 
 const VIEWPORT = { width: 1280, height: 1120 };
-const PATHS: Record<ShotPage, string> = {
-  blog: "/blog",
-  changelog: "/changelog",
-  post: "/blog/how-google-picks-links-in-ai-overviews-and-ai-mode",
-  blocks: "/blog/every-block-a-notra-post-can-use",
-};
 const START_TIMEOUT_MS = 120_000;
 
 const args = process.argv.slice(2);
@@ -106,13 +103,13 @@ try {
         });
         const page = await context.newPage();
         for (const shot of SHOT_PAGES) {
-          const response = await page.goto(`${origin}${PATHS[shot]}`, {
+          const response = await page.goto(`${origin}${SHOT_PATHS[shot]}`, {
             waitUntil: "load",
           });
           // A renamed demo post would otherwise leave a 404 page in the gallery.
           if (!response?.ok()) {
             throw new Error(
-              `${theme.id}: ${PATHS[shot]} returned ${response?.status()}`
+              `${theme.id}: ${SHOT_PATHS[shot]} returned ${response?.status()}`
             );
           }
           await page.evaluate(() => document.fonts.ready);

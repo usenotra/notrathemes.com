@@ -34,4 +34,11 @@ export const INSTALL_URL = "https://app.usenotra.com/themes/install";
 
 /** Pages and modes every theme has a screenshot of, in apps/gallery/public/shots/<id>/. */
 export const SHOT_PAGES = ["blog", "changelog", "post", "blocks"] as const;
+/** Where each of those pages is on a theme's demo site. */
+export const SHOT_PATHS = {
+  blog: "/blog",
+  changelog: "/changelog",
+  post: "/blog/how-google-picks-links-in-ai-overviews-and-ai-mode",
+  blocks: "/blog/every-block-a-notra-post-can-use",
+} as const satisfies Record<(typeof SHOT_PAGES)[number], string>;
 export const SHOT_MODES = ["light", "dark"] as const;
