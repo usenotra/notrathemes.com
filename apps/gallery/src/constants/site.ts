@@ -16,3 +16,5 @@ export const DOCS_HOOKS_URL =
   "https://www.usenotra.com/docs/sites/customize/design#styling-hooks";
 
 export const MODE_STORAGE_KEY = "notrathemes-mode";
+/** Where Notra Sites keeps the reader's light or dark choice. */
+export const DEMO_MODE_STORAGE_KEY = "notra-theme";

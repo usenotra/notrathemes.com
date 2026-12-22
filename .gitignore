@@ -9,6 +9,7 @@ node_modules
 
 .vercel
 .next
+.demos
 next-env.d.ts
 dist
 

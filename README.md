@@ -58,7 +58,11 @@ bun run build               # the gallery, prerendered
 
 ## Deploying
 
-`apps/gallery/vercel.json` holds the Vercel settings. The gallery sends no analytics and loads nothing from other origins.
+`apps/gallery/vercel.json` holds the Vercel settings.
+
+The live demos at `notrathemes.com/demo/<name>` are a second, static Vercel project, `notra-themes-demos`. After a theme or `content/demo` changes, a maintainer rebuilds them with `bun run demos` and deploys `.demos/`; `scripts/build-demos.ts` has the commands.
+
+ The gallery sends no analytics and loads nothing from other origins.
 
 ## License
 

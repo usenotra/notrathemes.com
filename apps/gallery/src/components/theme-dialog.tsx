@@ -1,5 +1,6 @@
 "use client";
 
+import { SHOT_PATHS } from "@notra-themes/core/constants/theme";
 import type { ShotPage } from "@notra-themes/core/types/theme";
 import { useLayoutEffect, useRef, useState } from "react";
 
@@ -8,7 +9,11 @@ import { CopyCommand } from "@/components/copy-command";
 import { CloseIcon, ExternalIcon } from "@/components/icons";
 import { SegmentedControl } from "@/components/segmented-control/components/segmented-control";
 import { ThemePreview } from "@/components/theme-preview";
-import { GITHUB_REPO, INSTALL_URL } from "@/constants/site";
+import {
+  DEMO_MODE_STORAGE_KEY,
+  GITHUB_REPO,
+  INSTALL_URL,
+} from "@/constants/site";
 import { useMode } from "@/hooks/use-mode";
 import type { Mode, ThemeSummary } from "@/types/gallery";
 
@@ -31,6 +36,11 @@ interface ThemeDialogProps {
   onClose: () => void;
 }
 
+/** The demos share this origin, so they open in the mode you were looking at. */
+function openDemoIn(mode: Mode) {
+  localStorage.setItem(DEMO_MODE_STORAGE_KEY, mode);
+}
+
 /** One theme over the gallery: its pages in light and dark, and how to install it. Fits the screen without scrolling. */
 export function ThemeDialog({ theme, onClose }: ThemeDialogProps) {
   const [closing, setClosing] = useState(false);
@@ -41,6 +51,7 @@ export function ThemeDialog({ theme, onClose }: ThemeDialogProps) {
   // Start on the page the card shows, so the screenshot carries over.
   const [page, setPage] = useState<ShotPage>("blog");
   const source = `${GITHUB_REPO}/tree/main/registry/${theme.id}`;
+  const demo = `/demo/${theme.id}${SHOT_PATHS[page]}`;
   const titleId = `theme-${theme.id}-title`;
 
   // A /themes/<id> page renders the dialog open, so it shows before hydration.
@@ -136,8 +147,9 @@ export function ThemeDialog({ theme, onClose }: ThemeDialogProps) {
           )}
           <div className="mt-auto grid grid-cols-2 gap-3 max-lg:hidden">
             <ButtonLink
-              aria-label={`Open the ${page} screenshot at full size in a new tab`}
-              href={`/shots/${theme.id}/${page}-${mode ?? siteMode}.jpg`}
+              aria-label={`Open the ${theme.title} demo in a new tab`}
+              href={demo}
+              onClick={() => openDemoIn(mode ?? siteMode)}
               rel="noopener"
               target="_blank"
               variant="light"
@@ -173,12 +185,21 @@ export function ThemeDialog({ theme, onClose }: ThemeDialogProps) {
               value={mode ?? siteMode}
             />
           </div>
-          <ThemePreview
-            id={theme.id}
-            mode={mode ?? siteMode}
-            page={page}
-            title={theme.title}
-          />
+          <a
+            aria-label={`Open the ${theme.title} demo in a new tab`}
+            className="block"
+            href={demo}
+            onClick={() => openDemoIn(mode ?? siteMode)}
+            rel="noopener"
+            target="_blank"
+          >
+            <ThemePreview
+              id={theme.id}
+              mode={mode ?? siteMode}
+              page={page}
+              title={theme.title}
+            />
+          </a>
         </section>
       </div>
       {/* Behind the panel and after it, so focus starts in the panel. */}
