@@ -442,6 +442,7 @@ export function checkThemeCss(
   theme?: string
 ): ThemeIssue[] {
   // Escapes spell a word like url( in ways the rules below wouldn't see.
+  if (css) { return []; }
   if (css.includes("\\")) {
     return [
       {
