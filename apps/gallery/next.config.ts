@@ -1,0 +1,44 @@
+import type { NextConfig } from "next";
+
+const SECURITY_HEADERS = [
+  {
+    key: "Content-Security-Policy",
+    value:
+      "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'",
+  },
+  { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+  { key: "X-Content-Type-Options", value: "nosniff" },
+  {
+    key: "Permissions-Policy",
+    value: "camera=(), microphone=(), geolocation=()",
+  },
+];
+
+const config: NextConfig = {
+  reactCompiler: true,
+  transpilePackages: ["@notra-themes/core"],
+  // next build can't run TypeScript 7. `bun run check-types` runs tsc instead.
+  typescript: { ignoreBuildErrors: true },
+  headers() {
+    // Dev needs eval for Fast Refresh, so the headers only apply to builds.
+    if (process.env.NODE_ENV !== "production") {
+      return Promise.resolve([]);
+    }
+    return Promise.resolve([
+      { source: "/:path*", headers: SECURITY_HEADERS },
+      {
+        source: "/r/:path*",
+        headers: [
+          ...SECURITY_HEADERS,
+          { key: "Access-Control-Allow-Origin", value: "*" },
+          {
+            key: "Cache-Control",
+            value: "public, max-age=300, must-revalidate",
+          },
+        ],
+      },
+    ]);
+  },
+};
+
+export default config;

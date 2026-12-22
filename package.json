@@ -1,0 +1,35 @@
+{
+  "name": "notra-themes",
+  "private": true,
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "type": "module",
+  "scripts": {
+    "dev": "bun run registry:build && bun scripts/fetch-font.ts && bun run --cwd apps/gallery dev",
+    "build": "bun run --cwd apps/gallery build",
+    "check": "ultracite check && bun run themes:check && bun run registry:check && bun run previews:check && bun run shots:check && bun run check-types",
+    "check-types": "tsc --noEmit && bun run --cwd apps/gallery check-types",
+    "format": "ultracite fix",
+    "test": "bun test tests",
+    "themes:check": "bun scripts/check-theme.ts",
+    "registry:build": "bun scripts/build-registry.ts",
+    "registry:check": "bun scripts/build-registry.ts --check",
+    "previews:sync": "bun scripts/sync-previews.ts",
+    "previews:check": "bun scripts/sync-previews.ts --check",
+    "shots": "bun scripts/screenshots.ts",
+    "shots:check": "bun scripts/screenshots.ts --check"
+  },
+  "devDependencies": {
+    "@notra-themes/core": "workspace:*",
+    "@types/node": "24.13.6",
+    "bun-types": "1.4.5",
+    "oxfmt": "0.64.0",
+    "oxlint": "1.82.0",
+    "playwright": "1.61.1",
+    "typescript": "7.0.2",
+    "ultracite": "7.10.8"
+  },
+  "packageManager": "bun@1.4.5"
+}

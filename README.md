@@ -1,0 +1,67 @@
+# Notra Themes
+
+Minimal, open source themes for [Notra Sites](https://www.usenotra.com/sites) blogs and changelogs, and the gallery at [notrathemes.com](https://notrathemes.com).
+
+| Theme | For |
+| --- | --- |
+| [Plain](registry/plain) | Text first. One narrow column and posts as a dated list. |
+| [Essay](registry/essay) | A serif reading theme on warm paper. |
+| [Console](registry/console) | Monospace everywhere, like a well-kept README. |
+| [Ledger](registry/ledger) | An editorial grid with big headings and square images. |
+| [Studio](registry/studio) | Warm and calm, with posts as filled panels. |
+| [Margin](registry/margin) | A research journal: sans headings, serif text, dates in the margin. |
+| [Starter](registry/starter) | A blank theme to build your own on. |
+
+## Use a theme
+
+- **In the dashboard:** open a theme on [notrathemes.com](https://notrathemes.com) and choose **Install in Notra**. Notra adds it to your site on a new branch, so you can preview it before you publish.
+- **In your site's repository:** run `npx notra themes add <name>`. It copies the theme to `themes/<name>/` and sets `"theme": "./themes/<name>"` in `blog.json`.
+
+A theme sets colors, fonts and CSS. Your `blog.json` keeps your brand color, logo, layouts and navigation, and your own CSS loads after the theme.
+
+## Add your theme
+
+Themes come from the community. Read [CONTRIBUTING.md](CONTRIBUTING.md), then open a pull request with your folder in `registry/`. Once it's merged, it's in the gallery and `npx notra themes add` can install it.
+
+## How it works
+
+```
+registry/<name>/     a theme: theme.json, *.css and README.md
+registry/registry.json   the gallery's list: title, audience, author
+content/demo/        the Notra blog and changelog every preview shows
+previews/<name>/     generated: the demo site with the theme selected
+apps/gallery/        notrathemes.com (Next.js, Tailwind v4)
+packages/core/       the schema and CSS checks, the registry build
+schemas/theme.json   the theme.json schema Notra Sites uses
+scripts/             check-theme, build-registry, sync-previews, screenshots
+```
+
+`bun run registry:build` turns each theme into `notrathemes.com/r/<name>.json`: the files a site gets and where they go. The dashboard install and `npx notra themes add` both read it. `notrathemes.com/r/index.json` lists every theme.
+
+The renderer, the `theme` setting and the theme hooks are part of Notra Sites. See [Build a theme](https://www.usenotra.com/docs/sites/customize/build-a-theme) in the docs.
+
+## Commands
+
+Use Bun 1.4.5.
+
+```sh
+bun install
+bun run dev                 # the gallery on http://127.0.0.1:3470
+bun run check               # lint, format, theme checks, generated files, types
+bun run test
+bun run format
+bun run registry:build      # /r/*.json and the gallery's theme data
+bun run previews:sync       # previews/<name>/ from content/demo and registry/
+bun run shots <name>        # screenshots for the gallery
+bun run build               # the gallery, prerendered
+```
+
+## Deploying
+
+`apps/gallery/vercel.json` holds the Vercel settings. The gallery sends no analytics and loads nothing from other origins.
+
+## License
+
+[MIT](LICENSE). Notra and the Notra logo are trademarks of Notra; the themes are yours to use, change and share.
+
+The gallery's display font, [Satoshi](https://www.fontshare.com/fonts/satoshi), has its own [license](https://www.fontshare.com/licenses/itf-ffl) and isn't part of this repository. The build downloads it from Fontshare.

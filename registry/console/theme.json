@@ -1,0 +1,30 @@
+{
+  "$schema": "https://usenotra.com/schemas/theme.json",
+  "name": "console",
+  "version": "1.0.0",
+  "description": "Monospace everywhere, square corners and dashed rules, like a well-kept README.",
+  "tokens": {
+    "light": {
+      "background": "#FAFAF9",
+      "foreground": "#1A1A1A",
+      "card": "#FFFFFF",
+      "muted": "#F0F0EF",
+      "muted-foreground": "#6E6E6E",
+      "border": "#DCDCDA"
+    },
+    "dark": {
+      "background": "#0C0C0C",
+      "foreground": "#D9D9D9",
+      "card": "#111111",
+      "muted": "#1A1A1A",
+      "muted-foreground": "#7D7D7D",
+      "border": "#2A2A2A"
+    },
+    "fonts": {
+      "body": "ui-monospace, \"SF Mono\", \"Cascadia Code\", \"JetBrains Mono\", Menlo, Consolas, monospace",
+      "heading": "ui-monospace, \"SF Mono\", \"Cascadia Code\", \"JetBrains Mono\", Menlo, Consolas, monospace",
+      "code": "ui-monospace, \"SF Mono\", \"Cascadia Code\", \"JetBrains Mono\", Menlo, Consolas, monospace"
+    },
+    "headingWeight": 600
+  }
+}

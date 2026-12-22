@@ -1,0 +1,38 @@
+{
+  "$schema": "https://usenotra.com/schemas/theme.json",
+  "name": "starter",
+  "version": "1.0.0",
+  "description": "A blank theme on shadcn/ui token names. Paste in your own design system.",
+  "tokens": {
+    "light": {
+      "background": "#FFFFFF",
+      "foreground": "#09090B",
+      "card": "#FFFFFF",
+      "muted": "#F4F4F5",
+      "muted-foreground": "#71717A",
+      "border": "#E4E4E7",
+      "success": "#16A34A",
+      "warning": "#D97706",
+      "info": "#2563EB",
+      "destructive": "#DC2626"
+    },
+    "dark": {
+      "background": "#09090B",
+      "foreground": "#FAFAFA",
+      "card": "#0F0F11",
+      "muted": "#27272A",
+      "muted-foreground": "#A1A1AA",
+      "border": "#27272A",
+      "success": "#4ADE80",
+      "warning": "#FBBF24",
+      "info": "#60A5FA",
+      "destructive": "#F87171"
+    },
+    "fonts": {
+      "body": "\"Inter Variable\", \"Inter\", ui-sans-serif, system-ui, sans-serif",
+      "heading": "\"Inter Variable\", \"Inter\", ui-sans-serif, system-ui, sans-serif",
+      "code": "ui-monospace, \"SF Mono\", Menlo, Consolas, monospace"
+    },
+    "headingWeight": 600
+  }
+}

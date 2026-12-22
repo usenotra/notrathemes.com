@@ -1,0 +1,359 @@
+/*
+ * Studio: warm and calm. Warm off-black or paper surfaces, headings in a
+ * light weight and posts as filled panels with the image flush on top.
+ */
+
+:where(html[data-notra-theme="studio"]) {
+  & #navbar {
+    background: var(--page-background);
+    backdrop-filter: none;
+  }
+
+  & [data-site-areas] a[aria-current="page"] {
+    background: transparent;
+    color: var(--foreground);
+  }
+
+  & #topbar-cta-button > a {
+    border-radius: 999px;
+  }
+
+  &
+    :is(
+      .btn,
+      .post-tag,
+      .changelog-version,
+      .image-outline:not([data-notra-image="avatar"]),
+      .post-placeholder,
+      .code-block,
+      .callout,
+      .card,
+      .page-actions-copy-button,
+      .page-actions-menu-button
+    ) {
+    border-radius: 0.25rem;
+  }
+
+  & #page-title {
+    letter-spacing: -0.025em;
+  }
+
+  & [data-area-hero] > div {
+    padding-top: 3.5rem;
+    padding-bottom: 1rem;
+  }
+
+  & [data-area-hero] #page-title {
+    font-size: clamp(2.25rem, 4.5vw, 3rem);
+    line-height: 1.1;
+  }
+
+  & [data-page-description] {
+    font-size: 1rem;
+  }
+
+  /* Posts as filled panels. */
+  & .blog-index :is([data-category-list], [data-category-featured]) {
+    gap: 0.625rem;
+  }
+
+  & [data-post-card] {
+    transition: background-color 150ms ease-out;
+  }
+
+  /* The cards layout: the same panels, not tinted boxes. */
+  & [data-post-variant="box"] {
+    border: 0;
+    border-radius: 0.25rem;
+    background: var(--card);
+  }
+
+  &
+    :is(
+      [data-post-variant="feature"],
+      [data-post-variant="card"],
+      [data-post-variant="box"]
+    ):hover {
+    background: color-mix(in oklab, var(--card) 94%, var(--foreground));
+  }
+
+  & [data-post-variant="feature"] {
+    gap: 0;
+    padding: 0;
+    border: 0;
+    background: var(--card);
+  }
+
+  & [data-post-variant="feature"] > div:last-child {
+    padding: 1.5rem;
+  }
+
+  @media (min-width: 48rem) {
+    & [data-post-variant="feature"] {
+      align-items: stretch;
+    }
+
+    & [data-post-variant="feature"] [data-post-media] {
+      border-radius: 0;
+    }
+
+    & [data-post-variant="feature"] [data-post-media] img {
+      height: 100%;
+      aspect-ratio: auto;
+    }
+
+    & [data-post-variant="feature"] [data-post-excerpt] {
+      font-size: 1rem;
+      line-height: 1.6;
+    }
+  }
+
+  @media (min-width: 40rem) {
+    & [data-post-variant="card"] {
+      padding: 1.25rem 1.25rem 1.5rem;
+      background: var(--card);
+    }
+
+    & [data-post-variant="card"] [data-post-media] {
+      margin: -1.25rem -1.25rem 0;
+      border-radius: 0;
+    }
+  }
+
+  & [data-post-media] :is(img, .post-placeholder) {
+    border-radius: 0;
+    transition: none;
+  }
+
+  & [data-post-card]:hover [data-post-media] img {
+    transform: none;
+  }
+
+  & [data-post-title] {
+    letter-spacing: -0.02em;
+  }
+
+  & [data-post-card]:hover [data-post-title] {
+    text-decoration: none;
+  }
+
+  & [data-post-variant="card"] [data-post-title] {
+    font-size: 1.3125rem;
+    line-height: 1.25;
+  }
+
+  & [data-post-meta] {
+    gap: 0 0.375rem;
+    color: var(--muted-foreground);
+  }
+
+  & [data-post-meta] time {
+    color: var(--muted-foreground);
+  }
+
+  & [data-post-meta] > * + *::before {
+    content: "·";
+    margin-inline-end: 0.375rem;
+  }
+
+  & [data-post-featured] {
+    color: var(--foreground);
+  }
+
+  /* Posts */
+  &[data-notra-page="entry"] #page-title {
+    font-size: clamp(2.25rem, 4.5vw, 2.75rem);
+    line-height: 1.12;
+  }
+
+  & .mdx-content {
+    font-size: 1.0625rem;
+    line-height: 1.7;
+  }
+
+  & .mdx-content :is(h2, h3) {
+    font-weight: 500;
+    letter-spacing: -0.015em;
+  }
+
+  & .mdx-content a {
+    text-decoration-color: color-mix(
+      in oklab,
+      var(--foreground) 35%,
+      transparent
+    );
+    text-underline-offset: 0.2em;
+  }
+
+  /* Blocks: the same filled panels as the posts. */
+  & :is(.callout, .tabs, .card, #pagination a) {
+    border: 0;
+    border-radius: 0.25rem;
+    background: var(--card);
+  }
+
+  & .callout {
+    padding: 1rem 1.25rem;
+  }
+
+  & .callout + .callout {
+    margin-top: -0.875rem;
+  }
+
+  & .tabs > [role="tablist"] {
+    gap: 0.25rem;
+    border: 0;
+    padding: 0.5rem 0.5rem 0;
+  }
+
+  & .tabs > [role="tablist"] > span {
+    display: none;
+  }
+
+  & .tabs [role="tab"] {
+    height: 2rem;
+    border-radius: 0.1875rem;
+    padding-inline: 0.75rem;
+  }
+
+  & .tabs [role="tab"][aria-selected="true"] {
+    background: var(--muted);
+  }
+
+  & .tabs > :last-child {
+    padding: 0.75rem 1.25rem 1rem;
+  }
+
+  & .step {
+    margin-block: 0 0.625rem;
+    border-radius: 0.25rem;
+    background: var(--card);
+    padding: 1rem 1.25rem 1.125rem 3.75rem;
+  }
+
+  & .step::before {
+    top: 1rem;
+    left: 1.25rem;
+  }
+
+  & .card-group {
+    gap: 0.625rem;
+  }
+
+  & .card > div {
+    padding: 1rem 1.25rem 1.125rem;
+  }
+
+  & :is(a.card, #pagination a):hover {
+    background: color-mix(in oklab, var(--card) 94%, var(--foreground));
+  }
+
+  & .mdx-content .code-block pre {
+    --muted: var(--card);
+    --background: var(--card);
+    border: 0;
+    border-radius: 0.25rem;
+    padding-inline: 1.25rem;
+  }
+
+  & .mdx-content .tabs .code-block pre {
+    padding-left: 0;
+  }
+
+  & :is(.frame > div, .mdx-content img) {
+    border-radius: 0.25rem;
+  }
+
+  /* Inline code would disappear on a panel of its own color. */
+  &
+    .mdx-content
+    :is(.callout, .step, .card, .accordion, .table-scroll)
+    code:not(pre code) {
+    border-color: transparent;
+    background: var(--page-background);
+  }
+
+  & .table-scroll {
+    border-radius: 0.25rem;
+    background: var(--card);
+    padding: 0.375rem 1.25rem;
+  }
+
+  & .table-scroll th {
+    color: var(--muted-foreground);
+    font-weight: 500;
+  }
+
+  & .mdx-content .accordion:not(.accordion + .accordion) {
+    border-top: 0;
+  }
+
+  & .accordion {
+    border-bottom: 0;
+    border-radius: 0.25rem;
+    background: var(--card);
+    padding-inline: 1.25rem;
+  }
+
+  & .accordion + .accordion {
+    margin-top: 0.625rem;
+  }
+
+  & #pagination {
+    gap: 0.625rem;
+  }
+
+  /* Changelog: dates in a left column on wide screens. */
+  & [data-changelog-layout="timeline"] > section {
+    border-color: var(--border);
+  }
+
+  & [data-changelog-title] {
+    font-size: 2rem;
+    line-height: 1.15;
+    letter-spacing: -0.025em;
+  }
+
+  & [data-changelog-title] a:hover {
+    text-decoration: none;
+  }
+
+  & [data-changelog-meta] time {
+    color: var(--muted-foreground);
+  }
+
+  @media (min-width: 64rem) {
+    &[data-notra-area="changelog"][data-notra-page="index"] {
+      --layout-reading: 60rem;
+    }
+
+    & [data-changelog-layout="timeline"] > section > article {
+      display: grid;
+      grid-template-columns: 12rem minmax(0, 1fr);
+      column-gap: 3rem;
+    }
+
+    & [data-changelog-layout="timeline"] [data-changelog-meta] {
+      flex-direction: column;
+      align-items: flex-start;
+      align-content: flex-start;
+      gap: 0.375rem;
+      padding-top: 0.625rem;
+      font-size: 0.9375rem;
+    }
+
+    & [data-changelog-layout="timeline"] [data-changelog-title] {
+      margin-top: 0;
+    }
+  }
+
+  /* Headings inside a release stay below its title. */
+  & [data-changelog-layout] .mdx-content :is(h2, h3) {
+    margin-top: 2rem;
+    margin-bottom: 0.5rem;
+    font-size: 1.125rem;
+    line-height: 1.4;
+    font-weight: 500;
+    letter-spacing: -0.01em;
+  }
+}

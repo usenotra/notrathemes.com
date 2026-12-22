@@ -1,0 +1,28 @@
+{
+  "$schema": "https://usenotra.com/schemas/theme.json",
+  "name": "margin",
+  "version": "1.0.0",
+  "description": "A research journal. Sans headings over serif text, monospace dates in the margin and ruled rows.",
+  "tokens": {
+    "light": {
+      "background": "#F6F5F2",
+      "foreground": "#141413",
+      "card": "#F6F5F2",
+      "muted": "#ECEBE7",
+      "muted-foreground": "#6B6A66",
+      "border": "#E0DED9"
+    },
+    "dark": {
+      "background": "#121211",
+      "foreground": "#ECEBE6",
+      "card": "#121211",
+      "muted": "#1D1C1A",
+      "muted-foreground": "#93928C",
+      "border": "#2A2926"
+    },
+    "fonts": {
+      "code": "ui-monospace, \"SF Mono\", \"JetBrains Mono\", Menlo, Consolas, monospace"
+    },
+    "headingWeight": 400
+  }
+}

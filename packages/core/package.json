@@ -1,0 +1,16 @@
+{
+  "name": "@notra-themes/core",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./constants/*": "./src/constants/*.ts",
+    "./types/*": "./src/types/*.ts",
+    "./utils/*": "./src/utils/*.ts"
+  },
+  "dependencies": {
+    "ajv": "8.20.0",
+    "postcss": "8.5.34",
+    "postcss-selector-parser": "7.1.6"
+  }
+}

@@ -1,0 +1,3 @@
+[install]
+# Same supply-chain guard as usenotra/notra: only install versions published at least 7 days ago.
+minimumReleaseAge = 604800

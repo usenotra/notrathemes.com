@@ -1,0 +1,30 @@
+{
+  "$schema": "https://usenotra.com/schemas/theme.json",
+  "name": "essay",
+  "version": "1.0.0",
+  "description": "A reading theme. A serif face on warm paper and one centered column.",
+  "tokens": {
+    "light": {
+      "background": "#FBFAF7",
+      "foreground": "#1C1917",
+      "card": "#FFFFFF",
+      "muted": "#F3F1EC",
+      "muted-foreground": "#78716C",
+      "border": "#E7E3DA"
+    },
+    "dark": {
+      "background": "#161412",
+      "foreground": "#EAE6DF",
+      "card": "#1C1A17",
+      "muted": "#24211D",
+      "muted-foreground": "#A29A8F",
+      "border": "#2E2A25"
+    },
+    "fonts": {
+      "body": "\"Iowan Old Style\", Charter, \"Bitstream Charter\", \"Sitka Text\", Cambria, Georgia, serif",
+      "heading": "\"Iowan Old Style\", Charter, \"Bitstream Charter\", \"Sitka Text\", Cambria, Georgia, serif",
+      "code": "ui-monospace, \"SF Mono\", Menlo, Consolas, monospace"
+    },
+    "headingWeight": 400
+  }
+}

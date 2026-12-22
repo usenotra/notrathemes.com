@@ -1,0 +1,339 @@
+/*
+ * Ledger: an editorial grid. Big tight headings, square images, small
+ * uppercase labels and strong rules. Made for blogs with cover images.
+ */
+
+:where(html[data-notra-theme="ledger"]) {
+  & #navbar {
+    background: var(--page-background);
+    backdrop-filter: none;
+    border-bottom: 1px solid var(--foreground);
+  }
+
+  & [data-site-areas] a {
+    border-radius: 0;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    font-size: 0.75rem;
+    font-weight: 500;
+  }
+
+  & [data-site-areas] a[aria-current="page"] {
+    background: transparent;
+    color: var(--foreground);
+    text-decoration: underline;
+    text-underline-offset: 0.4em;
+    text-decoration-thickness: 1px;
+  }
+
+  & #navbar nav[aria-label="Main"] a {
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    font-size: 0.75rem;
+  }
+
+  &
+    :is(
+      .btn,
+      #topbar-cta-button > a,
+      .post-tag,
+      .changelog-version,
+      .image-outline:not([data-notra-image="avatar"]),
+      .post-placeholder,
+      .code-block,
+      .callout,
+      .card,
+      .page-actions-copy-button,
+      .page-actions-menu-button
+    ) {
+    border-radius: 0;
+  }
+
+  & [data-area-hero] > div {
+    padding-top: 3rem;
+    padding-bottom: 2rem;
+    border-bottom: 1px solid var(--foreground);
+  }
+
+  & [data-area-hero] #page-title {
+    max-width: none;
+    font-size: clamp(3rem, 8vw, 5.5rem);
+    line-height: 0.95;
+    letter-spacing: -0.055em;
+  }
+
+  & #page-title {
+    letter-spacing: -0.045em;
+  }
+
+  & [data-page-description] {
+    max-width: 32rem;
+    font-size: 1rem;
+  }
+
+  & .eyebrow,
+  & [data-post-meta],
+  & [data-post-byline],
+  & [data-post-featured],
+  & [data-changelog-meta] {
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    font-size: 0.6875rem;
+    font-weight: 500;
+  }
+
+  & [data-post-meta] time {
+    color: var(--foreground);
+  }
+
+  & [data-post-featured] {
+    color: var(--foreground);
+  }
+
+  & [data-post-title] {
+    letter-spacing: -0.03em;
+  }
+
+  & [data-post-variant="card"] [data-post-title] {
+    font-size: 1.375rem;
+    line-height: 1.2;
+  }
+
+  & [data-post-variant="feature"] [data-post-title] {
+    font-size: clamp(2rem, 4vw, 2.75rem);
+    line-height: 1.02;
+    letter-spacing: -0.045em;
+  }
+
+  & [data-post-card]:hover [data-post-title] {
+    text-decoration-thickness: 2px;
+    text-decoration-color: var(--foreground);
+  }
+
+  @media (min-width: 40rem) {
+    & [data-post-variant="card"] {
+      border-top: 1px solid var(--foreground);
+      padding-top: 1rem;
+    }
+  }
+
+  /* The cards layout: ruled like the grid's cards, not tinted boxes. */
+  & [data-post-variant="box"],
+  & [data-post-variant="box"]:hover {
+    border-width: 1px 0 0;
+    border-color: var(--foreground);
+    border-radius: 0;
+    background: transparent;
+    padding: 1rem 0 0;
+  }
+
+  & [data-post-media] :is(img, .post-placeholder) {
+    transition: none;
+  }
+
+  & [data-post-card]:hover [data-post-media] img {
+    transform: none;
+  }
+
+  & [data-post-byline] :is(img, [aria-hidden="true"]) {
+    display: none;
+  }
+
+  & [data-post-variant="feature"] [data-post-excerpt] {
+    font-size: 1.0625rem;
+    line-height: 1.6;
+  }
+
+  /* Posts */
+  &[data-notra-page="entry"] #page-title {
+    font-size: clamp(2.5rem, 6vw, 4rem);
+    line-height: 1;
+  }
+
+  & .mdx-content :is(h2, h3) {
+    letter-spacing: -0.03em;
+  }
+
+  & .mdx-content a {
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.2em;
+  }
+
+  /* Blocks: strong rules on top, no boxes. */
+  & :is(.callout, .tabs) {
+    border-width: 1px 0;
+    border-color: var(--foreground);
+    border-radius: 0;
+  }
+
+  & .callout {
+    padding: 1rem 0;
+  }
+
+  & .callout + .callout {
+    margin-top: calc(-1.5rem - 1px);
+  }
+
+  & .tabs > :is([role="tablist"], :last-child) {
+    padding-inline: 0;
+  }
+
+  & .tabs [role="tab"],
+  & .table-scroll th {
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    font-size: 0.75rem;
+    font-weight: 500;
+  }
+
+  & .step {
+    margin: 0;
+    border-top: 1px solid var(--foreground);
+    padding: 1rem 0 1.5rem 4rem;
+  }
+
+  & .step::before {
+    top: 1rem;
+    justify-content: flex-start;
+    background: transparent;
+    color: var(--foreground);
+    font-size: 2rem;
+    font-weight: var(--font-heading-weight);
+    letter-spacing: -0.04em;
+  }
+
+  & .step > p {
+    font-weight: 600;
+  }
+
+  & .card {
+    border-width: 1px 0 0;
+    border-color: var(--foreground);
+  }
+
+  & .card:hover {
+    background: transparent;
+  }
+
+  & .card > div {
+    padding: 1rem 0 1.5rem;
+  }
+
+  & .card p {
+    font-weight: 600;
+    letter-spacing: -0.02em;
+  }
+
+  & a.card:hover p {
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.2em;
+  }
+
+  & .mdx-content .code-block pre {
+    border: 0;
+    border-radius: 0;
+  }
+
+  & :is(.frame > div, .mdx-content img) {
+    border-radius: 0;
+  }
+
+  & .mdx-content code {
+    border-radius: 0;
+  }
+
+  & .table-scroll {
+    border-top: 1px solid var(--foreground);
+  }
+
+  & .table-scroll thead {
+    border-color: var(--foreground);
+  }
+
+  & .mdx-content .accordion:not(.accordion + .accordion) {
+    border-top-color: var(--foreground);
+  }
+
+  & .accordion {
+    border-bottom-color: var(--foreground);
+  }
+
+  & .accordion > summary {
+    font-size: 1.125rem;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+  }
+
+  & .mdx-content blockquote {
+    margin-block: 3rem;
+    font-size: 1.75em;
+    line-height: 1.15;
+    letter-spacing: -0.04em;
+    text-wrap: balance;
+  }
+
+  & #pagination {
+    gap: 1.5rem;
+    border-top: 0;
+    padding-top: 0;
+  }
+
+  & #pagination a {
+    border-width: 1px 0 0;
+    border-color: var(--foreground);
+    border-radius: 0;
+    background: transparent;
+    padding: 1rem 0 0;
+  }
+
+  /* Changelog: dates in a left column on wide screens. */
+  & [data-changelog-layout="timeline"] > section {
+    border-color: var(--foreground);
+  }
+
+  & [data-changelog-title] {
+    font-size: 2rem;
+    line-height: 1.1;
+    letter-spacing: -0.04em;
+  }
+
+  @media (min-width: 64rem) {
+    &[data-notra-area="changelog"][data-notra-page="index"] {
+      --layout-reading: 56rem;
+    }
+
+    & [data-changelog-layout="timeline"] > section > article {
+      display: grid;
+      grid-template-columns: 11rem minmax(0, 1fr);
+      column-gap: 2.5rem;
+    }
+
+    & [data-changelog-layout="timeline"] [data-changelog-meta] {
+      flex-direction: column;
+      align-items: flex-start;
+      align-content: flex-start;
+      gap: 0.375rem;
+      padding-top: 0.75rem;
+    }
+
+    & [data-changelog-layout="timeline"] [data-changelog-title] {
+      margin-top: 0;
+    }
+  }
+
+  & #footer {
+    border-top: 1px solid var(--foreground);
+  }
+
+  /* Headings inside a release are small labels, below its title. */
+  & [data-changelog-layout] .mdx-content :is(h2, h3) {
+    margin-top: 2.25rem;
+    margin-bottom: 0.75rem;
+    font-size: 0.75rem;
+    line-height: 1.4;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+}

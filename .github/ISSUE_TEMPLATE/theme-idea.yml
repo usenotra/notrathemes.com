@@ -1,0 +1,17 @@
+name: Theme idea
+description: Suggest a theme, or say you're building one.
+labels: [theme]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: The theme
+      description: What it looks like and who it's for. Links to sites you like help.
+    validations:
+      required: true
+  - type: checkboxes
+    id: building
+    attributes:
+      label: Building it
+      options:
+        - label: I'd like to build this one myself.

@@ -1,0 +1,102 @@
+/*
+ * Starter theme for Notra Sites.
+ *
+ * theme.json sets the colors and font stacks. This file is for what tokens
+ * can't express. Notra loads it before your site's own *.css, so your site's
+ * CSS still wins without !important.
+ *
+ * Token map: theme.json key -> CSS variable (shadcn/ui name)
+ *
+ *   background        -> --background
+ *   foreground        -> --foreground
+ *   card              -> --card
+ *   muted             -> --muted (shadcn's --secondary too)
+ *   muted-foreground  -> --muted-foreground
+ *   border            -> --border (shadcn's --input too)
+ *   success, warning, info, destructive -> the same names
+ *   fonts.body        -> --font-body (shadcn's --font-sans)
+ *   fonts.heading     -> --font-heading
+ *   fonts.code        -> --font-code (shadcn's --font-mono)
+ *   headingWeight     -> --font-heading-weight
+ *
+ * --accent is the site's brand color for the current mode, from blog.json.
+ * Dark mode is html.dark.
+ */
+
+/*
+ * Your own font. Put the file at public/fonts/acme-sans.woff2 in the site,
+ * uncomment this and name the family in theme.json, like
+ * "fonts": { "body": "\"Acme Sans\", sans-serif" }. The path is from the
+ * site root: Notra adds /blog or /changelog for you.
+ *
+ * @font-face {
+ *   font-family: "Acme Sans";
+ *   font-style: normal;
+ *   font-weight: 300 800;
+ *   font-display: swap;
+ *   src: url("/fonts/acme-sans.woff2") format("woff2");
+ * }
+ */
+
+/* Column widths. :root:where() ties with Notra's defaults and loses to your site's CSS. */
+:root:where([data-notra-theme="starter"]) {
+  --layout-index: 64rem;
+  --layout-reading: 44rem;
+}
+
+:where(html[data-notra-theme="starter"]) {
+  /* Your own tokens: name them once, use them below. */
+  --starter-radius: 0.625rem;
+  --starter-rule: var(--border);
+
+  & #navbar {
+    border-bottom: 1px solid var(--starter-rule);
+    background-color: var(--background);
+  }
+
+  & #footer {
+    border-top: 1px solid var(--starter-rule);
+    color: var(--muted-foreground);
+  }
+
+  /* Every block with a frame shares one radius. */
+  &
+    :is(
+      [data-post-media],
+      .callout,
+      .tabs,
+      .card,
+      .mdx-content .code-block pre,
+      .frame > div,
+      #pagination a
+    ) {
+    border-radius: var(--starter-radius);
+  }
+
+  & .callout {
+    background: var(--muted);
+  }
+
+  & [data-post-title] {
+    letter-spacing: -0.02em;
+  }
+
+  & [data-changelog-version] {
+    font-family: var(--font-code);
+  }
+
+  & .mdx-content a {
+    color: var(--accent);
+    text-underline-offset: 0.2em;
+  }
+
+  & .mdx-content blockquote {
+    border-left: 2px solid var(--accent);
+    padding-left: 1rem;
+    color: var(--muted-foreground);
+    font-size: 1.125em;
+    font-weight: 400;
+    line-height: 1.6;
+    letter-spacing: -0.01em;
+  }
+}

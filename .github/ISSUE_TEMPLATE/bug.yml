@@ -1,0 +1,23 @@
+name: Bug
+description: A theme or the gallery looks or works wrong.
+labels: [bug]
+body:
+  - type: input
+    id: theme
+    attributes:
+      label: Theme
+      description: The theme's name, or "gallery".
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you saw, what you expected, and a link or screenshot if you have one.
+    validations:
+      required: true
+  - type: input
+    id: where
+    attributes:
+      label: Page, mode and screen width
+      placeholder: Changelog, dark mode, 390px

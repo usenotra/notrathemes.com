@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Notra Sites support
+    url: https://www.usenotra.com/docs/sites
+    about: Questions about Notra Sites itself go to the docs and support.

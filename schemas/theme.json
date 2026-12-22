@@ -1,0 +1,114 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "name": {
+      "type": "string",
+      "pattern": "^[a-z0-9](?:[a-z0-9-]{0,38}[a-z0-9])?$"
+    },
+    "version": {
+      "default": "1.0.0",
+      "type": "string",
+      "pattern": "^\\d+\\.\\d+\\.\\d+$"
+    },
+    "description": {
+      "type": "string",
+      "maxLength": 200
+    },
+    "tokens": {
+      "default": {},
+      "type": "object",
+      "properties": {
+        "light": {
+          "type": "object",
+          "propertyNames": {
+            "type": "string",
+            "enum": [
+              "background",
+              "foreground",
+              "card",
+              "muted",
+              "muted-foreground",
+              "border",
+              "success",
+              "warning",
+              "info",
+              "destructive"
+            ]
+          },
+          "additionalProperties": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120,
+            "pattern": "^(?:#(?:[0-9a-fA-F]{3}){1,2}|[a-zA-Z-]+\\([^;{}<>]*\\))$"
+          },
+          "description": "Colors for one mode, keyed by the token names packages/ui and shadcn use."
+        },
+        "dark": {
+          "type": "object",
+          "propertyNames": {
+            "type": "string",
+            "enum": [
+              "background",
+              "foreground",
+              "card",
+              "muted",
+              "muted-foreground",
+              "border",
+              "success",
+              "warning",
+              "info",
+              "destructive"
+            ]
+          },
+          "additionalProperties": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120,
+            "pattern": "^(?:#(?:[0-9a-fA-F]{3}){1,2}|[a-zA-Z-]+\\([^;{}<>]*\\))$"
+          },
+          "description": "Colors for one mode, keyed by the token names packages/ui and shadcn use."
+        },
+        "fonts": {
+          "description": "Font stacks. Load font files with @font-face in the theme's CSS; fonts in blog.json still win.",
+          "type": "object",
+          "properties": {
+            "body": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300,
+              "pattern": "^[^;{}<>]+$"
+            },
+            "heading": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300,
+              "pattern": "^[^;{}<>]+$"
+            },
+            "code": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300,
+              "pattern": "^[^;{}<>]+$"
+            }
+          },
+          "additionalProperties": false
+        },
+        "headingWeight": {
+          "type": "integer",
+          "minimum": 100,
+          "maximum": 900
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "required": ["name"],
+  "additionalProperties": false,
+  "$id": "https://usenotra.com/schemas/theme.json",
+  "title": "theme.json",
+  "description": "A Notra Sites theme. Put it in themes/<name>/theme.json with the theme's CSS, and set \"theme\": \"./themes/<name>\" in blog.json."
+}

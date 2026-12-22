@@ -1,0 +1,25 @@
+{
+  "$schema": "https://usenotra.com/schemas/theme.json",
+  "name": "ledger",
+  "version": "1.0.0",
+  "description": "An editorial grid. Big tight headings, square images and strong rules.",
+  "tokens": {
+    "light": {
+      "background": "#FFFFFF",
+      "foreground": "#0A0A0A",
+      "card": "#F5F5F5",
+      "muted": "#F0F0F0",
+      "muted-foreground": "#666666",
+      "border": "#E3E3E3"
+    },
+    "dark": {
+      "background": "#000000",
+      "foreground": "#F2F2F2",
+      "card": "#0D0D0D",
+      "muted": "#161616",
+      "muted-foreground": "#8C8C8C",
+      "border": "#222222"
+    },
+    "headingWeight": 600
+  }
+}
