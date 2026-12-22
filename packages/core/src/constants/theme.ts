@@ -26,8 +26,16 @@ export const RESERVED_THEME_NAMES = ["index", "notra"] as const;
 /** Files of a theme folder that a site gets. README.md stays in the gallery. */
 export const THEME_CSS_FILE = /^[a-z0-9-]+\.css$/;
 export const THEME_README_FILE = "README.md";
+/** Notra refuses to install a theme over its own limit of 256 KB and 10 files. */
+export const MAX_THEME_BYTES = 64 * 1024;
+export const MAX_THEME_FILES = 10;
+/** The dashboard reads at most this many themes from the catalog. */
+export const MAX_THEMES = 50;
+export const GITHUB_HANDLE = /^[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,37}[a-zA-Z0-9])?$/;
+/** Control, zero-width and text-direction characters, which can disguise text. */
+export const HIDDEN_CHARACTER = /[\p{Cc}\p{Cf}]/u;
 
-export const GITHUB_REPO = "https://github.com/usenotra/notra-themes";
+export const GITHUB_REPO = "https://github.com/usenotra/notrathemes.com";
 export const REGISTRY_HOMEPAGE = "https://notrathemes.com";
 /** The dashboard link that adds a theme to one of your sites. */
 export const INSTALL_URL = "https://app.usenotra.com/themes/install";
@@ -42,3 +50,6 @@ export const SHOT_PATHS = {
   blocks: "/blog/every-block-a-notra-post-can-use",
 } as const satisfies Record<(typeof SHOT_PAGES)[number], string>;
 export const SHOT_MODES = ["light", "dark"] as const;
+export const SHOT_WIDTH = 2560;
+export const SHOT_HEIGHT = 2240;
+export const MAX_SHOT_BYTES = 600 * 1024;

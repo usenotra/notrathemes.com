@@ -1,10 +1,16 @@
+import { resolve } from "node:path";
+
 import { checkThemes, formatIssue } from "@notra-themes/core/utils/check-theme";
 
 import { REPO_PATHS } from "./paths";
 
+// CI checks a pull request's themes with the checks from main: bun scripts/check-theme.ts ../pr
+const target = process.argv[2] ? resolve(process.argv[2]) : undefined;
+const root = target ? `${target}/` : REPO_PATHS.root;
+
 const { checked, issues } = await checkThemes({
-  root: REPO_PATHS.root,
-  registryDir: REPO_PATHS.registry,
+  root,
+  registryDir: `${root}registry`,
   schemaPath: REPO_PATHS.schema,
 });
 

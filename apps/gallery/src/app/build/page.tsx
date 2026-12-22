@@ -197,7 +197,7 @@ export default function BuildPage() {
 
         <h2>4. Share it</h2>
         <p>
-          Fork <a href={GITHUB_REPO}>usenotra/notra-themes</a>, put your folder
+          Fork <a href={GITHUB_REPO}>usenotra/notrathemes.com</a>, put your folder
           in <code>registry/</code> with a <code>README.md</code>, list it in{" "}
           <code>registry/registry.json</code>, and run{" "}
           <code>bun run shots your-theme</code> for the screenshots. Open a pull

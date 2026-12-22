@@ -1,10 +1,19 @@
 import { afterEach, beforeEach, describe, expect, test } from "bun:test";
-import { mkdtemp, mkdir, readFile, rm, writeFile } from "node:fs/promises";
+import {
+  mkdir,
+  mkdtemp,
+  readFile,
+  rm,
+  symlink,
+  writeFile,
+} from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
 import { checkThemes } from "@notra-themes/core/utils/check-theme";
 import { checkThemeCss } from "@notra-themes/core/utils/css-contract";
+import { listingProblems } from "@notra-themes/core/utils/listing";
+import { shotProblem } from "@notra-themes/core/utils/shots";
 import {
   checkManifest,
   compileThemeSchema,
@@ -70,7 +79,6 @@ describe("theme.json schema", () => {
 describe("CSS contract", () => {
   test("accepts tokens, documented hooks and prose element selectors", () => {
     const css = `
-      @font-face { font-family: "Acme"; src: url("/fonts/acme.woff2"); }
       :root { --brand: #0d9373; }
       #navbar { border-bottom: 1px solid var(--border); }
       #topbar-cta-button > a { color: var(--accent); }
@@ -129,23 +137,151 @@ describe("CSS contract", () => {
     ]);
   });
 
-  test("flags remote URLs", () => {
+  test.each([
+    [
+      "a remote URL",
+      ".callout { background-image: url(https://evil.example/x); }",
+    ],
+    ["a local URL", '.callout { background-image: url("/x.png"); }'],
+    [
+      "a data URL",
+      '.callout { background-image: url("data:image/svg+xml,x"); }',
+    ],
+    [
+      "a comment in url()",
+      '.callout { background-image: url(/**/"//evil.example"); }',
+    ],
+    [
+      "image-set()",
+      '.callout { background-image: image-set("//evil.example" 1x); }',
+    ],
+    [
+      "-webkit-image-set()",
+      '.callout { background: -webkit-image-set("//evil.example" 1x); }',
+    ],
+    ["a custom property", ":root { --x: url(//evil.example); }"],
+  ])("flags a file loaded with %s", (_name, css) => {
+    expect(rules(css)).toContain("css/no-files");
+  });
+
+  test("flags escapes, which could spell url( unseen", () => {
     expect(
-      rules('@import url("https://fonts.googleapis.com/css2?family=Inter");')
-    ).toEqual(["css/no-remote-url"]);
+      rules(String.raw`.callout { background: \75 rl(//evil.example); }`)
+    ).toEqual(["css/no-escapes"]);
+  });
+
+  test.each([
+    '@import "https://evil.example/theme.css";',
+    '@import "./other.css";',
+    "@namespace url(https://evil.example);",
+    '@font-face { font-family: A; src: src("https://evil.example"); }',
+    '@plugin "./code.js";',
+    '@config "./code.js";',
+    '@source "../..";',
+  ])("flags %s", (css) => {
+    expect(rules(css)).toContain("css/at-rule");
+  });
+
+  test("allows @media, @supports, @container and @layer", () => {
     expect(
-      rules('@font-face { src: url("https://cdn.example.com/a.woff2"); }')
-    ).toEqual(["css/no-remote-url"]);
-    expect(rules('@import "https://cdn.example.com/theme.css";')).toEqual([
-      "css/no-remote-url",
+      rules(
+        "@media (width > 40rem) { @supports (display: grid) { .callout { margin: 0; } } } @layer a;"
+      )
+    ).toEqual([]);
+  });
+
+  test("flags words added to the page, but not punctuation and counters", () => {
+    expect(rules('.callout::after { content: "Buy now"; }')).toEqual([
+      "css/no-text",
     ]);
-    expect(rules("@import '//cdn.example.com/theme.css';")).toEqual([
-      "css/no-remote-url",
+    expect(rules(".callout::after { content: attr(data-x); }")).toEqual([
+      "css/no-text",
     ]);
+    expect(rules(".callout::after { content: var(--x); }")).toEqual([
+      "css/no-text",
+    ]);
+    expect(rules('.callout { list-style-type: "Ad "; }')).toEqual([
+      "css/no-text",
+    ]);
+    expect(rules('.step::before { content: "[" counter(step) "]"; }')).toEqual(
+      []
+    );
+  });
+
+  test("flags overlays, link targets and hiding the page or the footer", () => {
+    expect(rules(".callout { position: fixed; }")).toEqual(["css/no-overlay"]);
+    expect(rules('.callout a[href^="mailto:"] { color: inherit; }')).toEqual([
+      "css/selector-hook",
+    ]);
+    for (const css of [
+      "#notra-attribution { display: none; }",
+      "#footer a { visibility: hidden; }",
+      "#footer { opacity: 0; }",
+      "body { display: none; }",
+      "#content { display: none; }",
+    ]) {
+      expect(rules(css)).toEqual(["css/keep-visible"]);
+    }
+    expect(rules("#footer::before { display: none; }")).toEqual([]);
+    expect(rules("#content .callout { display: none; }")).toEqual([]);
+  });
+
+  test("a theme's rules only apply to that theme", () => {
+    const scoped = (css: string) =>
+      checkThemeCss(css, "theme.css", "acme").map((issue) => issue.rule);
+    expect(scoped(".callout { margin: 0; }")).toEqual(["css/scope"]);
+    expect(
+      scoped(':where(html[data-notra-theme="other"]) .callout { margin: 0; }')
+    ).toEqual(["css/scope"]);
+    expect(
+      scoped(
+        ':where(html[data-notra-theme="acme"]) { & .callout { margin: 0; } }'
+      )
+    ).toEqual([]);
   });
 
   test("reports a parse error instead of throwing", () => {
     expect(rules(".callout { color: var(--accent);")).toEqual(["css/parse"]);
+  });
+});
+
+const LISTING = {
+  name: "acme",
+  title: "Acme",
+  audience: "For testing.",
+  kinds: ["blog"],
+  author: "octocat",
+};
+
+describe("registry.json", () => {
+  test("accepts a complete listing", () => {
+    expect(listingProblems(LISTING)).toEqual([]);
+  });
+
+  test.each([
+    ["name", "../x"],
+    ["title", "x".repeat(41)],
+    ["title", "Acme\u202E"],
+    ["audience", ""],
+    ["kinds", ["shop"]],
+    ["author", "https://evil.example"],
+    ["tag", "Best"],
+  ])("rejects a bad %s", (key, value) => {
+    expect(listingProblems({ ...LISTING, [key]: value })).toHaveLength(1);
+  });
+});
+
+describe("screenshots", () => {
+  test("only takes JPEGs of the size bun run shots makes", async () => {
+    const shot = await readFile(`${REPO_PATHS.shots}/plain/blog-light.jpg`);
+    expect(shotProblem(shot)).toBeUndefined();
+    expect(shotProblem(new TextEncoder().encode("<svg onload=x>"))).toBe(
+      "isn't a JPEG"
+    );
+    const resized = new Uint8Array([
+      0xff, 0xd8, 0xff, 0xc0, 0, 11, 8, 0, 10, 0, 10, 1, 1, 17, 0,
+    ]);
+    expect(shotProblem(resized)).toContain("10×10");
   });
 });
 
@@ -161,7 +297,7 @@ describe("checkThemes", () => {
       JSON.stringify({
         name: "test",
         homepage: "https://example.com",
-        items: [{ name: "acme" }],
+        items: [LISTING],
       })
     );
   });
@@ -198,6 +334,7 @@ describe("checkThemes", () => {
     });
     expect(issues.map((issue) => `${issue.file} ${issue.rule}`)).toEqual([
       "registry/acme/theme.json name",
+      "registry/acme/theme.css css/scope",
       "registry/acme/theme.css css/no-important",
       "registry/acme/theme.css css/color-token",
     ]);
@@ -221,6 +358,22 @@ describe("checkThemes", () => {
     expect(found).toContain("registry/notra name");
     expect(found).toContain("registry/notra readme");
     expect(found).toContain("registry/registry.json registry");
+  });
+
+  test("doesn't follow links out of the theme folder", async () => {
+    await writeFile(join(root, "secret"), "token");
+    await symlink(
+      join(root, "secret"),
+      join(root, "registry", "acme", "theme.css")
+    );
+    const { issues } = await checkThemes({
+      root,
+      registryDir: join(root, "registry"),
+      schemaPath: REPO_PATHS.schema,
+    });
+    expect(issues.map((issue) => `${issue.file} ${issue.rule}`)).toEqual([
+      "registry/acme/theme.css files",
+    ]);
   });
 
   test("reports a missing theme.json", async () => {

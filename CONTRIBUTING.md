@@ -7,37 +7,36 @@ Thanks for making a theme. This guide covers adding one to the gallery. For fixe
 You need [Bun](https://bun.sh) 1.4.5.
 
 ```sh
-git clone https://github.com/<you>/notra-themes
-cd notra-themes
+git clone https://github.com/<you>/notrathemes.com
+cd notrathemes.com
 bun install
 bunx playwright install chromium   # for screenshots
 ```
 
 ## Add a theme
 
-1. **Start from the starter.** Copy `registry/starter/` to `registry/<name>/`. The name is lowercase letters, digits and dashes, up to 40 characters, and must not be `index` or `notra`. Set the same `name` in `theme.json`.
-2. **Design it.** Set colors and fonts in `theme.json` and write the rest in `theme.css`. Try it on the demo site:
+1. **Start it.** Pick a name in lowercase letters, digits and dashes, and run this with your GitHub handle:
+
+   ```sh
+   bun run new acme your-github-handle
+   ```
+
+   It copies the starter to `registry/acme/`, puts the name everywhere it has to match and lists the theme in `registry/registry.json`.
+2. **Design it.** Set colors and fonts in `theme.json` and write the rest in `theme.css`. Try it on the demo site, and run the first command again after each change:
 
    ```sh
    bun run previews:sync
-   npx notra@latest dev --source previews/<name>
+   npx notra@latest dev --source previews/acme
    ```
 
    Check the blog, a post, the changelog and `/blog/every-block-a-notra-post-can-use`, which holds every block, in light and dark mode, on a phone width and a wide screen. Try the other blog layouts too (`"blog": { "layout": "list" }`, `cards`, `magazine`): sites keep their own layout, so a theme has to look right on all of them.
-3. **Write its README.md.** Two or three sentences on what it looks like and who it's for. The starter and the other themes show the format.
-4. **List it** in `registry/registry.json`: `name`, `title`, `audience` (one sentence, "For ..."), `kinds` and `author` (your GitHub handle).
-5. **Build and check:**
+3. **Describe it.** Write a sentence or two in `theme.json` (`description`) and `README.md`, and who it's for in `registry/registry.json` (`audience`, one sentence, "For ...").
+4. **Finish it.** This formats your files, takes the screenshots and runs the checks CI runs:
 
    ```sh
-   bun run registry:build
-   bun run previews:sync
-   bun run shots <name>
-   bun run check
-   bun run test
+   bun run finish acme
    ```
-
-   Commit everything, including `previews/<name>/`, `apps/gallery/src/data/themes.gen.ts` and `apps/gallery/public/shots/<name>/`.
-6. **Open a pull request** with a screenshot or two in the description.
+5. **Open a pull request** with everything it made and a screenshot or two in the description.
 
 ## What makes a good theme
 
@@ -49,24 +48,28 @@ bunx playwright install chromium   # for screenshots
 
 ## The CSS contract
 
-`bun run themes:check` enforces these so a Notra update doesn't break your theme:
+Your CSS runs on the sites of everyone who installs the theme. `bun run themes:check` enforces these, so a theme keeps working when Notra changes and can't do more than style:
 
+- Every rule starts with `:where(html[data-notra-theme="<name>"])`, so it only styles sites that use the theme and their own CSS wins.
 - No `!important`. Theme CSS loads before the site's CSS, so specificity is enough.
-- Scope rules with `:where(html[data-notra-theme="<name>"])`, so a site can override them with plain CSS.
 - Colors only through `var(--token)` or your own custom properties.
 - IDs only from the documented hooks, like `#navbar` and `#footer`.
 - Element selectors only below a documented hook, like `[data-post-meta] time`, or inside `.mdx-content`.
-- No remote URLs.
+- No files: no `url()`, `@import` or `@font-face`, not even local ones or data URLs.
+- No words: `content` takes punctuation and `counter()`.
+- No covering or hiding: no `position: fixed`, and the page and the footer stay visible.
+- No selectors on link targets or form values, like `[href]` or `[value]`, and no backslashes.
+- At most 64 KB of CSS.
 
-The hooks are listed in [Build a theme](https://www.usenotra.com/docs/sites/customize/build-a-theme) and on [notrathemes.com/build](https://notrathemes.com/build). If you need a hook that doesn't exist, [open an issue](https://github.com/usenotra/notra-themes/issues) rather than styling an internal class.
+The hooks are listed in [Build a theme](https://www.usenotra.com/docs/sites/customize/build-a-theme) and on [notrathemes.com/build](https://notrathemes.com/build). If you need a hook that doesn't exist, [open an issue](https://github.com/usenotra/notrathemes.com/issues) rather than styling an internal class.
 
 ## Updating a theme
 
-Bump `version` in `theme.json` (semver) with every change and rerun the commands in step 5. Sites keep the copy they installed until someone installs the theme again, so a new version never restyles a live site on its own.
+Bump `version` in `theme.json` (semver) with every change and run `bun run finish <name>`. Sites keep the copy they installed until someone installs the theme again, so a new version never restyles a live site on its own.
 
 ## Reviews
 
-A maintainer checks the design and the screenshots, and CI runs `bun run check`, the tests and the gallery build. We may ask for changes to keep the gallery consistent. By contributing you agree that your theme is released under the [MIT license](LICENSE).
+A maintainer reads the CSS and checks the design. CI runs `bun run check`, the tests and the gallery build, and checks your theme a second time with the rules from `main`. On your first pull request, a maintainer has to start CI. We may ask for changes to keep the gallery consistent. By contributing you agree that your theme is released under the [MIT license](LICENSE).
 
 ## Code of conduct
 

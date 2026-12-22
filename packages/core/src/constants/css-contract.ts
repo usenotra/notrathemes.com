@@ -304,6 +304,42 @@ export const NAMED_COLORS = new Set([
 export const COLOR_FUNCTION =
   /\b(?:rgba?|hsla?|hwb|lab|lch|oklab|oklch|color)\(/i;
 export const HEX_COLOR = /#[0-9a-f]{3,8}\b/i;
-export const REMOTE_URL = /url\(\s*["']?\s*(?:https?:)?\/\//i;
-/** An @import of another origin, with or without url(). */
-export const REMOTE_IMPORT = /^\s*(?:url\(\s*)?["']?\s*(?:https?:)?\/\//i;
+/** At-rules that only style. Everything else, like @import or Tailwind's @plugin, can load files or run code at build time. */
+export const ALLOWED_AT_RULES = new Set([
+  "container",
+  "counter-style",
+  "font-feature-values",
+  "keyframes",
+  "-webkit-keyframes",
+  "layer",
+  "media",
+  "property",
+  "starting-style",
+  "supports",
+]);
+
+/** Functions that load a file. A theme ships no files besides its CSS. */
+export const FILE_FUNCTION =
+  /(?:^|[^\w-])(?:url|src|image|(?:-webkit-)?image-set|(?:-webkit-)?cross-fade|element|paint|expression)\(/i;
+
+/** Attributes a selector may read: hooks, state and language, never link targets or form values. */
+export const ALLOWED_ATTRIBUTE = /^(?:data-.+|aria-.+|role|open|lang|dir)$/;
+
+/** Properties that put text on the page. */
+export const TEXT_PROPERTIES = new Set([
+  "content",
+  "list-style",
+  "list-style-type",
+  "quotes",
+]);
+export const CSS_STRING = /"[^"]*"|'[^']*'/g;
+export const LETTER_OR_DIGIT = /[\p{L}\p{N}]/u;
+
+/** The page itself and the row with "Report abuse", which have to stay visible. */
+export const ALWAYS_VISIBLE_IDS = new Set([
+  "body-content",
+  "content",
+  "content-area",
+  "footer",
+  "notra-attribution",
+]);

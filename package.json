@@ -18,6 +18,8 @@
     "registry:check": "bun scripts/build-registry.ts --check",
     "previews:sync": "bun scripts/sync-previews.ts",
     "previews:check": "bun scripts/sync-previews.ts --check",
+    "new": "bun scripts/new-theme.ts",
+    "finish": "bun scripts/finish-theme.ts",
     "demos": "bun scripts/build-demos.ts",
     "shots": "bun scripts/screenshots.ts",
     "shots:check": "bun scripts/screenshots.ts --check"

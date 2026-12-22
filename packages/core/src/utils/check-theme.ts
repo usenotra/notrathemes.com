@@ -1,10 +1,17 @@
-import { readdir, readFile } from "node:fs/promises";
+import { lstat, readdir, readFile } from "node:fs/promises";
 import { join, relative } from "node:path";
 
 import { BUILTIN_THEMES } from "../constants/builtin-themes";
-import { THEME_MANIFEST_FILE } from "../constants/theme";
+import { FILE_FUNCTION } from "../constants/css-contract";
+import {
+  HIDDEN_CHARACTER,
+  MAX_THEME_BYTES,
+  MAX_THEME_FILES,
+  THEME_MANIFEST_FILE,
+} from "../constants/theme";
 import type { ThemeIssue } from "../types/check";
 import { checkThemeCss } from "./css-contract";
+import { catalogProblems } from "./listing";
 import {
   isThemeFile,
   readRegistryIndex,
@@ -15,6 +22,44 @@ import { checkManifest, compileThemeSchema } from "./theme-schema";
 
 type Validator = ReturnType<typeof compileThemeSchema>;
 
+/** Links and folders could point the build at files outside the theme. */
+async function notFiles(dir: string, names: string[]): Promise<string[]> {
+  const stats = await Promise.all(names.map((name) => lstat(join(dir, name))));
+  return names.filter((_, index) => !stats[index]?.isFile());
+}
+
+/** Colors, fonts and the description end up in every site that installs the theme. */
+function manifestTextIssues(manifest: unknown, file: string): ThemeIssue[] {
+  const issues: ThemeIssue[] = [];
+  const visit = (value: unknown, path: string) => {
+    if (typeof value === "string") {
+      if (HIDDEN_CHARACTER.test(value)) {
+        issues.push({
+          file,
+          rule: "text",
+          message: `${path} has hidden characters.`,
+        });
+      }
+      if (
+        path.startsWith("/tokens") &&
+        (FILE_FUNCTION.test(value) || value.includes("\\"))
+      ) {
+        issues.push({
+          file,
+          rule: "css/no-files",
+          message: `${path} must be a color or a font stack.`,
+        });
+      }
+    } else if (typeof value === "object" && value !== null) {
+      for (const [key, child] of Object.entries(value)) {
+        visit(child, `${path}/${key}`);
+      }
+    }
+  };
+  visit(manifest, "");
+  return issues;
+}
+
 /** Checks one theme folder: theme.json against the schema, every *.css against the contract. */
 export async function checkThemeFolder(
   dir: string,
@@ -24,6 +69,15 @@ export async function checkThemeFolder(
   const folder = dir.split("/").filter(Boolean).at(-1) ?? "";
   const names = await readdir(dir);
   const issues: ThemeIssue[] = [];
+  const links = await notFiles(dir, names);
+  if (links.length > 0) {
+    // Stop here: reading a link would follow it.
+    return links.map((name) => ({
+      file: relative(root, join(dir, name)),
+      rule: "files",
+      message: "A theme folder holds plain files only, no links or folders.",
+    }));
+  }
   const reserved = reservedNameProblem(folder);
   if (reserved) {
     issues.push({ file: relative(root, dir), rule: "name", message: reserved });
@@ -60,7 +114,10 @@ export async function checkThemeFolder(
       });
     }
     if (manifest !== undefined) {
-      issues.push(...checkManifest(manifest, validate, manifestFile));
+      issues.push(
+        ...checkManifest(manifest, validate, manifestFile),
+        ...manifestTextIssues(manifest, manifestFile)
+      );
       const name = (manifest as { name?: unknown }).name;
       if (typeof name === "string" && name !== folder) {
         issues.push({
@@ -77,11 +134,19 @@ export async function checkThemeFolder(
       message: `Missing ${THEME_MANIFEST_FILE}.`,
     });
   }
+  let bytes = 0;
   for (const name of names.filter((entry) => entry.endsWith(".css")).sort()) {
     const path = join(dir, name);
-    issues.push(
-      ...checkThemeCss(await readFile(path, "utf8"), relative(root, path))
-    );
+    const css = await readFile(path, "utf8");
+    bytes += Buffer.byteLength(css);
+    issues.push(...checkThemeCss(css, relative(root, path), folder));
+  }
+  if (bytes > MAX_THEME_BYTES || names.length > MAX_THEME_FILES) {
+    issues.push({
+      file: relative(root, dir),
+      rule: "size",
+      message: `A theme can have ${MAX_THEME_BYTES / 1024} KB of CSS in ${MAX_THEME_FILES} files. Most need less than 20 KB.`,
+    });
   }
   return issues;
 }
@@ -109,6 +174,15 @@ export async function checkThemes(options: CheckOptions): Promise<CheckResult> {
   const folders = entries
     .filter((item) => item.isDirectory())
     .map((item) => item.name);
+  for (const entry of entries) {
+    if (!(entry.isDirectory() || entry.name === REGISTRY_INDEX_FILE)) {
+      issues.push({
+        file: relative(options.root, join(options.registryDir, entry.name)),
+        rule: "files",
+        message: "registry/ holds theme folders and registry.json.",
+      });
+    }
+  }
   for (const name of folders) {
     const dir = join(options.registryDir, name);
     checked.push(relative(options.root, dir));
@@ -118,9 +192,11 @@ export async function checkThemes(options: CheckOptions): Promise<CheckResult> {
     options.root,
     join(options.registryDir, REGISTRY_INDEX_FILE)
   );
-  const listed = (await readRegistryIndex(options.registryDir)).items.map(
-    (item) => item.name
-  );
+  const { items } = await readRegistryIndex(options.registryDir);
+  const listed = items.map((item) => item.name);
+  for (const message of catalogProblems(items)) {
+    issues.push({ file: indexFile, rule: "registry", message });
+  }
   for (const name of folders.filter((folder) => !listed.includes(folder))) {
     issues.push({
       file: indexFile,
