@@ -8,7 +8,7 @@
 
 ### Checklist
 
-- [ ] `bun run check` and `bun run test` pass
-- [ ] For a theme: it has a README.md, a registry.json entry, previews and screenshots
+- [ ] For a theme: `bun run finish <name>` passes, and I committed everything it made
+- [ ] For anything else: `bun run check` and `bun run test` pass
 - [ ] For a theme update: `version` in theme.json is bumped
 - [ ] I checked light and dark mode, a phone width and a wide screen
