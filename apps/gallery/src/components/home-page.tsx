@@ -21,7 +21,7 @@ export function HomePage({ initialId }: { initialId?: string }) {
     <main id="main">
       <PageHero
         eyebrow={
-          <p className="text-ink-75 m-0 inline-flex items-center gap-2 rounded-full bg-white/70 py-1 pr-3.5 pl-1 text-[13px] font-medium shadow-[0_0_0_1px_#ECECEC,0_1px_2px_#28282814] dark:bg-white/10 dark:shadow-[0_0_0_1px_#ffffff1a]">
+          <p className="text-ink-75 m-0 inline-flex items-center gap-2 rounded-full bg-white py-1 pr-3.5 pl-1 text-[13px] font-medium shadow-[0_0_0_1px_#ECECEC,0_1px_2px_#28282814] dark:bg-[#3A3353] dark:shadow-[0_0_0_1px_#ffffff1a]">
             <span className="bg-primary rounded-full px-2 py-0.5 text-white">
               New
             </span>
