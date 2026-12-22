@@ -1,11 +1,11 @@
 import "@/styles/globals.css";
+import { NotraAnalytics } from "@usenotra/sdk/react";
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 
-import { PageViews } from "@/components/page-views";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteNav } from "@/components/site-nav";
-import { SITE_URL } from "@/constants/site";
+import { NOTRA_WEB_KEY, SITE_URL } from "@/constants/site";
 import { MODE_SCRIPT } from "@/utils/mode-script";
 
 export const metadata: Metadata = {
@@ -49,7 +49,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <SiteNav />
         {children}
         <SiteFooter />
-        <PageViews />
+        {NOTRA_WEB_KEY ? <NotraAnalytics webKey={NOTRA_WEB_KEY} /> : null}
       </body>
     </html>
   );
