@@ -18,3 +18,7 @@ export const DOCS_HOOKS_URL =
 export const MODE_STORAGE_KEY = "notrathemes-mode";
 /** Where Notra Sites keeps the reader's light or dark choice. */
 export const DEMO_MODE_STORAGE_KEY = "notra-theme";
+
+export const PRIVACY_URL = "https://www.usenotra.com/privacy";
+/** Only set for the live site. Without it, nothing is counted. */
+export const DATABUDDY_CLIENT_ID = process.env.NEXT_PUBLIC_DATABUDDY_CLIENT_ID;
