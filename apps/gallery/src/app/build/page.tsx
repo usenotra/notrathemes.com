@@ -95,7 +95,7 @@ export default function BuildPage() {
       <article className="prose-doc page max-w-[45rem] pt-8">
         <h2>1. Start from the starter</h2>
         <p>In your site's repository:</p>
-        <CopyCommand command="npx notra themes add starter" />
+        <CopyCommand command="npx notra themes add starter" theme="starter" />
         <p className="mt-4">
           That copies a blank theme to <code>themes/starter/</code> and sets{" "}
           <code>"theme": "./themes/starter"</code> in <code>blog.json</code>.

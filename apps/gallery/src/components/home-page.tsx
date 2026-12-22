@@ -96,7 +96,10 @@ export function HomePage({ initialId }: { initialId?: string }) {
               </ButtonLink>
             </div>
             <div className="mt-4 w-full max-w-sm">
-              <CopyCommand command="npx notra themes add starter" />
+              <CopyCommand
+                command="npx notra themes add starter"
+                theme="starter"
+              />
             </div>
           </div>
         </div>

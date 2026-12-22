@@ -3,10 +3,17 @@
 import { useEffect, useRef, useState } from "react";
 
 import { CheckIcon, CopyIcon } from "@/components/icons";
+import { track } from "@/utils/analytics";
 
 const COPIED_MS = 1600;
 
-export function CopyCommand({ command }: { command: string }) {
+interface CopyCommandProps {
+  command: string;
+  /** The theme the command is for. */
+  theme: string;
+}
+
+export function CopyCommand({ command, theme }: CopyCommandProps) {
   const [copied, setCopied] = useState(false);
   const code = useRef<HTMLElement>(null);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
@@ -24,6 +31,7 @@ export function CopyCommand({ command }: { command: string }) {
       return;
     }
     setCopied(true);
+    track({ name: "theme_command_copied", theme });
     clearTimeout(timer.current);
     timer.current = setTimeout(() => setCopied(false), COPIED_MS);
   };

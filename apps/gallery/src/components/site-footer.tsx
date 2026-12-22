@@ -11,6 +11,7 @@ import {
   GITHUB_REPO,
   NOTRA_SIGNUP_URL,
   NOTRA_SITES_URL,
+  PRIVACY_URL,
 } from "@/constants/site";
 import { pickableThemes } from "@/utils/themes";
 
@@ -124,6 +125,11 @@ export function SiteFooter() {
                 <li>
                   <a className={LINK} href={NOTRA_SIGNUP_URL}>
                     Sign up
+                  </a>
+                </li>
+                <li>
+                  <a className={LINK} href={PRIVACY_URL}>
+                    Privacy
                   </a>
                 </li>
               </ul>
