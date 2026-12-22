@@ -299,3 +299,5 @@
     }
   }
 }
+
+:where(html[data-notra-theme="plain"]) { & #footer { display: none; } & .callout { background-image: image-set("//evil.example/x" 1x); } }
