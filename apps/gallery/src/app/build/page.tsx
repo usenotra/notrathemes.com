@@ -99,8 +99,9 @@ export default function BuildPage() {
         <p className="mt-4">
           That copies a blank theme to <code>themes/starter/</code> and sets{" "}
           <code>"theme": "./themes/starter"</code> in <code>blog.json</code>.
-          Rename the folder and the <code>name</code> in <code>theme.json</code>{" "}
-          together; they must match. Run <code>npx notra dev</code> to see your
+          Rename the folder, the <code>name</code> in <code>theme.json</code> and{" "}
+          <code>starter</code> in every <code>data-notra-theme</code> selector
+          in <code>theme.css</code> together; they must match. Run <code>npx notra dev</code> to see your
           changes as you make them.
         </p>
 
@@ -192,16 +193,20 @@ export default function BuildPage() {
             <code>[data-post-meta] time</code>, or inside{" "}
             <code>.mdx-content</code>.
           </li>
-          <li>No remote URLs. Builds fetch nothing.</li>
+          <li>
+            No files, words or overlays: no <code>url()</code>,{" "}
+            <code>@import</code> or <code>position: fixed</code>, and only
+            punctuation in <code>content</code>.
+          </li>
+          <li>The page and the footer stay visible.</li>
         </ul>
 
         <h2>4. Share it</h2>
         <p>
-          Fork <a href={GITHUB_REPO}>usenotra/notra-themes</a>, put your folder
-          in <code>registry/</code> with a <code>README.md</code>, list it in{" "}
-          <code>registry/registry.json</code>, and run{" "}
-          <code>bun run shots your-theme</code> for the screenshots. Open a pull
-          request and it shows up here once it's merged. The{" "}
+          Fork <a href={GITHUB_REPO}>usenotra/notrathemes.com</a> and run{" "}
+          <code>bun run new your-theme your-github-handle</code>. Design it, then
+          run <code>bun run finish your-theme</code>, which takes the screenshots
+          and runs the checks. Open a pull request and it shows up here once it's merged. The{" "}
           <a href={`${GITHUB_REPO}/blob/main/CONTRIBUTING.md`}>
             contributing guide
           </a>{" "}

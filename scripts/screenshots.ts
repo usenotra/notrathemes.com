@@ -12,7 +12,7 @@
  *   NOTRA_DEV="bun ../notra/apps/sites-builder/compiler/cli.ts dev" bun run shots
  */
 import { spawn } from "node:child_process";
-import { mkdir, stat } from "node:fs/promises";
+import { lstat, mkdir, readdir, readFile } from "node:fs/promises";
 import { join } from "node:path";
 
 import {
@@ -21,6 +21,7 @@ import {
   SHOT_PATHS,
 } from "@notra-themes/core/constants/theme";
 import { buildRegistry } from "@notra-themes/core/utils/registry";
+import { shotProblem } from "@notra-themes/core/utils/shots";
 
 import { REPO_PATHS } from "./paths";
 
@@ -40,21 +41,43 @@ function shotPath(id: string, page: string, mode: string) {
 }
 
 if (check) {
-  const missing: string[] = [];
+  const problems: string[] = [];
+  const expected = new Set<string>();
   for (const theme of themes) {
     for (const page of SHOT_PAGES) {
       for (const mode of SHOT_MODES) {
         const path = shotPath(theme.id, page, mode);
-        if (!(await stat(path).catch(() => undefined))) {
-          missing.push(path.slice(REPO_PATHS.root.length));
+        expected.add(path);
+        const name = path.slice(REPO_PATHS.root.length);
+        const stats = await lstat(path).catch(() => undefined);
+        if (!stats?.isFile()) {
+          problems.push(`${name} is missing.`);
+          continue;
+        }
+        const problem = shotProblem(await readFile(path));
+        if (problem) {
+          problems.push(`${name} ${problem}.`);
         }
       }
     }
   }
-  for (const path of missing) {
-    console.error(`${path} is missing.`);
+  if (only.length === 0) {
+    for (const entry of await readdir(REPO_PATHS.shots, {
+      recursive: true,
+      withFileTypes: true,
+    })) {
+      const path = join(entry.parentPath, entry.name);
+      if (!(entry.isDirectory() || expected.has(path))) {
+        problems.push(
+          `${path.slice(REPO_PATHS.root.length)} doesn't belong here.`
+        );
+      }
+    }
   }
-  if (missing.length > 0) {
+  for (const problem of problems) {
+    console.error(problem);
+  }
+  if (problems.length > 0) {
     console.error("Run bun run shots <theme> and commit the screenshots.");
     process.exit(1);
   }

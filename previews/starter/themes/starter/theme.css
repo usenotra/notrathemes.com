@@ -25,9 +25,9 @@
 
 /*
  * Your own font. Put the file at public/fonts/acme-sans.woff2 in the site,
- * uncomment this and name the family in theme.json, like
- * "fonts": { "body": "\"Acme Sans\", sans-serif" }. The path is from the
- * site root: Notra adds /blog or /changelog for you.
+ * uncomment this and use the family in theme.json, under tokens.fonts. The
+ * path is from the site root: Notra adds /blog or /changelog for you. A theme
+ * for notrathemes.com can't load fonts, so leave this out there.
  *
  * @font-face {
  *   font-family: "Acme Sans";

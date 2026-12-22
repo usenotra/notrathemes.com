@@ -21,7 +21,7 @@ Your brand color, logo, layouts and navigation stay in `blog.json`. A theme neve
 
 ## Rules for theme CSS
 
-`bun run themes:check` in usenotra/notra-themes checks these, so a Notra update doesn't break the theme:
+`bun run themes:check` in usenotra/notrathemes.com checks these, so a Notra update doesn't break the theme:
 
 - No `!important`.
 - Colors only through `var(--token)` or your own custom properties.

@@ -9,18 +9,23 @@ import {
 import selectorParser from "postcss-selector-parser";
 
 import {
+  ALLOWED_AT_RULES,
+  ALLOWED_ATTRIBUTE,
+  ALWAYS_VISIBLE_IDS,
   COLOR_FUNCTION,
   COLOR_KEYWORDS_ALLOWED,
   COLOR_PROPERTIES,
+  CSS_STRING,
   DOCUMENTED_ATTRIBUTE_HOOKS,
   DOCUMENTED_CLASS_HOOKS,
   DOCUMENTED_ID_HOOKS,
+  FILE_FUNCTION,
   HEX_COLOR,
+  LETTER_OR_DIGIT,
   NAMED_COLORS,
   PROSE_CLASSES,
-  REMOTE_IMPORT,
-  REMOTE_URL,
   ROOT_ELEMENTS,
+  TEXT_PROPERTIES,
 } from "../constants/css-contract";
 import type { ThemeIssue } from "../types/check";
 
@@ -129,6 +134,11 @@ function selectorProblems(
         }
         break;
       case "attribute":
+        if (!ALLOWED_ATTRIBUTE.test(node.attribute)) {
+          problems.push(
+            `[${node.attribute}] reads the page's content. Use a hook like [data-post-card], a role or an aria attribute.`
+          );
+        }
         if (DOCUMENTED_ATTRIBUTE_HOOKS.has(node.attribute)) {
           context.underHook = true;
         }
@@ -184,12 +194,82 @@ function selectorProblems(
   return problems;
 }
 
-function checkRule(rule: Rule, file: string): ThemeIssue[] {
+/** Whether a selector only applies to sites that use this theme. */
+function isScoped(selector: Selector, theme: string): boolean {
+  let scoped = false;
+  selector.walkAttributes((node) => {
+    scoped ||= node.attribute === "data-notra-theme" && node.value === theme;
+  });
+  return scoped;
+}
+
+function hasParentRule(node: Node): boolean {
+  let parent = node.parent;
+  while (parent) {
+    if (parent.type === "rule") {
+      return true;
+    }
+    parent = parent.parent;
+  }
+  return false;
+}
+
+/** The compound a selector styles: what comes after its last combinator. */
+function subjectOf(selector: Selector) {
+  const last = selector.nodes.findLastIndex(
+    (node) => node.type === "combinator"
+  );
+  return selector.nodes.slice(last + 1);
+}
+
+/** Whether a rule styles the whole page or a part that has to stay visible. */
+function stylesVisiblePart(rule: Rule): boolean {
+  return selectorParser()
+    .astSync(rule.selector)
+    .nodes.some((selector) => {
+      const subject = subjectOf(selector);
+      if (
+        subject.some(
+          (node) => node.type === "pseudo" && node.value.startsWith("::")
+        )
+      ) {
+        return false;
+      }
+      if (selector.toString().includes("#notra-attribution")) {
+        return true;
+      }
+      if (selector.toString().includes("#footer")) {
+        return true;
+      }
+      return subject.some(
+        (node) =>
+          (node.type === "tag" &&
+            ROOT_ELEMENTS.has(node.value.toLowerCase())) ||
+          (node.type === "id" && ALWAYS_VISIBLE_IDS.has(node.value)) ||
+          (node.type === "pseudo" && node.value === ":root") ||
+          (node.type === "nesting" && subject.length === 1)
+      );
+    });
+}
+
+function checkRule(rule: Rule, file: string, theme?: string): ThemeIssue[] {
   if (isInsideKeyframes(rule)) {
     return [];
   }
   const issues: ThemeIssue[] = [];
   const root = selectorParser().astSync(rule.selector);
+  if (
+    theme &&
+    !hasParentRule(rule) &&
+    !root.nodes.every((selector) => isScoped(selector, theme))
+  ) {
+    issues.push({
+      file,
+      rule: "css/scope",
+      message: `Start the selector with :where(html[data-notra-theme="${theme}"]), so it only styles sites that use this theme.`,
+      ...position(rule),
+    });
+  }
   for (const selector of root.nodes) {
     for (const message of selectorProblems(selector, {
       inProse: false,
@@ -264,15 +344,56 @@ function checkDeclaration(decl: Declaration, file: string): ThemeIssue[] {
       ...at,
     });
   }
-  if (REMOTE_URL.test(decl.value)) {
+  if (FILE_FUNCTION.test(decl.value)) {
     issues.push({
       file,
-      rule: "css/no-remote-url",
-      message: `${decl.prop} loads a remote URL. Put the file in the site's public/ folder and use a path like /fonts/acme.woff2.`,
+      rule: "css/no-files",
+      message: `${decl.prop} loads a file. A theme is only CSS: use a gradient or a system font instead.`,
       ...at,
     });
   }
   const prop = decl.prop.toLowerCase();
+  const value = decl.value.toLowerCase();
+  if (TEXT_PROPERTIES.has(prop)) {
+    const strings = decl.value.match(CSS_STRING) ?? [];
+    if (
+      strings.some((text) => LETTER_OR_DIGIT.test(text)) ||
+      /(?:attr|var|env)\(/.test(value)
+    ) {
+      issues.push({
+        file,
+        rule: "css/no-text",
+        message: `${decl.prop} adds words to the page. Use punctuation or counter(); the words belong to the site.`,
+        ...at,
+      });
+    }
+  }
+  if (prop === "position" && /fixed|var\(/.test(value)) {
+    issues.push({
+      file,
+      rule: "css/no-overlay",
+      message:
+        "position: fixed can cover the site. Use static, relative, absolute or sticky.",
+      ...at,
+    });
+  }
+  const hides =
+    (prop === "display" && value === "none") ||
+    (prop === "visibility" && value !== "visible") ||
+    (prop === "content-visibility" && value === "hidden") ||
+    (prop === "opacity" && Number.parseFloat(value) < 0.5);
+  if (
+    hides &&
+    decl.parent?.type === "rule" &&
+    stylesVisiblePart(decl.parent as Rule)
+  ) {
+    issues.push({
+      file,
+      rule: "css/keep-visible",
+      message: `${decl.prop}: ${decl.value} hides the page or the footer, which holds "Report abuse". Style it instead.`,
+      ...at,
+    });
+  }
   if (
     prop.startsWith("--") ||
     isInsideKeyframes(decl) ||
@@ -294,24 +415,43 @@ function checkDeclaration(decl: Declaration, file: string): ThemeIssue[] {
 
 function checkAtRule(atRule: AtRule, file: string): ThemeIssue[] {
   if (
-    atRule.name.toLowerCase() === "import" &&
-    (REMOTE_URL.test(atRule.params) || REMOTE_IMPORT.test(atRule.params))
+    ALLOWED_AT_RULES.has(atRule.name.toLowerCase()) &&
+    !FILE_FUNCTION.test(atRule.params)
   ) {
+    return [];
+  }
+  return [
+    {
+      file,
+      rule: "css/at-rule",
+      message: `Themes can't use @${atRule.name}, which can load files or change the build. Put all the CSS in the theme's own files.`,
+      ...position(atRule),
+    },
+  ];
+}
+
+/**
+ * Checks theme CSS against the contract. It keeps a theme working when the
+ * renderer changes, and keeps a stranger's theme from loading files, adding
+ * text or hiding parts of the sites that install it. With `theme`, every rule
+ * also has to be scoped to that theme.
+ */
+export function checkThemeCss(
+  css: string,
+  file: string,
+  theme?: string
+): ThemeIssue[] {
+  // Escapes spell a word like url( in ways the rules below wouldn't see.
+  if (css.includes("\\")) {
     return [
       {
         file,
-        rule: "css/no-remote-url",
-        message:
-          "@import loads a remote stylesheet. Builds fetch nothing; vendor the CSS into the theme folder.",
-        ...position(atRule),
+        rule: "css/no-escapes",
+        message: "Themes can't use backslashes. Type the character itself.",
+        line: css.slice(0, css.indexOf("\\")).split("\n").length,
       },
     ];
   }
-  return [];
-}
-
-/** Checks theme CSS against the contract a theme keeps so renderer updates don't break it. */
-export function checkThemeCss(css: string, file: string): ThemeIssue[] {
   let root: Root;
   try {
     root = parse(css, { from: file });
@@ -327,7 +467,7 @@ export function checkThemeCss(css: string, file: string): ThemeIssue[] {
   const issues: ThemeIssue[] = [];
   root.walk((node) => {
     if (node.type === "rule") {
-      issues.push(...checkRule(node, file));
+      issues.push(...checkRule(node, file, theme));
     } else if (node.type === "decl") {
       issues.push(...checkDeclaration(node, file));
     } else if (node.type === "atrule") {

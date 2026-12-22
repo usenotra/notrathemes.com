@@ -1,0 +1,49 @@
+name: Theme safety
+
+# Checks a pull request's themes with the checks from main, so a pull request
+# can't pass by changing them. pull_request_target runs this file from main.
+# The pull request is only read as data: never install, build or run anything
+# from pr/, and never give this workflow secrets or write access.
+on:
+  pull_request_target:
+    branches: ["main"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: theme-safety-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  themes:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: main
+          persist-credentials: false
+
+      - name: Checkout the pull request as data
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: ${{ github.event.pull_request.head.repo.full_name }}
+          ref: ${{ github.event.pull_request.head.sha }}
+          path: pr
+          persist-credentials: false
+          sparse-checkout: registry
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6
+        with:
+          bun-version: 1.4.5
+
+      - name: Install main
+        working-directory: main
+        run: bun install --frozen-lockfile --ignore-scripts
+
+      - name: Check the themes
+        working-directory: main
+        run: bun scripts/check-theme.ts ../pr
