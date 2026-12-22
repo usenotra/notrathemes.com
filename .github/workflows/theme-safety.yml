@@ -1,11 +1,10 @@
 name: Theme safety
 
 # Checks a pull request's themes with the checks from main, so a pull request
-# can't pass by changing them. pull_request_target runs this file from main.
-# The pull request is only read as data: never install, build or run anything
-# from pr/, and never give this workflow secrets or write access.
+# can't pass by changing them. Nothing from pr/ is installed or run. A pull
+# request can still change this file, so read any change to .github/ closely.
 on:
-  pull_request_target:
+  pull_request:
     branches: ["main"]
 
 permissions:
@@ -23,6 +22,7 @@ jobs:
       - name: Checkout main
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          ref: ${{ github.event.pull_request.base.sha }}
           path: main
           persist-credentials: false
 
