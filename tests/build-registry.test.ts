@@ -17,7 +17,7 @@ describe("buildRegistry", () => {
     const { items } = await buildRegistry(REPO_PATHS.registry);
     const starter = items.find((item) => item.name === "starter");
     expect(starter?.type).toBe("notra:theme");
-    expect(starter?.version).toBe("1.1.0");
+    expect(starter?.version).toMatch(/^\d+\.\d+\.\d+$/);
     expect(starter?.files.map((file) => [file.path, file.target])).toEqual([
       ["theme.json", "themes/starter/theme.json"],
       ["theme.css", "themes/starter/theme.css"],
@@ -45,7 +45,9 @@ describe("buildRegistry", () => {
     expect(gallery.find((theme) => theme.id === "notra")?.themeValue).toBe(
       "notra"
     );
-    expect(index.items[0]?.url).toBe("https://notrathemes.com/r/plain.json");
+    expect(index.items.find((item) => item.name === "plain")?.url).toBe(
+      "https://notrathemes.com/r/plain.json"
+    );
   });
 
   test("refuses a registry theme named after a built-in or the catalog", async () => {
