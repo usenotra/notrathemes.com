@@ -1,8 +1,14 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 
 import { buttonClass } from "@/components/button";
 import { PageHero } from "@/components/page-hero";
 import { Selection } from "@/components/selection";
+import { SITE_NAME } from "@/constants/site";
+
+export const metadata: Metadata = {
+  title: `Page not found · ${SITE_NAME}`,
+};
 
 export default function NotFound() {
   return (
