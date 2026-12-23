@@ -1,0 +1,28 @@
+{
+  "$schema": "https://usenotra.com/schemas/theme.json",
+  "name": "grove",
+  "version": "1.0.0",
+  "description": "Cool and airy. Large light headings, covers in soft frames and hairlines that fade out.",
+  "tokens": {
+    "light": {
+      "background": "#F9FAFC",
+      "foreground": "#15181E",
+      "card": "#FFFFFF",
+      "muted": "#EEF0F5",
+      "muted-foreground": "#5C6370",
+      "border": "#DFE3EA"
+    },
+    "dark": {
+      "background": "#0D1015",
+      "foreground": "#E8EBF0",
+      "card": "#171B22",
+      "muted": "#1E232C",
+      "muted-foreground": "#969EAC",
+      "border": "#2A303B"
+    },
+    "fonts": {
+      "heading": "\"Avenir Next\", Avenir, \"Segoe UI Variable Display\", \"Segoe UI\", \"Century Gothic\", \"URW Gothic\", ui-sans-serif, system-ui, sans-serif"
+    },
+    "headingWeight": 400
+  }
+}

@@ -45,6 +45,13 @@
       "author": "usenotra"
     },
     {
+      "name": "grove",
+      "title": "Grove",
+      "audience": "For product teams with screenshots or illustrations to show.",
+      "kinds": ["blog", "changelog"],
+      "author": "janburzinski"
+    },
+    {
       "name": "starter",
       "title": "Starter",
       "tag": "Build your own",
