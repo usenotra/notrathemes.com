@@ -33,7 +33,7 @@ export function CopyCommand({ command }: { command: string }) {
       <code ref={code}>{command}</code>
       <button
         aria-label={`Copy ${command}`}
-        className="copy-button text-ink-60 hover:bg-wash-hover hover:text-foreground grid size-9 shrink-0 cursor-pointer place-items-center rounded-full"
+        className="copy-button text-ink-60 hover:bg-wash-hover hover:text-foreground grid size-10 shrink-0 cursor-pointer place-items-center rounded-full"
         data-copied={copied ? "" : undefined}
         onClick={copy}
         type="button"

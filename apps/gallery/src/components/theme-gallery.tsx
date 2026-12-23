@@ -82,10 +82,10 @@ export function ThemeGallery({ themes, extra, initialId }: ThemeGalleryProps) {
 
   return (
     <>
-      <ul className="m-0 grid list-none gap-7 p-0 md:grid-cols-2">
-        {themes.map((theme, index) => (
+      <ul className="m-0 grid list-none gap-x-8 gap-y-14 p-0 md:grid-cols-2">
+        {themes.map((theme) => (
           <li className="grid" key={theme.id}>
-            <ThemeCard priority={index < 2} theme={theme} />
+            <ThemeCard theme={theme} />
           </li>
         ))}
       </ul>

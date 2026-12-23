@@ -2,7 +2,7 @@ export const SEGMENTED_CONTROL_TRACK_CLASS_NAME =
   "flex w-fit items-center gap-0.5 rounded-full bg-[#F2F2F2] p-1 shadow-[inset_0_0_0_1px_#ECECEC] dark:bg-white/5 dark:shadow-[inset_0_0_0_1px_#ffffff1a]";
 
 export const SEGMENTED_CONTROL_OPTION_CLASS_NAME =
-  "focus-visible:ring-ring relative flex h-8 cursor-pointer touch-manipulation items-center justify-center rounded-full px-4 font-sans text-[14px] leading-5 font-medium tracking-[-0.01em] outline-none transition-colors duration-150 focus-visible:ring-3";
+  "focus-visible:ring-ring relative flex h-8 pointer-coarse:h-10 cursor-pointer touch-manipulation items-center justify-center rounded-full px-4 max-[22.5rem]:px-1.5 font-sans text-[14px] leading-5 font-medium tracking-[-0.01em] outline-none transition-colors duration-150 focus-visible:ring-3";
 
 export const SEGMENTED_CONTROL_ACTIVE_CLASS_NAME = "text-foreground";
 

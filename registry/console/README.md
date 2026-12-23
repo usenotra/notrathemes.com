@@ -1,6 +1,6 @@
 # Console
 
-Monospace everywhere, square corners and dashed rules, like a well-kept README. Headings in posts get their Markdown marks back, and versions sit in brackets. It uses the monospace font your reader's system already has, so it loads no fonts.
+Monospace everywhere, square corners and dashed rules, like a well-kept README. Posts are a listing of date, title and tag. Headings in posts get their Markdown marks back, tags and versions sit in brackets, and each release opens with its date on a dashed line. It uses the monospace font your reader's system already has, so it loads no fonts.
 
 For APIs, CLIs and open source projects.
 

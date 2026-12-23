@@ -1,7 +1,7 @@
 {
   "$schema": "https://usenotra.com/schemas/theme.json",
   "name": "starter",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "A blank theme on shadcn/ui token names. Paste in your own design system.",
   "tokens": {
     "light": {
@@ -9,10 +9,10 @@
       "foreground": "#09090B",
       "card": "#FFFFFF",
       "muted": "#F4F4F5",
-      "muted-foreground": "#71717A",
+      "muted-foreground": "#6A6A73",
       "border": "#E4E4E7",
       "success": "#16A34A",
-      "warning": "#D97706",
+      "warning": "#B45309",
       "info": "#2563EB",
       "destructive": "#DC2626"
     },

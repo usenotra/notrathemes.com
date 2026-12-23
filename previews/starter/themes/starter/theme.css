@@ -74,19 +74,32 @@
   }
 
   & .callout {
-    background: var(--muted);
+    background: var(--card);
   }
 
   & [data-post-title] {
     letter-spacing: -0.02em;
   }
 
+  & [data-post-featured] {
+    color: var(--muted-foreground);
+  }
+
   & [data-changelog-version] {
     font-family: var(--font-code);
   }
 
+  /* Headings inside a release stay below its title. */
+  & [data-changelog-layout] .mdx-content :is(h2, h3) {
+    margin-top: 2rem;
+    font-size: 1.125rem;
+    line-height: 1.4;
+    letter-spacing: -0.01em;
+  }
+
+  /* The brand color underlines links. As a text color it may be too light to read. */
   & .mdx-content a {
-    color: var(--accent);
+    text-decoration-color: var(--accent);
     text-underline-offset: 0.2em;
   }
 

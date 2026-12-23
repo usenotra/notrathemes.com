@@ -42,18 +42,27 @@
     font-size: 1.125rem;
   }
 
+  & :is([data-page-description], [data-changelog-summary], #header > p) {
+    text-wrap: balance;
+  }
+
   /* Every list of posts becomes one column of entries, in any blog layout and on author and tag pages. */
   & #content ul:has(> li > [data-post-card]) {
     display: flex;
     flex-direction: column;
     gap: 0;
     margin: 0;
+    border: 0;
   }
 
   & #content ul:has(> li > [data-post-card]) > li {
     display: block;
     padding: 0;
     border: 0;
+  }
+
+  & .author-post-count {
+    margin-bottom: 1.5rem;
   }
 
   /* The grid layout splits its first posts into a list of their own. */
@@ -133,7 +142,68 @@
     text-decoration-color: var(--muted-foreground);
   }
 
-  /* Posts */
+  /* Posts: a centered title page over the text. */
+  &
+    #content
+    :is(
+      article:not(.post-compact) > #header,
+      [data-changelog-title],
+      [data-changelog-summary]
+    ) {
+    text-align: center;
+  }
+
+  & #content article:not(.post-compact) > #header > div,
+  & #content article:not(.post-compact) > #header > div > div,
+  & [data-changelog-meta] {
+    justify-content: center;
+  }
+
+  & #content div:has(> div > article > [data-changelog-meta]) > a {
+    display: flex;
+    justify-content: center;
+  }
+
+  & .page-actions {
+    text-align: start;
+  }
+
+  &[data-notra-page="entry"] #page-title {
+    font-size: clamp(2.125rem, 5vw, 2.875rem);
+    line-height: 1.12;
+  }
+
+  & #table-of-contents > p {
+    font-family: var(--font-body);
+    font-size: 0.9375rem;
+    font-variant-caps: all-small-caps;
+    letter-spacing: 0.06em;
+    text-transform: none;
+  }
+
+  @media (min-width: 64rem) {
+    & #content article:not(.post-compact):has(> #header ~ aside) {
+      grid-template-columns: minmax(0, 40rem) 13rem;
+      justify-content: center;
+    }
+  }
+
+  /* Wide screens: the text in the middle of the page, the contents in the margin. */
+  @media (min-width: 80rem) {
+    & #content article:not(.post-compact):has(> #header ~ aside) {
+      max-width: 74rem;
+      grid-template-columns: 13rem minmax(0, 40rem) 13rem;
+    }
+
+    & #content article:not(.post-compact):has(> aside) > :not(aside) {
+      grid-column: 2;
+    }
+
+    & #content article:not(.post-compact) > #header ~ aside {
+      grid-column: 3;
+    }
+  }
+
   & .mdx-content {
     font-size: 1.1875rem;
     line-height: 1.7;
@@ -149,7 +219,14 @@
     text-underline-offset: 0.18em;
   }
 
-  & :is(.image-outline, .code-block, .callout, .post-tag, .changelog-version) {
+  &
+    :is(
+      .image-outline:not([data-notra-image="avatar"]),
+      .code-block,
+      .callout,
+      .post-tag,
+      .changelog-version
+    ) {
     border-radius: 0.25rem;
   }
 
@@ -273,22 +350,56 @@
     gap: 2.5rem;
   }
 
-  & #pagination a {
+  & #related-posts ul {
+    gap: 2rem;
+  }
+
+  & :is(#pagination, #related-posts) a,
+  & :is(#pagination, #related-posts) a:hover {
     border: 0;
     border-radius: 0;
     background: transparent;
     padding: 0;
   }
 
-  /* Changelog */
+  & #content [data-changelog-layout="cards"] article {
+    border-radius: 0.25rem;
+  }
+
+  /* Changelog: every release opens like a chapter. */
+  & [data-changelog-layout] {
+    max-width: 38rem;
+    margin-inline: auto;
+  }
+
+  & [data-changelog-layout="timeline"] > section {
+    border: 0;
+    padding-block: 0;
+  }
+
+  & [data-changelog-layout="timeline"] > section + section::before {
+    content: "* * *";
+    display: block;
+    padding-block: 4rem 3rem;
+    color: var(--muted-foreground);
+    letter-spacing: 0.5em;
+    text-align: center;
+    text-indent: 0.5em;
+  }
+
+  & [data-changelog-meta] time {
+    color: var(--muted-foreground);
+  }
+
   & [data-changelog-meta] {
     font-variant-caps: all-small-caps;
     letter-spacing: 0.06em;
     font-size: 0.9375rem;
   }
 
-  & [data-changelog-title] {
-    font-size: 1.75rem;
+  & [data-changelog-layout] [data-changelog-title] {
+    font-size: 1.875rem;
+    line-height: 1.2;
     letter-spacing: -0.01em;
   }
 

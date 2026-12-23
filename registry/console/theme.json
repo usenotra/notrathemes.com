@@ -1,7 +1,7 @@
 {
   "$schema": "https://usenotra.com/schemas/theme.json",
   "name": "console",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Monospace everywhere, square corners and dashed rules, like a well-kept README.",
   "tokens": {
     "light": {
@@ -9,7 +9,7 @@
       "foreground": "#1A1A1A",
       "card": "#FFFFFF",
       "muted": "#F0F0EF",
-      "muted-foreground": "#6E6E6E",
+      "muted-foreground": "#636363",
       "border": "#DCDCDA"
     },
     "dark": {
@@ -17,7 +17,7 @@
       "foreground": "#D9D9D9",
       "card": "#111111",
       "muted": "#1A1A1A",
-      "muted-foreground": "#7D7D7D",
+      "muted-foreground": "#8C8C8C",
       "border": "#2A2A2A"
     },
     "fonts": {

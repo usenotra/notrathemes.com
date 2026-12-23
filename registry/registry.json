@@ -3,9 +3,16 @@
   "homepage": "https://notrathemes.com",
   "items": [
     {
-      "name": "plain",
-      "title": "Plain",
-      "audience": "For founders and small teams who want the words to do the work.",
+      "name": "signal",
+      "title": "Signal",
+      "audience": "For product teams that ship often and want a calm, dark site.",
+      "kinds": ["blog", "changelog"],
+      "author": "usenotra"
+    },
+    {
+      "name": "ledger",
+      "title": "Ledger",
+      "audience": "For product and design teams with cover images to show.",
       "kinds": ["blog", "changelog"],
       "author": "usenotra"
     },
@@ -24,9 +31,9 @@
       "author": "usenotra"
     },
     {
-      "name": "ledger",
-      "title": "Ledger",
-      "audience": "For product and design teams with cover images to show.",
+      "name": "grove",
+      "title": "Grove",
+      "audience": "For product teams with screenshots or illustrations to show.",
       "kinds": ["blog", "changelog"],
       "author": "usenotra"
     },
@@ -41,6 +48,13 @@
       "name": "margin",
       "title": "Margin",
       "audience": "For research teams and labs that publish long announcements.",
+      "kinds": ["blog", "changelog"],
+      "author": "usenotra"
+    },
+    {
+      "name": "plain",
+      "title": "Plain",
+      "audience": "For founders and small teams who want the words to do the work.",
       "kinds": ["blog", "changelog"],
       "author": "usenotra"
     },

@@ -7,10 +7,16 @@ interface PageMeta {
   title: string;
   description: string;
   path: string;
+  image?: string;
 }
 
 /** title, description, canonical, Open Graph and Twitter tags for one page. */
-export function pageMeta({ title, description, path }: PageMeta): Metadata {
+export function pageMeta({
+  title,
+  description,
+  path,
+  image = "/og.png",
+}: PageMeta): Metadata {
   return {
     title,
     description,
@@ -21,13 +27,13 @@ export function pageMeta({ title, description, path }: PageMeta): Metadata {
       title,
       description,
       url: path,
-      images: ["/og.png"],
+      images: [{ url: image, width: 1200, height: 630 }],
     },
     twitter: {
       card: "summary_large_image",
       title,
       description,
-      images: ["/og.png"],
+      images: [{ url: image, width: 1200, height: 630 }],
     },
   };
 }
@@ -41,5 +47,6 @@ export function themeMeta(theme: GalleryTheme): Metadata {
     title: themeTitle(theme),
     description: `${theme.manifest.description ?? ""} ${theme.audience}`,
     path: `/themes/${theme.id}`,
+    image: `/og/${theme.id}`,
   });
 }
