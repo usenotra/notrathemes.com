@@ -3,6 +3,11 @@
  * uppercase labels and strong rules. Made for blogs with cover images.
  */
 
+:root:where([data-notra-theme="ledger"]) {
+  --layout-index: 76rem;
+  --layout-post: 76rem;
+}
+
 :where(html[data-notra-theme="ledger"]) {
   & #navbar {
     background: var(--page-background);
@@ -50,15 +55,15 @@
   }
 
   & [data-area-hero] > div {
-    padding-top: 3rem;
+    padding-top: clamp(2.5rem, 6vw, 5rem);
     padding-bottom: 2rem;
     border-bottom: 1px solid var(--foreground);
   }
 
   & [data-area-hero] #page-title {
     max-width: none;
-    font-size: clamp(3rem, 8vw, 5.5rem);
-    line-height: 0.95;
+    font-size: clamp(3rem, 9.5vw, 7.5rem);
+    line-height: 0.92;
     letter-spacing: -0.055em;
   }
 
@@ -77,8 +82,8 @@
   & [data-post-featured],
   & [data-changelog-meta] {
     text-transform: uppercase;
-    letter-spacing: 0.06em;
-    font-size: 0.6875rem;
+    letter-spacing: 0.05em;
+    font-size: 0.75rem;
     font-weight: 500;
   }
 
@@ -95,13 +100,13 @@
   }
 
   & [data-post-variant="card"] [data-post-title] {
-    font-size: 1.375rem;
-    line-height: 1.2;
+    font-size: 1.5rem;
+    line-height: 1.15;
   }
 
   & [data-post-variant="feature"] [data-post-title] {
-    font-size: clamp(2rem, 4vw, 2.75rem);
-    line-height: 1.02;
+    font-size: clamp(2rem, 4vw, 3.125rem);
+    line-height: 1;
     letter-spacing: -0.045em;
   }
 
@@ -117,14 +122,71 @@
     }
   }
 
+  /* The hero ends in a rule of its own, so the first post doesn't repeat it. */
+  & .blog-index {
+    gap: 2.5rem;
+  }
+
+  /* The list layout: headlines between strong rules. */
+  & #content ul:has(> li > [data-post-variant="row"]) {
+    border-top: 0;
+  }
+
+  & #content li:has(> [data-post-variant="row"]) {
+    border-color: var(--foreground);
+  }
+
+  & #content li:first-child > [data-post-variant="row"] {
+    padding-top: 0;
+  }
+
+  & [data-post-variant="row"] [data-post-title] {
+    font-size: clamp(1.5rem, 3vw, 2.25rem);
+    line-height: 1.08;
+    letter-spacing: -0.04em;
+  }
+
+  & [data-post-variant="row"] [data-post-excerpt] {
+    max-width: 42rem;
+  }
+
+  @media (min-width: 64rem) {
+    & [data-post-variant="row"] {
+      grid-template-columns: 16rem minmax(0, 1fr);
+    }
+  }
+
   /* The cards layout: ruled like the grid's cards, not tinted boxes. */
   & [data-post-variant="box"],
   & [data-post-variant="box"]:hover {
+    overflow: visible;
     border-width: 1px 0 0;
     border-color: var(--foreground);
     border-radius: 0;
     background: transparent;
-    padding: 1rem 0 0;
+    padding: 1rem 0 1.5rem;
+  }
+
+  & .blog-index li:first-child > [data-post-variant="box"] {
+    border-top: 0;
+    padding-top: 0;
+  }
+
+  @media (min-width: 40rem) {
+    & .blog-index li:nth-child(2) > [data-post-variant="box"] {
+      border-top: 0;
+      padding-top: 0;
+    }
+  }
+
+  & [data-post-variant="box"] [data-post-title] {
+    font-size: clamp(1.5rem, 2.6vw, 2rem);
+    line-height: 1.08;
+    letter-spacing: -0.04em;
+  }
+
+  & [data-post-card]:hover [data-post-title] {
+    color: var(--foreground);
   }
 
   & [data-post-media] :is(img, .post-placeholder) {
@@ -139,6 +201,10 @@
     display: none;
   }
 
+  & [data-post-variant="feature"] {
+    align-items: start;
+  }
+
   & [data-post-variant="feature"] [data-post-excerpt] {
     font-size: 1.0625rem;
     line-height: 1.6;
@@ -146,8 +212,29 @@
 
   /* Posts */
   &[data-notra-page="entry"] #page-title {
-    font-size: clamp(2.5rem, 6vw, 4rem);
-    line-height: 1;
+    font-size: clamp(2.5rem, 6vw, 5rem);
+    line-height: 0.98;
+  }
+
+  & #header > p {
+    max-width: 42rem;
+  }
+
+  /* The text keeps a readable line below a cover as wide as the grid. */
+  &[data-notra-area="blog"][data-notra-page="entry"] .mdx-content {
+    max-width: 44rem;
+  }
+
+  /* The contents on phones */
+  & #content article > div > details,
+  & #content article > div > details :is(summary, summary > span) {
+    border-radius: 0;
+  }
+
+  & #content article > div > details {
+    border-width: 1px 0;
+    border-color: var(--foreground);
+    padding-inline: 0;
   }
 
   & .mdx-content :is(h2, h3) {
@@ -287,7 +374,48 @@
     padding: 1rem 0 0;
   }
 
-  /* Changelog: dates in a left column on wide screens. */
+  /* Changelog: the date stays in a left column while its release scrolls by. */
+  &[data-notra-area="changelog"][data-notra-page] {
+    --layout-index: 76rem;
+    --layout-post: 76rem;
+  }
+
+  /* The cards and compact layouts keep the strong rules. */
+  & :is([data-changelog-layout="cards"], [data-changelog-layout="compact"]) {
+    max-width: none;
+    border-top: 0;
+    border-color: var(--foreground);
+  }
+
+  & [data-changelog-layout="compact"] > section {
+    border-color: var(--foreground);
+  }
+
+  & [data-changelog-layout="compact"] h2 {
+    font-size: 1.375rem;
+    line-height: 1.2;
+    letter-spacing: -0.03em;
+  }
+
+  & [data-changelog-layout="cards"] article {
+    max-width: 48rem;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    padding: 0 0 2rem;
+  }
+
+  & [data-changelog-layout="cards"] > section + section {
+    border-top: 1px solid var(--foreground);
+    padding-top: 1.5rem;
+  }
+
+  & [data-changelog-layout="cards"] h2 {
+    font-size: 2rem;
+    line-height: 1.1;
+    letter-spacing: -0.04em;
+  }
+
   & [data-changelog-layout="timeline"] > section {
     border-color: var(--foreground);
   }
@@ -298,27 +426,46 @@
     letter-spacing: -0.04em;
   }
 
+  & [data-changelog-layout="timeline"] > section {
+    padding-block: 1.25rem 4rem;
+  }
+
+  & [data-changelog-layout="timeline"] > section:first-child {
+    padding-top: 0;
+  }
+
+  & [data-changelog-layout="timeline"] [data-changelog-meta] time {
+    font-size: 1.125rem;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    text-transform: none;
+  }
+
   @media (min-width: 64rem) {
     &[data-notra-area="changelog"][data-notra-page="index"] {
-      --layout-reading: 56rem;
+      --layout-reading: 76rem;
     }
 
     & [data-changelog-layout="timeline"] > section > article {
       display: grid;
-      grid-template-columns: 11rem minmax(0, 1fr);
-      column-gap: 2.5rem;
+      grid-template-columns: 16rem minmax(0, 46rem);
+      column-gap: 2rem;
     }
 
     & [data-changelog-layout="timeline"] [data-changelog-meta] {
+      position: sticky;
+      top: 5rem;
       flex-direction: column;
       align-items: flex-start;
-      align-content: flex-start;
+      align-self: start;
       gap: 0.375rem;
-      padding-top: 0.75rem;
+      padding-top: 0.25rem;
     }
 
     & [data-changelog-layout="timeline"] [data-changelog-title] {
       margin-top: 0;
+      font-size: 2.5rem;
+      line-height: 1.02;
     }
   }
 

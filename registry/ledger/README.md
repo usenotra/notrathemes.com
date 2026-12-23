@@ -1,6 +1,6 @@
 # Ledger
 
-An editorial grid. Oversized, tight headings, square images, small uppercase labels and strong rules. The changelog puts dates in a left column on wide screens. It keeps your cover images, so it suits blogs that have them.
+An editorial grid. Oversized, tight headings, square images, small uppercase labels and strong rules. It uses the full width of a wide screen. The changelog keeps each date in view in a left column while you read. It keeps your cover images, so it suits blogs that have them.
 
 For product and design teams with cover images to show.
 

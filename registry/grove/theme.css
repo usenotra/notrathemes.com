@@ -1,0 +1,697 @@
+/*
+ * Grove: cool and airy. Large headings in a light weight, covers in soft
+ * frames and hairlines that fade out at both ends.
+ */
+
+:root:where([data-notra-theme="grove"]) {
+  --layout-index: 76rem;
+  --layout-post: 76rem;
+  --layout-reading: 44rem;
+}
+
+:where(html[data-notra-theme="grove"]) {
+  /* The brand color, pulled toward the text so titles stay readable. */
+  --grove-link: color-mix(in oklab, var(--accent) 75%, var(--foreground));
+  --grove-rule: linear-gradient(
+    to right,
+    transparent,
+    var(--border) 14%,
+    var(--border) 86%,
+    transparent
+  );
+  --grove-sheen: linear-gradient(
+    168deg,
+    var(--card) 30%,
+    color-mix(in oklab, var(--muted) 75%, var(--card))
+  );
+
+  & #navbar {
+    background: var(--page-background);
+    backdrop-filter: none;
+  }
+
+  & #navbar::after,
+  & #footer::before {
+    content: "";
+    display: block;
+    height: 1px;
+    max-width: 88rem;
+    margin-inline: auto;
+    background: var(--grove-rule);
+  }
+
+  & #footer {
+    border: 0;
+  }
+
+  & [data-site-areas] a[aria-current="page"] {
+    background: transparent;
+    color: var(--foreground);
+  }
+
+  & :is(.btn, #topbar-cta-button > a) {
+    border-radius: 0.375rem;
+  }
+
+  /* Small boxed labels for tags and versions. */
+  &
+    :is(
+      .post-tag,
+      .changelog-version,
+      [data-changelog-version],
+      [data-post-meta] time + a
+    ) {
+    border: 1px solid var(--border);
+    border-radius: 0.25rem;
+    background: var(--card);
+    padding: 0 0.375rem;
+    color: var(--muted-foreground);
+    font-size: 0.75rem;
+    font-weight: 500;
+    line-height: 1.25rem;
+  }
+
+  & :is(.post-tag, [data-post-meta] time + a):hover {
+    border-color: var(--muted-foreground);
+    color: var(--foreground);
+  }
+
+  /* Hero */
+  & [data-area-hero] > div {
+    position: relative;
+    gap: 1.25rem;
+    padding-block: 3rem 2.5rem;
+  }
+
+  & [data-area-hero] > div::after {
+    content: "";
+    position: absolute;
+    inset: auto 0 0;
+    height: 1px;
+    background: var(--grove-rule);
+  }
+
+  & [data-area-hero] #page-title {
+    max-width: none;
+    font-size: clamp(2.5rem, 5vw, 3.75rem);
+    line-height: 1.05;
+    letter-spacing: -0.03em;
+  }
+
+  & [data-page-description] {
+    font-size: 1.0625rem;
+  }
+
+  @media (min-width: 64rem) {
+    & [data-area-hero] > div {
+      padding-block: 5rem 4rem;
+    }
+  }
+
+  & #page-title,
+  & [data-post-title] {
+    letter-spacing: -0.02em;
+  }
+
+  /* Every list of posts, in any blog layout and on author and tag pages. */
+  & #content ul:has(> li > [data-post-card]) {
+    gap: 2.75rem 2rem;
+    margin-bottom: 0;
+  }
+
+  & #content ul:has(> li > [data-post-card]) > li {
+    border: 0;
+    padding-block: 0;
+  }
+
+  & .blog-index > div:has(> ul) {
+    gap: 2.75rem;
+  }
+
+  & [data-post-card]:hover [data-post-title] {
+    text-decoration: none;
+  }
+
+  & [data-post-title] {
+    font-weight: var(--font-heading-weight);
+    transition: color 150ms ease-out;
+  }
+
+  & [data-post-card]:hover [data-post-title] {
+    color: var(--grove-link);
+  }
+
+  & [data-post-featured] {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: var(--muted-foreground);
+    font-size: 0.8125rem;
+  }
+
+  & [data-post-featured]::before {
+    content: "";
+    width: 0.375rem;
+    height: 0.375rem;
+    border-radius: 50%;
+    background: var(--accent);
+  }
+
+  & [data-post-excerpt] {
+    font-size: 0.9375rem;
+    line-height: 1.6;
+  }
+
+  & :is([data-post-meta], [data-post-byline]) {
+    gap: 0.375rem 0.625rem;
+    font-size: 0.8125rem;
+    color: var(--muted-foreground);
+  }
+
+  & :is([data-post-meta], [data-post-byline]) :is(time, a > span) {
+    color: var(--muted-foreground);
+  }
+
+  & [data-post-meta] time + a {
+    order: -1;
+  }
+
+  /* Covers sit in a frame with a faint gradient. */
+  & [data-post-media] {
+    outline: 0;
+    border: 1px solid var(--border);
+    border-radius: 0.75rem;
+    background: var(--grove-sheen);
+    padding: 0.4375rem;
+    transition: border-color 150ms ease-out;
+  }
+
+  & [data-post-card]:hover [data-post-media] {
+    border-color: color-mix(in oklab, var(--foreground) 22%, var(--border));
+  }
+
+  & [data-post-media] :is(img[data-notra-image], .post-placeholder) {
+    border-radius: 0.3125rem;
+    transition: none;
+  }
+
+  & [data-post-media] .post-placeholder {
+    background: transparent;
+  }
+
+  & [data-post-card]:hover [data-post-media] img {
+    transform: none;
+  }
+
+  /* Cards: cover, title, summary, then the label, date and author on one line. */
+  & #content li:has(> [data-post-variant="card"]) {
+    display: block;
+    grid-row: auto;
+  }
+
+  & [data-post-variant="card"] {
+    display: flex;
+    flex-flow: row wrap;
+    align-items: center;
+    gap: 0.75rem 0.625rem;
+  }
+
+  & [data-post-variant="card"] > div:not([data-post-media]) {
+    display: contents;
+  }
+
+  &
+    [data-post-variant="card"]
+    :is([data-post-media], [data-post-title], [data-post-excerpt]) {
+    flex: 0 0 100%;
+    width: 100%;
+    margin: 0;
+  }
+
+  & [data-post-variant="card"] [data-post-media] img[data-notra-image],
+  & [data-post-variant="card"] .post-placeholder {
+    aspect-ratio: 1200 / 630;
+  }
+
+  & [data-post-variant="card"] [data-post-title] {
+    order: 1;
+    margin-top: 0.375rem;
+    font-size: 1.3125rem;
+    line-height: 1.3;
+  }
+
+  & [data-post-variant="card"] [data-post-excerpt] {
+    order: 2;
+    margin-top: -0.25rem;
+  }
+
+  & [data-post-variant="card"] [data-post-meta] {
+    order: 3;
+    margin: 0;
+  }
+
+  & [data-post-variant="card"] [data-post-byline] {
+    order: 4;
+    padding: 0;
+  }
+
+  & [data-post-variant="card"] [data-post-byline] a > [aria-hidden="true"] {
+    display: none;
+  }
+
+  & [data-post-variant="card"] [data-post-byline] > *::before {
+    content: "·";
+    margin-inline-end: 0.625rem;
+  }
+
+  & [data-post-variant="card"] [data-post-byline] a {
+    gap: 0;
+  }
+
+  /* The wide post on top, with a hairline below it. */
+  & [data-post-variant="feature"] {
+    border: 0;
+    padding: 0;
+  }
+
+  & [data-post-variant="feature"] [data-post-title] {
+    font-size: clamp(1.75rem, 3.2vw, 2.5rem);
+    line-height: 1.12;
+    letter-spacing: -0.025em;
+  }
+
+  & [data-post-variant="feature"] [data-post-excerpt] {
+    font-size: 1.0625rem;
+    line-height: 1.6;
+  }
+
+  &
+    #content
+    li:has(> [data-post-variant="feature"]):not(:only-child):not(:last-child) {
+    padding-bottom: 2.75rem;
+    background: var(--grove-rule) bottom / 100% 1px no-repeat;
+  }
+
+  @media (min-width: 48rem) {
+    & [data-post-variant="feature"] {
+      gap: 3rem;
+    }
+  }
+
+  /* The cards layout: the frame around the whole post. */
+  & [data-post-variant="box"],
+  & [data-post-variant="box"]:hover {
+    overflow: visible;
+    border-color: var(--border);
+    border-radius: 0.75rem;
+    background: var(--grove-sheen);
+  }
+
+  & [data-post-variant="box"]:hover {
+    border-color: color-mix(in oklab, var(--foreground) 22%, var(--border));
+  }
+
+  & [data-post-variant="box"] [data-post-title] {
+    font-size: 1.5rem;
+    line-height: 1.25;
+  }
+
+  & #content ul:has(> li > [data-post-variant="box"]) {
+    gap: 1.5rem;
+  }
+
+  /* The list layout: rows between hairlines. */
+  & #content ul:has(> li > [data-post-variant="row"]) {
+    display: block;
+    border: 0;
+  }
+
+  & #content li:has(> [data-post-variant="row"]) + li {
+    background: var(--grove-rule) top / 100% 1px no-repeat;
+  }
+
+  & [data-post-variant="row"] {
+    padding-block: 2rem;
+  }
+
+  & #content li:first-child > [data-post-variant="row"] {
+    padding-top: 0;
+  }
+
+  & [data-post-variant="row"] [data-post-title] {
+    font-size: 1.5rem;
+    line-height: 1.25;
+  }
+
+  & [data-post-variant="row"] [data-post-featured] {
+    margin-top: 0.375rem;
+  }
+
+  & [data-post-variant="row"] [data-post-excerpt] {
+    max-width: 44rem;
+  }
+
+  @media (min-width: 64rem) {
+    & [data-post-variant="row"] {
+      grid-template-columns: 14rem minmax(0, 1fr);
+    }
+  }
+
+  &[data-notra-page="author"] #content section {
+    border: 0;
+    background: var(--grove-rule) top / 100% 1px no-repeat;
+  }
+
+  /* Posts: the contents on the left, the text in the middle. */
+  &[data-notra-page="entry"] #page-title {
+    font-size: clamp(2.25rem, 4.6vw, 3.5rem);
+    line-height: 1.08;
+    letter-spacing: -0.03em;
+  }
+
+  & #header > p {
+    max-width: 42rem;
+  }
+
+  @media (min-width: 64rem) {
+    & #content > article:has(> aside #table-of-contents):not(.post-compact) {
+      grid-template-columns: 14rem minmax(0, 44rem);
+      column-gap: 5rem;
+      padding-top: 2.5rem;
+    }
+
+    &
+      #content
+      > article:has(> aside #table-of-contents):not(.post-compact)
+      > #header {
+      grid-column: 1 / -1;
+      max-width: 56rem;
+    }
+
+    &
+      #content
+      > article:has(> aside #table-of-contents):not(.post-compact)
+      > aside {
+      grid-column: 1;
+    }
+
+    &
+      #content
+      > article:has(> aside #table-of-contents):not(.post-compact)
+      > div {
+      grid-column: 2;
+    }
+  }
+
+  & #table-of-contents > p {
+    color: var(--foreground);
+    font-family: var(--font-body);
+    font-size: 0.8125rem;
+    letter-spacing: 0;
+    text-transform: none;
+  }
+
+  & #table-of-contents a[data-active]::before {
+    border-color: var(--accent);
+  }
+
+  & .image-outline:not([data-notra-image="avatar"], [data-post-media]),
+  & :is(.mdx-content img, .frame > div) {
+    border-radius: 0.625rem;
+  }
+
+  & .mdx-content {
+    font-size: 1.0625rem;
+    line-height: 1.7;
+  }
+
+  & .mdx-content :is(h2, h3, h4) {
+    letter-spacing: -0.015em;
+  }
+
+  & .mdx-content h2 {
+    font-size: 1.75rem;
+    line-height: 1.25;
+  }
+
+  & .mdx-content h3 {
+    font-size: 1.3125rem;
+  }
+
+  & .mdx-content a {
+    text-decoration-color: color-mix(in oklab, var(--accent) 55%, transparent);
+    text-underline-offset: 0.25em;
+  }
+
+  & .mdx-content a:hover {
+    text-decoration-color: var(--accent);
+  }
+
+  & .mdx-content hr {
+    height: 1px;
+    border: 0;
+    background: var(--grove-rule);
+  }
+
+  & .mdx-content blockquote {
+    margin-inline: 0;
+    padding-left: 1.5rem;
+    background: linear-gradient(
+        to bottom,
+        transparent,
+        var(--accent) 25%,
+        var(--accent) 75%,
+        transparent
+      )
+      left / 1px 100% no-repeat;
+    font-size: 1.375em;
+    line-height: 1.4;
+    letter-spacing: -0.015em;
+  }
+
+  /* Blocks share the frame of the covers. */
+  &
+    :is(
+      .callout,
+      .tabs,
+      .card,
+      .table-scroll,
+      #pagination a,
+      #related-posts a,
+      [data-changelog-layout="cards"] article
+    ) {
+    border: 1px solid var(--border);
+    border-radius: 0.625rem;
+    background: var(--grove-sheen);
+  }
+
+  & :is(a.card, #pagination a, #related-posts a):hover {
+    border-color: color-mix(in oklab, var(--foreground) 22%, var(--border));
+    background: var(--grove-sheen);
+  }
+
+  & .callout + .callout {
+    margin-top: -0.75rem;
+  }
+
+  & .tabs .code-block pre {
+    --muted: transparent;
+    --background: transparent;
+    border: 0;
+    padding-inline: 0;
+  }
+
+  & .mdx-content .code-block pre {
+    border-radius: 0.625rem;
+  }
+
+  & .mdx-content code:not(pre code) {
+    border-radius: 0.25rem;
+  }
+
+  & .steps {
+    margin-block: 2rem;
+  }
+
+  & .step {
+    margin: 0;
+    padding: 0 0 1.75rem 3rem;
+    background: linear-gradient(to bottom, var(--border) 60%, transparent)
+      0.8125rem 2.25rem / 1px calc(100% - 2.5rem) no-repeat;
+  }
+
+  & .step:last-child {
+    padding-bottom: 0;
+    background: none;
+  }
+
+  & .step::before {
+    width: 1.6875rem;
+    height: 1.6875rem;
+    border: 1px solid var(--border);
+    border-radius: 0.375rem;
+    background: var(--grove-sheen);
+    color: var(--foreground);
+  }
+
+  & .table-scroll {
+    padding: 0.25rem 1.125rem;
+  }
+
+  & .table-scroll th {
+    color: var(--muted-foreground);
+    font-size: 0.8125rem;
+    font-weight: 500;
+  }
+
+  & .table-scroll tbody tr:last-child {
+    border-bottom: 0;
+  }
+
+  & .accordion,
+  & .mdx-content .accordion:not(.accordion + .accordion) {
+    border-block: 0;
+    background: var(--grove-rule) bottom / 100% 1px no-repeat;
+  }
+
+  & .mdx-content .accordion:not(.accordion + .accordion) {
+    background:
+      var(--grove-rule) top / 100% 1px no-repeat,
+      var(--grove-rule) bottom / 100% 1px no-repeat;
+  }
+
+  & .accordion > summary {
+    font-size: 1.0625rem;
+    font-weight: 400;
+  }
+
+  & :is(#pagination, #related-posts, .update) {
+    border: 0;
+    background: var(--grove-rule) top / 100% 1px no-repeat;
+  }
+
+  /* Changelog: releases along a line, with the date beside its marker. */
+  &[data-notra-area="changelog"][data-notra-page] {
+    --layout-index: 76rem;
+    --layout-post: 76rem;
+  }
+
+  /* The compact layout: rows between hairlines, like the list of posts. */
+  & [data-changelog-layout="compact"] {
+    max-width: none;
+    border: 0;
+  }
+
+  & [data-changelog-layout="compact"] > section {
+    border: 0;
+  }
+
+  & [data-changelog-layout="compact"] > section + section {
+    background: var(--grove-rule) top / 100% 1px no-repeat;
+  }
+
+  & [data-changelog-layout="compact"] h2 {
+    font-size: 1.25rem;
+    line-height: 1.35;
+  }
+
+  & [data-changelog-layout="timeline"] > section {
+    border: 0;
+  }
+
+  & [data-changelog-layout="timeline"] > section + section {
+    background: var(--grove-rule) top / 100% 1px no-repeat;
+  }
+
+  & [data-changelog-title] {
+    font-size: clamp(1.625rem, 2.6vw, 2rem);
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+  }
+
+  & [data-changelog-title] a:hover {
+    color: var(--grove-link);
+    text-decoration: none;
+  }
+
+  & [data-changelog-meta] time {
+    color: var(--muted-foreground);
+  }
+
+  /* Headings inside a release stay below its title. */
+  & [data-changelog-layout] .mdx-content {
+    font-size: 1rem;
+  }
+
+  & [data-changelog-layout] .mdx-content :is(h2, h3) {
+    margin-top: 2rem;
+    margin-bottom: 0.5rem;
+    font-size: 1.1875rem;
+    line-height: 1.4;
+    letter-spacing: -0.01em;
+  }
+
+  @media (min-width: 64rem) {
+    &[data-notra-area="changelog"][data-notra-page="index"] {
+      --layout-reading: 76rem;
+    }
+
+    & [data-changelog-layout="timeline"] {
+      position: relative;
+    }
+
+    & [data-changelog-layout="timeline"]::before {
+      content: "";
+      position: absolute;
+      inset: 0.75rem auto 0 12rem;
+      width: 1px;
+      background: linear-gradient(to bottom, var(--border) 85%, transparent);
+    }
+
+    & [data-changelog-layout="timeline"] > section + section {
+      background: none;
+    }
+
+    & [data-changelog-layout="timeline"] > section > article {
+      display: grid;
+      grid-template-columns: 9rem minmax(0, 46rem);
+      column-gap: 6rem;
+    }
+
+    & [data-changelog-layout="timeline"] [data-changelog-meta] {
+      position: sticky;
+      top: 6rem;
+      flex-direction: column;
+      align-items: flex-start;
+      align-self: start;
+      gap: 0.5rem;
+      padding-top: 0.5rem;
+      font-size: 0.9375rem;
+    }
+
+    & [data-changelog-layout="timeline"] [data-changelog-meta]::after {
+      content: "";
+      position: absolute;
+      top: 0.875rem;
+      left: calc(12rem - 0.25rem);
+      width: 0.5625rem;
+      height: 0.5625rem;
+      border: 1px solid var(--muted-foreground);
+      border-radius: 50%;
+      background: var(--page-background);
+      box-shadow: 0 0 0 0.375rem var(--page-background);
+    }
+
+    &
+      [data-changelog-layout="timeline"]
+      > section:first-child
+      [data-changelog-meta]::after {
+      border-color: var(--accent);
+      background: var(--accent);
+    }
+
+    & [data-changelog-layout="timeline"] [data-changelog-title] {
+      margin-top: 0;
+    }
+  }
+}

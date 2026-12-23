@@ -1,14 +1,18 @@
 /*
  * Console: monospace everywhere, square corners and dashed rules, like a
- * well-kept README. Posts are a dated list.
+ * well-kept README. Posts are a listing: date, title, [tag].
  */
 
 :root:where([data-notra-theme="console"]) {
-  --layout-index: 46rem;
+  --layout-index: 60rem;
+  --layout-post: 60rem;
   --layout-reading: 46rem;
 }
 
 :where(html[data-notra-theme="console"]) {
+  /* The brand color, pulled toward the text so small links stay readable. */
+  --console-link: color-mix(in oklab, var(--accent) 72%, var(--foreground));
+
   font-size: 15px;
   font-feature-settings: "calt" 0;
 
@@ -44,9 +48,13 @@
   }
 
   & #page-title {
-    font-size: 1.375rem;
-    line-height: 1.4;
-    letter-spacing: 0;
+    font-size: clamp(1.5rem, 3vw, 1.875rem);
+    line-height: 1.35;
+    letter-spacing: -0.02em;
+  }
+
+  & #footer :is([role="radiogroup"], [role="radio"]) {
+    border-radius: 0;
   }
 
   & [data-area-hero] #page-title::before {
@@ -59,7 +67,8 @@
   }
 
   & [data-area-hero] > div {
-    padding-top: 2.5rem;
+    gap: 0.5rem;
+    padding-top: 3rem;
   }
 
   /* Every list of posts becomes one dated list, in any blog layout and on author and tag pages. */
@@ -68,6 +77,7 @@
     flex-direction: column;
     gap: 0;
     margin: 0;
+    border: 0;
   }
 
   & #content ul:has(> li > [data-post-card]) > li {
@@ -84,14 +94,15 @@
   & [data-post-card] {
     display: grid;
     grid-template-rows: none;
-    grid-template-columns: 8.5rem minmax(0, 1fr);
+    grid-template-columns: 7.5rem minmax(0, 1fr) auto;
     align-items: baseline;
     gap: 0.25rem 1.5rem;
-    padding: 1rem 0;
+    height: auto;
+    overflow: visible;
+    padding: 1.25rem 0;
     border-width: 1px 0 0;
     border-style: dashed;
     border-color: var(--border);
-    padding-inline: 0;
     background: transparent;
     border-radius: 0;
   }
@@ -101,54 +112,83 @@
     background: transparent;
   }
 
-  &
-    [data-post-card]
-    > div:not([data-post-media], [data-post-meta], [data-post-byline]),
-  & [data-post-card] > div > div:not([data-post-byline]) {
+  /* The list closes with the rule it opens with. */
+  & #content li:last-child > [data-post-card] {
+    border-bottom-width: 1px;
+  }
+
+  & [data-post-card] > div:not([data-post-media]),
+  & [data-post-card] > div > div,
+  & [data-post-card] [data-post-meta] {
     display: contents;
   }
 
-  & [data-post-card] :is([data-post-media], [data-post-featured]),
-  & [data-post-card] ul,
-  & [data-post-card]:not([data-post-variant="feature"]) [data-post-byline] {
-    display: none;
-  }
-
-  & [data-post-card] [data-post-meta] > :not(time) {
+  &
+    [data-post-card]
+    :is([data-post-media], [data-post-featured], [data-post-byline]) {
     display: none;
   }
 
   & [data-post-variant="feature"] [data-post-byline] {
-    display: block;
-    grid-column: 1;
-    grid-row: 1 / span 2;
-    margin: 0;
-    padding: 0;
+    display: contents;
   }
 
-  & [data-post-variant="feature"] [data-post-byline] > :not(time) {
+  &
+    [data-post-card]
+    :is([data-post-meta], [data-post-byline])
+    > :not(time, time + a) {
     display: none;
   }
 
-  & [data-post-card] :is([data-post-meta], [data-post-byline]) {
+  & [data-post-card] time {
     grid-column: 1;
-    grid-row: 1 / span 2;
-    margin: 0;
-    font-size: 0.875rem;
+    grid-row: 1;
     color: var(--muted-foreground);
+    font-size: 0.875rem;
   }
 
-  & [data-post-card] :is([data-post-meta], [data-post-byline]) time {
+  /* Tags sit in the last column, in brackets. */
+  & [data-post-card] :is([data-post-meta] time + a, ul) {
+    grid-column: 3;
+    grid-row: 1;
+    position: relative;
+    z-index: 20;
+    justify-content: flex-end;
+    max-width: 12rem;
+    padding: 0;
     color: var(--muted-foreground);
+    font-size: 0.875rem;
+  }
+
+  & [data-post-card] .post-tag {
+    background: transparent;
+    padding: 0;
+    color: var(--muted-foreground);
+    font-size: 0.875rem;
+    font-weight: 400;
+  }
+
+  & [data-post-card] :is([data-post-meta] time + a, .post-tag)::before {
+    content: "[";
+  }
+
+  & [data-post-card] :is([data-post-meta] time + a, .post-tag)::after {
+    content: "]";
+  }
+
+  & [data-post-card] :is([data-post-meta] time + a, .post-tag):hover {
+    color: var(--foreground);
   }
 
   & [data-post-card] [data-post-title] {
     grid-column: 2;
     grid-row: 1;
     margin: 0;
-    font-size: 0.9375rem;
+    font-size: 1rem;
+    font-weight: var(--font-heading-weight);
     line-height: 1.5;
     letter-spacing: 0;
+    text-wrap: pretty;
   }
 
   & [data-post-card] [data-post-excerpt] {
@@ -156,26 +196,50 @@
     grid-row: 2;
     margin: 0;
     font-size: 0.875rem;
-    line-height: 1.6;
+    line-height: 1.65;
     -webkit-line-clamp: 2;
   }
 
   & [data-post-card]:hover [data-post-title] {
-    color: var(--accent);
+    color: var(--console-link);
     text-decoration: none;
   }
 
+  &[data-notra-page="author"] #content section {
+    border-top-style: dashed;
+  }
+
   /* Posts */
+  & #content article > div > details {
+    border-style: dashed;
+  }
+
+  & #content article > div > details,
+  & #content article > div > details :is(summary, summary > span) {
+    border-radius: 0;
+  }
+
   & .mdx-content {
     font-size: 0.9375rem;
     line-height: 1.75;
   }
 
   & .mdx-content :is(h2, h3, h4) {
-    margin-top: 2.25rem;
+    margin-top: 2.5rem;
     margin-bottom: 0.75rem;
-    font-size: 1.0625rem;
+    font-size: 1rem;
+    line-height: 1.5;
     letter-spacing: 0;
+    text-wrap: pretty;
+  }
+
+  & .mdx-content h2 {
+    font-size: 1.1875rem;
+  }
+
+  & #header > p {
+    font-size: 1rem;
+    line-height: 1.7;
   }
 
   & .mdx-content h2::before {
@@ -189,7 +253,7 @@
   }
 
   & .mdx-content a {
-    color: var(--accent);
+    color: var(--console-link);
     text-decoration-style: dashed;
     text-underline-offset: 0.25em;
   }
@@ -311,7 +375,7 @@
     left: 0;
   }
 
-  & #pagination {
+  & :is(#pagination, .update) {
     border-top-style: dashed;
   }
 
@@ -321,10 +385,26 @@
     background: transparent;
   }
 
-  /* Changelog */
+  /* Changelog: each release opens with its date on a dashed line, like a log. */
+  &[data-notra-area="changelog"][data-notra-page] {
+    --layout-index: 60rem;
+    --layout-post: 60rem;
+    --layout-reading: 60rem;
+  }
+
   & [data-changelog-layout="timeline"] > section {
-    border-color: var(--border);
-    border-top-style: dashed;
+    border: 0;
+    padding-block: 0 4.5rem;
+  }
+
+  & [data-changelog-meta]::after {
+    content: "";
+    flex: 1;
+    border-top: 1px dashed var(--border);
+  }
+
+  & [data-changelog-meta] time {
+    font-weight: var(--font-heading-weight);
   }
 
   & [data-changelog-version]::before {
@@ -336,16 +416,29 @@
   }
 
   & [data-changelog-version] {
-    color: var(--accent);
+    color: var(--console-link);
   }
 
-  & [data-changelog-title] {
-    font-size: 1.125rem;
-    letter-spacing: 0;
+  & [data-changelog-meta] + div {
+    max-width: 48rem;
+  }
+
+  & h2[data-changelog-title] {
+    margin-top: 1.25rem;
+    font-size: 1.375rem;
+    line-height: 1.4;
+    letter-spacing: -0.01em;
+    text-wrap: pretty;
+  }
+
+  & h2[data-changelog-title]::before {
+    content: "## ";
+    color: var(--muted-foreground);
   }
 
   & [data-changelog-summary] {
-    font-size: 0.875rem;
+    font-size: 0.9375rem;
+    line-height: 1.7;
   }
 
   & [data-changelog-layout] .mdx-content {
@@ -353,7 +446,29 @@
   }
 
   & [data-changelog-layout] .mdx-content :is(h2, h3) {
+    margin-top: 2rem;
+    margin-bottom: 0.5rem;
     font-size: 0.9375rem;
+  }
+
+  & [data-changelog-layout] .mdx-content h2::before {
+    content: "### ";
+  }
+
+  & [data-changelog-layout] .mdx-content h3::before {
+    content: "#### ";
+  }
+
+  & [data-changelog-layout="compact"],
+  & [data-changelog-layout="compact"] > section {
+    border-style: dashed;
+    border-color: var(--border);
+  }
+
+  & [data-changelog-layout="cards"] article {
+    border-style: dashed;
+    border-radius: 0;
+    background: transparent;
   }
 
   & #footer {
@@ -361,24 +476,27 @@
     font-size: 0.8125rem;
   }
 
-  /* Phones: the date sits above the title. */
-  @media (max-width: 39.99rem) {
+  /* Phones: the date and the tag share a line above the title. */
+  @media (max-width: 47.99rem) {
     & [data-post-card] {
-      grid-template-columns: minmax(0, 1fr);
-      gap: 0.25rem;
+      grid-template-columns: auto minmax(0, 1fr);
+      gap: 0.375rem 1rem;
     }
 
-    & [data-post-card] :is([data-post-meta], [data-post-byline]) {
-      grid-row: 1;
+    & [data-post-card] :is([data-post-meta] time + a, ul) {
+      grid-column: 2;
+      justify-self: start;
+      justify-content: flex-start;
+      max-width: none;
     }
 
     & [data-post-card] [data-post-title] {
-      grid-column: 1;
+      grid-column: 1 / -1;
       grid-row: 2;
     }
 
     & [data-post-card] [data-post-excerpt] {
-      grid-column: 1;
+      grid-column: 1 / -1;
       grid-row: 3;
     }
   }
