@@ -45,8 +45,11 @@ describe("buildRegistry", () => {
     expect(gallery.find((theme) => theme.id === "notra")?.themeValue).toBe(
       "notra"
     );
-    expect(index.items.find((item) => item.name === "plain")?.url).toBe(
-      "https://notrathemes.com/r/plain.json"
+    expect(index.items).toContainEqual(
+      expect.objectContaining({
+        name: "plain",
+        url: "https://notrathemes.com/r/plain.json",
+      })
     );
   });
 
