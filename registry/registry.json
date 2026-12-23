@@ -3,60 +3,94 @@
   "homepage": "https://notrathemes.com",
   "items": [
     {
-      "name": "plain",
-      "title": "Plain",
-      "audience": "For founders and small teams who want the words to do the work.",
-      "kinds": ["blog", "changelog"],
-      "author": "usenotra"
-    },
-    {
-      "name": "essay",
-      "title": "Essay",
-      "audience": "For essays, newsletters and long reads.",
-      "kinds": ["blog", "changelog"],
-      "author": "usenotra"
-    },
-    {
-      "name": "console",
-      "title": "Console",
-      "audience": "For APIs, CLIs and open source projects.",
-      "kinds": ["changelog", "blog"],
+      "name": "signal",
+      "title": "Signal",
+      "audience": "For product teams that ship often and want a calm, dark site.",
+      "kinds": [
+        "blog",
+        "changelog"
+      ],
       "author": "usenotra"
     },
     {
       "name": "ledger",
       "title": "Ledger",
       "audience": "For product and design teams with cover images to show.",
-      "kinds": ["blog", "changelog"],
+      "kinds": [
+        "blog",
+        "changelog"
+      ],
       "author": "usenotra"
     },
     {
-      "name": "studio",
-      "title": "Studio",
-      "audience": "For developer tools that want a warm, calm feel.",
-      "kinds": ["blog", "changelog"],
+      "name": "essay",
+      "title": "Essay",
+      "audience": "For essays, newsletters and long reads.",
+      "kinds": [
+        "blog",
+        "changelog"
+      ],
       "author": "usenotra"
     },
     {
-      "name": "margin",
-      "title": "Margin",
-      "audience": "For research teams and labs that publish long announcements.",
-      "kinds": ["blog", "changelog"],
+      "name": "console",
+      "title": "Console",
+      "audience": "For APIs, CLIs and open source projects.",
+      "kinds": [
+        "changelog",
+        "blog"
+      ],
       "author": "usenotra"
     },
     {
       "name": "grove",
       "title": "Grove",
       "audience": "For product teams with screenshots or illustrations to show.",
-      "kinds": ["blog", "changelog"],
-      "author": "janburzinski"
+      "kinds": [
+        "blog",
+        "changelog"
+      ],
+      "author": "usenotra"
+    },
+    {
+      "name": "studio",
+      "title": "Studio",
+      "audience": "For developer tools that want a warm, calm feel.",
+      "kinds": [
+        "blog",
+        "changelog"
+      ],
+      "author": "usenotra"
+    },
+    {
+      "name": "margin",
+      "title": "Margin",
+      "audience": "For research teams and labs that publish long announcements.",
+      "kinds": [
+        "blog",
+        "changelog"
+      ],
+      "author": "usenotra"
+    },
+    {
+      "name": "plain",
+      "title": "Plain",
+      "audience": "For founders and small teams who want the words to do the work.",
+      "kinds": [
+        "blog",
+        "changelog"
+      ],
+      "author": "usenotra"
     },
     {
       "name": "starter",
       "title": "Starter",
       "tag": "Build your own",
       "audience": "For teams with their own design system who want full control.",
-      "kinds": ["blog", "changelog"],
+      "kinds": [
+        "blog",
+        "changelog"
+      ],
       "author": "usenotra"
     }
   ]

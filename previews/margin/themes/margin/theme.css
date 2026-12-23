@@ -3,14 +3,14 @@
  * rows with a monospace date in the margin.
  */
 
-:root:where([data-notra-theme="margin"]) {
-  --layout-index: 48rem;
-  --layout-reading: 42rem;
+:where(html[data-notra-theme="margin"]) {
   --margin-serif:
     Charter, "Bitstream Charter", "Sitka Text", Cambria, Georgia, serif;
-}
+  /* The margin holds dates and details on every page, the text starts next to it. */
+  --margin-width: 12rem;
+  --margin-gap: 3rem;
+  --margin-text: 42rem;
 
-:where(html[data-notra-theme="margin"]) {
   & #navbar {
     background: var(--page-background);
     backdrop-filter: none;
@@ -50,16 +50,30 @@
   }
 
   & [data-area-hero] #page-title {
-    font-size: clamp(2.25rem, 5vw, 2.75rem);
+    font-size: clamp(2.25rem, 5vw, 3rem);
+  }
+
+  @media (min-width: 64rem) {
+    &[data-notra-area="blog"] [data-area-hero]:not(.hero-wash) > div,
+    & .author-profile {
+      padding-left: calc(var(--margin-width) + var(--margin-gap));
+    }
   }
 
   &
     :is(
       [data-page-description],
       [data-post-excerpt],
-      [data-changelog-summary]
+      [data-changelog-summary],
+      .author-bio
     ) {
     font-family: var(--margin-serif);
+  }
+
+  & .author-post-count {
+    margin-bottom: 1.5rem;
+    font-family: var(--font-code);
+    font-size: 0.75rem;
   }
 
   /* Every list of posts becomes ruled rows of date, title and summary, in any blog layout and on author and tag pages. */
@@ -68,6 +82,7 @@
     flex-direction: column;
     gap: 0;
     margin: 0;
+    border: 0;
   }
 
   & #content ul:has(> li > [data-post-card]) > li {
@@ -85,6 +100,7 @@
     display: grid;
     grid-template-rows: none;
     grid-template-columns: minmax(0, 1fr);
+    align-items: baseline;
     gap: 0.375rem 2rem;
     padding: 1.75rem 0;
     border-width: 1px 0 0;
@@ -152,15 +168,12 @@
     font-size: 1rem;
     line-height: 1.6;
     color: color-mix(in oklab, var(--foreground) 78%, var(--background));
+    -webkit-line-clamp: 3;
   }
 
   @media (min-width: 40rem) {
     & [data-post-card] {
       grid-template-columns: 6.5rem minmax(0, 1fr);
-    }
-
-    & [data-post-card] :is([data-post-meta], [data-post-byline]) {
-      padding-top: 0.3125rem;
     }
 
     & [data-post-card] :is([data-post-title], [data-post-excerpt]) {
@@ -176,11 +189,50 @@
     }
   }
 
+  @media (min-width: 64rem) {
+    & [data-post-card] {
+      column-gap: var(--margin-gap);
+      grid-template-columns: var(--margin-width) minmax(0, 1fr);
+      padding-block: 2rem;
+    }
+
+    & [data-post-card] [data-post-title] {
+      max-width: var(--margin-text);
+      font-size: 1.5rem;
+      line-height: 1.25;
+      letter-spacing: -0.02em;
+    }
+
+    & [data-post-card] [data-post-excerpt] {
+      max-width: 38rem;
+      font-size: 1.0625rem;
+    }
+  }
+
   & [data-post-card]:hover [data-post-title] {
     text-decoration-thickness: 1px;
   }
 
-  /* Posts read in a serif. */
+  /* Posts read in a serif, with the date and the contents in the margin. */
+  & #header > p {
+    font-family: var(--margin-serif);
+  }
+
+  @media (min-width: 64rem) {
+    & #content article:has(> #header ~ aside) {
+      grid-template-columns: var(--margin-width) minmax(0, var(--margin-text));
+      column-gap: var(--margin-gap);
+    }
+
+    & #content article:has(> #header ~ aside) > :not(aside) {
+      grid-column: 2;
+    }
+
+    & #content article:has(> #header ~ aside) > aside {
+      grid-column: 1;
+    }
+  }
+
   &[data-notra-page="entry"] #page-title {
     font-size: clamp(2rem, 5vw, 2.5rem);
     line-height: 1.15;
@@ -338,11 +390,20 @@
     gap: 2rem;
   }
 
-  & #pagination a {
+  & #related-posts ul {
+    gap: 2rem;
+  }
+
+  & :is(#pagination, #related-posts) a,
+  & :is(#pagination, #related-posts) a:hover {
     border: 0;
     border-radius: 0;
     background: transparent;
     padding: 0;
+  }
+
+  & #content [data-changelog-layout="cards"] article {
+    border-radius: 0;
   }
 
   /* Changelog: monospace dates in the margin and a rule between releases. */
@@ -350,8 +411,8 @@
     border-color: var(--border);
   }
 
-  & [data-changelog-title] {
-    font-size: 1.5rem;
+  & [data-changelog-layout] [data-changelog-title] {
+    font-size: 1.625rem;
     line-height: 1.25;
     letter-spacing: -0.02em;
   }
@@ -361,18 +422,42 @@
     font-size: 0.75rem;
   }
 
-  @media (min-width: 64rem) {
-    &[data-notra-area="changelog"][data-notra-page="index"] {
-      --layout-reading: 52rem;
+  @media (min-width: 72rem) {
+    &[data-notra-area="changelog"][data-notra-page="index"]
+      [data-area-hero]:has(~ div > [data-changelog-layout="timeline"]),
+    & #content div:has(> [data-changelog-layout="timeline"]),
+    & #content div:has(> div > article > [data-changelog-meta]) {
+      max-width: var(--layout-post);
     }
 
-    & [data-changelog-layout="timeline"] > section > article {
+    &
+      [data-area-hero]:not(.hero-wash):has(
+        ~ div > [data-changelog-layout="timeline"]
+      )
+      > div {
+      padding-left: calc(var(--margin-width) + var(--margin-gap));
+    }
+
+    &
+      #content
+      div:has(> [data-changelog-layout="timeline"])
+      > :not([data-changelog-layout], .changelog-minimap),
+    &
+      #content
+      div:has(> div > article > [data-changelog-meta])
+      > :not(:nth-child(2)),
+    & [data-changelog-layout="timeline"] > section > :not(article) {
+      max-width: var(--margin-text);
+      margin-left: calc(var(--margin-width) + var(--margin-gap));
+    }
+
+    & #content article:has(> [data-changelog-meta]) {
       display: grid;
-      grid-template-columns: 9.5rem minmax(0, 1fr);
-      column-gap: 2rem;
+      grid-template-columns: var(--margin-width) minmax(0, var(--margin-text));
+      column-gap: var(--margin-gap);
     }
 
-    & [data-changelog-layout="timeline"] [data-changelog-meta] {
+    & [data-changelog-meta] {
       flex-direction: column;
       align-items: flex-start;
       align-content: flex-start;
@@ -380,7 +465,7 @@
       padding-top: 0.5rem;
     }
 
-    & [data-changelog-layout="timeline"] [data-changelog-title] {
+    & #content [data-changelog-title] {
       margin-top: 0;
     }
   }

@@ -1,6 +1,6 @@
 # Essay
 
-A reading theme. A serif face on warm paper, one centered column and entries listed with their summary. It uses the serif your reader's system already has (Iowan Old Style, Charter, Sitka or Georgia), so it loads no fonts.
+A reading theme. A serif face on warm paper, one centered column and entries listed with their summary. Posts and releases open with a centered title. It uses the serif your reader's system already has (Iowan Old Style, Charter, Sitka or Georgia), so it loads no fonts.
 
 For essays, newsletters and long reads.
 

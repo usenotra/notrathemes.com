@@ -17,7 +17,7 @@ describe("buildRegistry", () => {
     const { items } = await buildRegistry(REPO_PATHS.registry);
     const starter = items.find((item) => item.name === "starter");
     expect(starter?.type).toBe("notra:theme");
-    expect(starter?.version).toBe("1.0.0");
+    expect(starter?.version).toBe("1.1.0");
     expect(starter?.files.map((file) => [file.path, file.target])).toEqual([
       ["theme.json", "themes/starter/theme.json"],
       ["theme.css", "themes/starter/theme.css"],
