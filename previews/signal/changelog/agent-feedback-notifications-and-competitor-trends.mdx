@@ -1,0 +1,40 @@
+---
+title: "Agent feedback notifications and competitor visibility trends"
+description: "Get feedback from AI agents in Slack or by email. Bugs and complaints arrive right away, everything else in an hourly digest."
+date: 2026-12-10
+image: /images/2026-12-10-feedback-notifications.webp
+imageAlt: "The Feedback notifications dialog: a Send notifications switch, What to send set to Everything (bugs and complaints right away, the rest in an hourly digest), a project picker set to All projects, and Slack and Email both turned on as destinations."
+---
+
+## Get agent feedback in Slack and email
+
+AI agents that use your product can [send feedback through your MCP server](https://www.usenotra.com/docs/feedback/send-feedback). Click the bell on the **Feedback** page to send those reports to Slack or email:
+
+- **What to send:** **Everything** sends bugs and complaints right away and the rest in an hourly digest. **Only bugs and complaints** sends those right away and nothing else.
+- **Project:** feedback from one project or from all of them.
+- **Send to:** your Slack notification channel, an email to the people you pick, or both.
+
+Turn off **Send notifications** to pause them. Your settings stay saved for when you turn them back on. You can also start from the **New feedback** template under **Automations**, or ask the chat assistant to set it up.
+
+## Also new
+
+- **Competitors:** The competitors page has a trend chart of visibility or share of voice for each brand over time. It starts with your brand and your top four competitors, remembers the brands you pick for each project and filter, and lists every brand with its value and change.
+- **Automations:** Slack notifications can post the full generated text along with the link. The new **Post full text in Slack** switch is on for new automations.
+- **Notra Platform:** The Create API key dialog shows how to connect your agent to the MCP server, with setups for Claude Code, Cursor, Codex, VS Code and other clients. Settings has an MCP server section too.
+- **Notra UI:** Component pages on [ui.usenotra.com](https://ui.usenotra.com) have a props playground: change size, variant and other props, watch the preview update and copy the code. [How the props playgrounds and the new emoji picker work](https://www.usenotra.com/blog/notra-ui-props-playgrounds-emoji-picker) has the details.
+- **Demo:** The demo dashboard includes Autopilot and Sites with sample data. [What the Autopilot and Sites demo shows](https://www.usenotra.com/blog/notra-demo-autopilot-and-sites) walks through the sample repository, draft pull requests and daily brief.
+- **MCP analytics** update every five minutes, on the same schedule as GEO analytics.
+
+## Fixes
+
+- Creating or enabling a schedule through the API or the MCP schedule tools works instead of failing with a 400 error.
+- Competitor share counts an answer once per brand, even when the answer spells the brand in different ways.
+- Persona generation works for workspaces that don't use zero data retention.
+- Trend charts draw straight lines between data points, so they don't suggest values for days that weren't measured. All charts use the same solid grid lines.
+- The Visibility over time chart keeps its height while it loads, and long brand lists scroll inside the card.
+- Keyboard focus rings, unchecked checkboxes, alert text and disabled controls are easier to see, more controls have screen reader labels, and confetti respects reduced motion.
+- In dark mode, side panels dim the page behind them, and panels and cards have shadows.
+- Comment reactions only show the emoji you reacted with as selected.
+- Checking off a Daily Brief to-do no longer makes the text overlap or the list jump.
+- Opening a feedback item keeps the comment box still.
+- The demo's billing, usage, webhooks and settings pages load without errors.

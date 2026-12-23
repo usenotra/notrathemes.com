@@ -1,0 +1,25 @@
+{
+  "$schema": "https://usenotra.com/schemas/theme.json",
+  "name": "signal",
+  "version": "1.0.0",
+  "description": "Near-black and quiet. Posts in columns split by thin rules, and a changelog on a timeline.",
+  "tokens": {
+    "light": {
+      "background": "#FCFCFD",
+      "foreground": "#17181C",
+      "card": "#F6F6F8",
+      "muted": "#EFF0F3",
+      "muted-foreground": "#62646E",
+      "border": "#E3E4E9"
+    },
+    "dark": {
+      "background": "#0A0A0C",
+      "foreground": "#EEEFF2",
+      "card": "#111114",
+      "muted": "#1C1C21",
+      "muted-foreground": "#8D8F99",
+      "border": "#212227"
+    },
+    "headingWeight": 500
+  }
+}
