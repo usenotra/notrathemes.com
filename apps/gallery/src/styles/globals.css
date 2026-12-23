@@ -314,7 +314,8 @@
   .canvas {
     --gap: 1.25rem;
     display: grid;
-    grid-template-columns: 16rem;
+    /* As wide as the two rows are tall, so the big screenshot keeps its shape. */
+    grid-template-columns: min(18.5rem, 78vw);
     grid-auto-columns: 9.5rem;
     grid-auto-flow: column;
     grid-template-rows: auto auto;
@@ -416,6 +417,7 @@
     & img {
       height: 100%;
       aspect-ratio: auto;
+      object-position: left top;
     }
   }
 

@@ -83,7 +83,7 @@ export function HeroCanvas({ themes }: { themes: ThemeSummary[] }) {
             sizes={
               slot
                 ? "(min-width: 64rem) 13rem, 10rem"
-                : "(min-width: 64rem) 30rem, 18rem"
+                : "(min-width: 64rem) 30rem, 18.5rem"
             }
             title={theme.title}
           />
