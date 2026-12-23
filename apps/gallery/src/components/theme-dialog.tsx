@@ -4,7 +4,7 @@ import { SHOT_PATHS } from "@notra-themes/core/constants/theme";
 import type { ShotPage } from "@notra-themes/core/types/theme";
 import { useLayoutEffect, useRef, useState } from "react";
 
-import { ButtonLink, buttonClass } from "@/components/button";
+import { ButtonLink } from "@/components/button";
 import { CopyCommand } from "@/components/copy-command";
 import { CloseIcon, ExternalIcon } from "@/components/icons";
 import { SegmentedControl } from "@/components/segmented-control/components/segmented-control";
@@ -105,7 +105,7 @@ export function ThemeDialog({ theme, onClose }: ThemeDialogProps) {
             </h2>
             <button
               aria-label="Close"
-              className="text-ink-75 hover:bg-wash-hover hover:text-foreground -mt-0.5 -mr-2 grid size-9 shrink-0 cursor-pointer place-items-center rounded-full transition-colors"
+              className="text-ink-75 hover:bg-wash-hover hover:text-foreground -mt-0.5 -mr-2 grid size-10 shrink-0 cursor-pointer place-items-center rounded-full transition-colors"
               onClick={close}
               type="button"
             >
@@ -136,7 +136,7 @@ export function ThemeDialog({ theme, onClose }: ThemeDialogProps) {
                   View the source
                 </ButtonLink>
               </div>
-              <div className="grid gap-2">
+              <div className="theme-dialog-command grid min-w-0 gap-2">
                 {/* Inset like the command's text, which the pill pads by 1.25rem. */}
                 <p className={`${LABEL} pl-5`}>
                   Or run this in your site's repository
@@ -145,31 +145,25 @@ export function ThemeDialog({ theme, onClose }: ThemeDialogProps) {
               </div>
             </>
           )}
-          <div className="mt-auto grid grid-cols-2 gap-3 max-lg:hidden">
+          <div className="mt-auto max-lg:hidden">
             <ButtonLink
-              aria-label={`Open the ${theme.title} demo in a new tab`}
+              aria-label={`Open the demo of ${theme.title} in a new tab`}
+              className="w-full"
               href={demo}
               onClick={() => openDemoIn(mode ?? siteMode)}
               rel="noopener"
               target="_blank"
               variant="light"
             >
-              Open
+              Open the demo
               <ExternalIcon />
             </ButtonLink>
-            <button
-              className={buttonClass({ variant: "light" })}
-              onClick={close}
-              type="button"
-            >
-              Close
-            </button>
           </div>
         </aside>
 
         <section
           aria-label={`${theme.title} preview`}
-          className="grid content-start gap-3"
+          className="theme-dialog-preview grid grid-rows-[auto_minmax(0,1fr)] content-start gap-3"
         >
           <div className="flex flex-wrap items-center justify-between gap-2">
             <SegmentedControl
@@ -180,6 +174,7 @@ export function ThemeDialog({ theme, onClose }: ThemeDialogProps) {
             />
             <SegmentedControl
               aria-label="Mode"
+              className="theme-dialog-modes"
               onValueChange={setMode}
               options={MODE_OPTIONS}
               value={mode ?? siteMode}

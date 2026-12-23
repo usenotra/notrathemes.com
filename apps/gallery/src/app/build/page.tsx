@@ -80,7 +80,7 @@ export default function BuildPage() {
         }
         title={
           <>
-            Make a <span className="text-primary">theme</span>
+            Make a <span className="text-violet-title">theme</span>
           </>
         }
       >

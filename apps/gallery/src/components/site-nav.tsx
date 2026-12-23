@@ -12,7 +12,7 @@ import {
 import { useMode } from "@/hooks/use-mode";
 
 const LINK =
-  "rounded-full px-3 py-1.5 text-[15px] tracking-[-0.02em] text-foreground transition-colors hover:bg-wash-hover";
+  "whitespace-nowrap rounded-full px-3 py-2 text-[15px] leading-6 tracking-[-0.02em] text-foreground transition-colors hover:bg-wash-hover";
 
 /** Floats over each page's hero wash, like the usenotra.com navbar. */
 export function SiteNav() {
@@ -20,9 +20,9 @@ export function SiteNav() {
   const next = mode === "dark" ? "light" : "dark";
   return (
     <header className="absolute inset-x-0 top-0 z-20 px-3 pt-3 sm:px-6 sm:pt-6">
-      <div className="mx-auto flex h-18 max-w-[80.9375rem] items-center gap-4 px-4 sm:px-8 lg:px-12">
+      <div className="mx-auto flex h-18 max-w-[80.9375rem] items-center gap-4 px-4 sm:px-6 lg:px-12">
         <Link
-          className="font-display flex shrink-0 items-center gap-2 text-[1.25rem] font-medium tracking-[-0.01em]"
+          className="font-display flex min-h-10 shrink-0 items-center gap-2 text-[1.25rem] font-medium tracking-[-0.01em]"
           href="/"
         >
           <NotraMark />
@@ -48,14 +48,14 @@ export function SiteNav() {
         <div className="flex items-center gap-1">
           <a
             aria-label="notra-themes on GitHub"
-            className="text-ink-75 hover:bg-wash-hover hover:text-foreground grid size-9 place-items-center rounded-full transition-colors"
+            className="text-ink-75 hover:bg-wash-hover hover:text-foreground grid size-10 place-items-center rounded-full transition-colors"
             href={GITHUB_REPO}
           >
             <GitHubIcon />
           </a>
           <button
             aria-label={`Switch to ${next} mode`}
-            className="text-ink-75 hover:bg-wash-hover hover:text-foreground grid size-9 cursor-pointer place-items-center rounded-full transition-colors"
+            className="text-ink-75 hover:bg-wash-hover hover:text-foreground grid size-10 cursor-pointer place-items-center rounded-full transition-colors"
             onClick={() => setMode(next)}
             type="button"
           >
