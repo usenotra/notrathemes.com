@@ -38,3 +38,34 @@ jobs:
 
       - name: Build the gallery
         run: bun run build
+
+  look:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6
+        with:
+          bun-version: 1.4.5
+
+      - name: Setup Node
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 24
+
+      - name: Install
+        run: bun install --frozen-lockfile
+
+      - name: Build the demos
+        run: bun run demos
+
+      - name: Install the browser
+        run: bunx playwright install --with-deps --only-shell chromium
+
+      - name: Look for text that overlaps, is covered or can't be read
+        run: bun run overlaps

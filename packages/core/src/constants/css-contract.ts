@@ -146,6 +146,40 @@ export const COLOR_PROPERTIES = new Set([
   "stroke",
   "column-rule",
   "column-rule-color",
+  "scrollbar-color",
+  "text-emphasis-color",
+  "-webkit-text-fill-color",
+  "-webkit-text-stroke-color",
+]);
+
+/** Properties that can take the page or the footer out of sight, so they can't be set there. */
+export const HIDING_PROPERTIES = new Set([
+  "clip",
+  "clip-path",
+  "filter",
+  "mask",
+  "mask-image",
+  "-webkit-mask",
+  "-webkit-mask-image",
+  "rotate",
+  "scale",
+  "transform",
+  "translate",
+  "zoom",
+  "-webkit-text-fill-color",
+]);
+
+/** Properties that hide the page or the footer when they are 0. */
+export const SIZE_PROPERTIES = new Set([
+  "block-size",
+  "font-size",
+  "height",
+  "inline-size",
+  "max-block-size",
+  "max-height",
+  "max-inline-size",
+  "max-width",
+  "width",
 ]);
 
 /** Keywords that are not colors from a palette. */

@@ -1,6 +1,10 @@
 import { resolve } from "node:path";
 
-import { checkThemes, formatIssue } from "@notra-themes/core/utils/check-theme";
+import {
+  checkThemes,
+  formatIssue,
+  versionIssues,
+} from "@notra-themes/core/utils/check-theme";
 
 import { REPO_PATHS } from "./paths";
 
@@ -13,6 +17,10 @@ const { checked, issues } = await checkThemes({
   registryDir: `${root}registry`,
   schemaPath: REPO_PATHS.schema,
 });
+
+if (target && issues.length === 0) {
+  issues.push(...(await versionIssues(REPO_PATHS.registry, `${root}registry`)));
+}
 
 for (const issue of issues) {
   console.error(formatIssue(issue));

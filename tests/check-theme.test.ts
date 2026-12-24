@@ -11,7 +11,10 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 
 import { STARTER_INTRO } from "@notra-themes/core/constants/theme";
-import { checkThemes } from "@notra-themes/core/utils/check-theme";
+import {
+  checkThemes,
+  versionIssues,
+} from "@notra-themes/core/utils/check-theme";
 import { checkThemeCss } from "@notra-themes/core/utils/css-contract";
 import { listingProblems } from "@notra-themes/core/utils/listing";
 import { shotProblem } from "@notra-themes/core/utils/shots";
@@ -97,6 +100,33 @@ describe("CSS contract", () => {
       @keyframes pulse { from { color: red; } }
     `;
     expect(checkThemeCss(css, "theme.css")).toEqual([]);
+  });
+
+  test("a negated scope doesn't scope a rule to the theme", () => {
+    for (const scope of [
+      ':where(html:not([data-notra-theme="acme"]))',
+      ':where(html[data-notra-theme^="acme"])',
+    ]) {
+      const issues = checkThemeCss(
+        `${scope} .callout { color: var(--accent); }`,
+        "theme.css",
+        "acme"
+      );
+      expect(issues.map((issue) => issue.rule)).toEqual(["css/scope"]);
+    }
+  });
+
+  test("flags every way to take the footer out of sight", () => {
+    for (const style of [
+      "transform: scale(0)",
+      "clip-path: inset(50%)",
+      "font-size: 0",
+      "height: 0px",
+      "color: transparent",
+    ]) {
+      expect(rules(`#footer a { ${style}; }`)).toEqual(["css/keep-visible"]);
+      expect(rules(`.callout { ${style}; }`)).toEqual([]);
+    }
   });
 
   test("flags !important", () => {
@@ -437,6 +467,39 @@ describe("checkThemes", () => {
     expect(issues.map((issue) => `${issue.file} ${issue.rule}`)).toContain(
       "registry/registry.json json"
     );
+  });
+
+  test("asks for a new version when a theme's files change", async () => {
+    const before = join(root, "registry");
+    const after = join(root, "changed");
+    const save = async (registry: string, css: string, version: string) => {
+      await mkdir(join(registry, "acme"), { recursive: true });
+      await writeFile(join(registry, "acme", "theme.css"), css);
+      await writeFile(
+        join(registry, "acme", "theme.json"),
+        JSON.stringify({ ...VALID, version })
+      );
+    };
+    await save(before, "", "1.2.0");
+    await save(after, "", "1.2.0");
+    expect(await versionIssues(before, after)).toEqual([]);
+    await save(after, ".callout {}", "1.2.0");
+    expect(await versionIssues(before, after)).toHaveLength(1);
+    await save(after, ".callout {}", "1.10.0");
+    expect(await versionIssues(before, after)).toEqual([]);
+  });
+
+  test("counts theme.json towards the size limit", async () => {
+    await writeFile(
+      join(root, "registry", "acme", "theme.json"),
+      JSON.stringify(VALID) + " ".repeat(300 * 1024)
+    );
+    const { issues } = await checkThemes({
+      root,
+      registryDir: join(root, "registry"),
+      schemaPath: REPO_PATHS.schema,
+    });
+    expect(issues.map((issue) => issue.rule)).toContain("size");
   });
 
   test("doesn't follow links out of the theme folder", async () => {

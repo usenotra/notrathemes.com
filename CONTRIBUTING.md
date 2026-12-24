@@ -10,8 +10,9 @@ You need [Bun](https://bun.sh) 1.4.5 and [Node.js](https://nodejs.org) 22.12 or 
 # Fork the repository on GitHub first, then clone your fork.
 git clone https://github.com/<you>/notrathemes.com
 cd notrathemes.com
+git switch -c acme-theme
 bun install
-bunx playwright install chromium   # for screenshots
+bunx playwright install chromium   # for screenshots and checks
 ```
 
 ## Add a theme
@@ -33,12 +34,20 @@ bunx playwright install chromium   # for screenshots
 
    Check the blog, a post, the changelog and `/blog/every-block-a-notra-post-can-use`, which holds every block, in light and dark mode, on a phone width and a wide screen. Try the other blog layouts too (`"blog": { "layout": "list" }`, `cards`, `magazine`): sites keep their own layout, so a theme has to look right on all of them. To try one, add it to `previews/acme/blog.json` while the preview runs. That file is generated, so don't commit the change; `bun run finish` resets it.
 3. **Describe it.** Write a sentence or two in `theme.json` (`description`) and `README.md`, and who it's for in `registry/registry.json` (`audience`, one sentence, "For ...").
-4. **Finish it.** This formats your files, looks for overlapping text at eight window sizes, takes the screenshots and runs the checks CI runs:
+4. **Finish it.** This formats your files, looks for text that overlaps or can't be read, takes the screenshots and runs the checks CI runs:
 
    ```sh
    bun run finish acme
    ```
-5. **Open a pull request** with everything it made, including `previews/acme/` and `apps/gallery/public/shots/acme/`, and a screenshot or two in the description.
+5. **Open a pull request** with everything it made, including `previews/acme/` and `apps/gallery/public/shots/acme/`, and a screenshot or two in the description:
+
+   ```sh
+   git add -A
+   git commit -m "feat(acme): add the acme theme"
+   git push -u origin acme-theme
+   ```
+
+   A bot asks you to sign our contributor agreement the first time.
 
 ## What makes a good theme
 
@@ -76,7 +85,7 @@ Your CSS runs on the sites of everyone who installs the theme. `bun run themes:c
 - No words: `content` takes punctuation and `counter()`.
 - No covering or hiding: no `position: fixed`, and the page and the footer stay visible.
 - No selectors on link targets or form values, like `[href]` or `[value]`, and no backslashes.
-- At most 64 KB of CSS.
+- At most 64 KB.
 
 The hooks are listed in [Build a theme](https://www.usenotra.com/docs/sites/customize/build-a-theme) and [Styling hooks](https://www.usenotra.com/docs/sites/customize/design#styling-hooks). [notrathemes.com/build](https://notrathemes.com/build) has the ones you need first. If you need a hook that doesn't exist, [open an issue](https://github.com/usenotra/notrathemes.com/issues) rather than styling an internal class.
 
@@ -86,7 +95,7 @@ Bump `version` in `theme.json` (semver) with every change and run `bun run finis
 
 ## Reviews
 
-A maintainer reads the CSS and checks the design. CI runs `bun run check`, the tests and the gallery build, and checks your theme a second time with the rules from `main`. On your first pull request, a maintainer has to start CI. We may ask for changes to keep the gallery consistent. By contributing you agree that your theme is released under the [MIT license](LICENSE).
+A maintainer reads the CSS and checks the design. CI runs `bun run check`, the tests and the gallery build, opens every theme in a browser to see that its text can be read, and checks your theme a second time with the rules from `main`. On your first pull request, a maintainer has to start CI. We may ask for changes to keep the gallery consistent. By contributing you agree that your theme is released under the [MIT license](LICENSE).
 
 ## Code of conduct
 

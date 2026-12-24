@@ -23,12 +23,14 @@ import {
   DOCUMENTED_ID_HOOKS,
   FILE_FUNCTION,
   HEX_COLOR,
+  HIDING_PROPERTIES,
   LETTER_OR_DIGIT,
   NAMED_COLORS,
   PROSE_CLASSES,
   ROOT_ATTRIBUTES,
   ROOT_ELEMENTS,
   SCOPE_ATTRIBUTE,
+  SIZE_PROPERTIES,
   TEXT_PROPERTIES,
 } from "../constants/css-contract";
 import type { ThemeIssue } from "../types/check";
@@ -259,7 +261,25 @@ function selectorProblems(
 function isScoped(selector: Selector, theme: string): boolean {
   let scoped = false;
   selector.walkAttributes((node) => {
-    scoped ||= node.attribute === "data-notra-theme" && node.value === theme;
+    if (
+      node.attribute !== SCOPE_ATTRIBUTE ||
+      node.operator !== "=" ||
+      node.value !== theme
+    ) {
+      return;
+    }
+    // :not(...) and :has(...) name the theme without needing it.
+    let parent = node.parent as selectorParser.Node | undefined;
+    while (parent) {
+      if (
+        parent.type === "pseudo" &&
+        !(parent.value === ":where" || parent.value === ":is")
+      ) {
+        return;
+      }
+      parent = parent.parent as selectorParser.Node | undefined;
+    }
+    scoped = true;
   });
   return scoped;
 }
@@ -477,7 +497,10 @@ function checkDeclaration(decl: Declaration, file: string): ThemeIssue[] {
       (value === "hidden" || value.includes("var("))) ||
     (prop === "opacity" &&
       (value.includes("(") ||
-        Number.parseFloat(value) / (value.endsWith("%") ? 100 : 1) < 0.5));
+        Number.parseFloat(value) / (value.endsWith("%") ? 100 : 1) < 0.5)) ||
+    HIDING_PROPERTIES.has(prop) ||
+    (SIZE_PROPERTIES.has(prop) && /^0(?:[a-z%]+)?$/.test(value)) ||
+    (prop === "color" && value === "transparent");
   if (hides && stylesVisiblePart(rulesAround(decl))) {
     issues.push({
       file,
