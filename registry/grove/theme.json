@@ -1,7 +1,7 @@
 {
   "$schema": "https://usenotra.com/schemas/theme.json",
   "name": "grove",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "description": "Cool and airy, with light headings, framed covers and hairlines that fade out.",
   "tokens": {
     "light": {

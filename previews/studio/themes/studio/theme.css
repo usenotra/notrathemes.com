@@ -218,6 +218,10 @@
     margin-top: 0.25rem;
   }
 
+  & [data-post-variant="feature"] [data-post-excerpt] {
+    margin-top: 0.5rem;
+  }
+
   & [data-post-variant="feature"] > div:last-child ul {
     order: 1;
   }
@@ -532,6 +536,13 @@
 
     & #content [data-changelog-title] {
       margin-top: 0;
+    }
+  }
+
+  /* The minimap would cover the panels. */
+  @media (max-width: 89.99rem) {
+    & #content .changelog-minimap {
+      display: none;
     }
   }
 }

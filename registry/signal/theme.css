@@ -538,4 +538,11 @@
       bottom: 0;
     }
   }
+
+  /* The minimap would cover the dates. */
+  @media (max-width: 89.99rem) {
+    & #content .changelog-minimap {
+      display: none;
+    }
+  }
 }

@@ -288,7 +288,7 @@
 
   & .mdx-content .tabs .code-block pre {
     border: 0;
-    padding: 0.5rem 0;
+    padding: 1rem 0;
   }
 
   & .table-scroll th {
