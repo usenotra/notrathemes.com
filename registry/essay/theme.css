@@ -1,14 +1,21 @@
 /*
- * Essay: a reading theme. A serif face on warm paper, one centered column,
- * posts listed with their summary and no cover images.
+ * Essay: a reading theme. Serif text on warm paper in one centered column,
+ * with a small sans for dates and navigation.
  */
 
+/* Settings */
 :root:where([data-notra-theme="essay"]) {
-  --layout-index: 38rem;
-  --layout-reading: 38rem;
+  --layout-index: 40rem;
+  --layout-reading: 40rem;
+  --layout-post: 74rem;
 }
 
 :where(html[data-notra-theme="essay"]) {
+  --essay-sans: "Inter Variable", "Inter", ui-sans-serif, system-ui, sans-serif;
+  --essay-side: 13rem;
+  --essay-radius: 0.25rem;
+
+  /* Shell */
   & #navbar {
     background: var(--page-background);
     backdrop-filter: none;
@@ -16,42 +23,49 @@
 
   & [data-site-areas] a[aria-current="page"] {
     background: transparent;
-    color: var(--foreground);
   }
 
-  & #topbar-cta-button > a {
-    border-radius: 0.25rem;
-  }
-
-  & [data-area-hero] > div {
-    align-items: center;
-    padding-top: 3.5rem;
-    text-align: center;
+  & :is(#navbar, #footer, [data-category-bar], [data-mobile-toc]),
+  & #content :is(header > a, article > aside, #header > div),
+  &[data-notra-page="entry"] #content > div > a {
+    font-family: var(--essay-sans);
   }
 
   & #page-title {
-    letter-spacing: -0.01em;
-  }
-
-  & [data-area-hero] #page-title {
-    font-size: 2.5rem;
+    font-size: clamp(2rem, 6vw, 2.625rem);
+    font-weight: var(--font-heading-weight);
     line-height: 1.15;
+    letter-spacing: -0.02em;
   }
 
-  & [data-page-description] {
+  & :is([data-page-description], [data-changelog-summary], .author-bio),
+  & #header > p {
     font-size: 1.125rem;
+    line-height: 1.55;
   }
 
-  & :is([data-page-description], [data-changelog-summary], #header > p) {
-    text-wrap: balance;
+  & #footer {
+    border: 0;
   }
 
-  /* Every list of posts becomes one column of entries, in any blog layout and on author and tag pages. */
+  /* Dates, versions and labels. */
+  & #content time,
+  & [data-changelog-version],
+  & .author-post-count,
+  & #table-of-contents > p,
+  & .post-compact > #header div:has(> time) {
+    color: var(--muted-foreground);
+    font-family: var(--essay-sans);
+    font-size: 0.8125rem;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0;
+    text-transform: none;
+  }
+
+  /* Post lists: title, date on the right and summary, in any layout. */
   & #content ul:has(> li > [data-post-card]) {
-    display: flex;
-    flex-direction: column;
-    gap: 0;
-    margin: 0;
+    display: block;
+    margin-bottom: 0;
     border: 0;
   }
 
@@ -61,367 +75,219 @@
     border: 0;
   }
 
-  & .author-post-count {
-    margin-bottom: 1.5rem;
-  }
-
-  /* The grid layout splits its first posts into a list of their own. */
+  /* The grid layout splits its posts into two lists. */
   & .blog-index > div:has(> ul) {
     gap: 0;
   }
 
   & [data-post-card] {
-    display: flex;
-    flex-direction: column;
-    align-items: stretch;
-    gap: 0.5rem;
-    padding: 2rem 0;
+    display: grid;
+    grid-template: none / minmax(0, 1fr);
+    align-items: baseline;
+    gap: 0.5rem 2.5rem;
+    border: 1px solid var(--border);
     border-width: 1px 0 0;
-    border-style: solid;
-    border-color: var(--border);
-    padding-inline: 0;
-    background: transparent;
     border-radius: 0;
-  }
-
-  & [data-post-card]:hover {
-    border-color: var(--border);
     background: transparent;
+    padding: 1.75rem 0;
+
+    &:hover {
+      border-color: var(--border);
+      background: transparent;
+    }
+
+    & > div:not([data-post-media]),
+    & > div > div,
+    & [data-post-meta] {
+      display: contents;
+    }
+
+    & :is([data-post-media], [data-post-featured], ul),
+    & :is([data-post-meta], [data-post-byline]) > :not(time) {
+      display: none;
+    }
+
+    & time {
+      grid-row: 1;
+    }
+
+    & [data-post-title] {
+      grid-row: 2;
+      min-height: 0;
+      margin: 0;
+      font-size: 1.375rem;
+      font-weight: var(--font-heading-weight);
+      line-height: 1.3;
+      letter-spacing: -0.01em;
+      color: var(--foreground);
+    }
+
+    & [data-post-title] a::after {
+      border-radius: var(--essay-radius);
+    }
+
+    & [data-post-excerpt] {
+      grid-row: 3;
+      margin: 0;
+      font-size: 1.0625rem;
+      line-height: 1.55;
+      -webkit-line-clamp: 3;
+    }
+
+    @media (min-width: 40rem) {
+      grid-template-columns: minmax(0, 1fr) auto;
+
+      & time {
+        grid-area: 1 / 2;
+      }
+
+      & [data-post-title] {
+        grid-area: 1 / 1;
+      }
+
+      & [data-post-excerpt] {
+        grid-area: 2 / 1;
+      }
+    }
   }
 
-  &
-    [data-post-card]
-    > div:not([data-post-media], [data-post-meta], [data-post-byline]),
-  & [data-post-card] > div > div:not([data-post-byline]) {
-    display: contents;
-  }
-
-  &
-    [data-post-card]
-    :is([data-post-media], [data-post-featured], [data-post-byline] > a),
-  & [data-post-card] ul,
-  & [data-post-variant="card"] [data-post-byline] {
-    display: none;
-  }
-
-  & [data-post-card] [data-post-meta],
-  & [data-post-card] [data-post-byline] {
-    order: -1;
-    margin: 0;
-    padding: 0;
-    font-size: 0.8125rem;
-    font-variant-caps: all-small-caps;
-    letter-spacing: 0.06em;
-    color: var(--muted-foreground);
-  }
-
-  /* The cards layout puts the author in this row too; the date is enough. */
-  & [data-post-variant="box"] [data-post-meta] > :not(time) {
-    display: none;
-  }
-
-  & [data-post-card] [data-post-meta] :is(time, a) {
-    color: var(--muted-foreground);
-  }
-
-  & [data-post-card] [data-post-title] {
-    margin: 0;
-    font-size: 1.5rem;
-    line-height: 1.25;
-    letter-spacing: -0.01em;
-  }
-
-  & [data-post-card] [data-post-excerpt] {
-    margin: 0;
-    font-size: 1.0625rem;
-    line-height: 1.6;
-    -webkit-line-clamp: 3;
-  }
-
-  & [data-post-card]:hover [data-post-title] {
-    text-decoration-color: var(--muted-foreground);
-  }
-
-  /* Posts: a centered title page over the text. */
-  &
-    #content
-    :is(
-      article:not(.post-compact) > #header,
-      [data-changelog-title],
-      [data-changelog-summary]
-    ) {
-    text-align: center;
-  }
-
-  & #content article:not(.post-compact) > #header > div,
-  & #content article:not(.post-compact) > #header > div > div,
-  & [data-changelog-meta] {
-    justify-content: center;
-  }
-
-  & #content div:has(> div > article > [data-changelog-meta]) > a {
-    display: flex;
-    justify-content: center;
-  }
-
-  & .page-actions {
-    text-align: start;
-  }
-
-  &[data-notra-page="entry"] #page-title {
-    font-size: clamp(2.125rem, 5vw, 2.875rem);
-    line-height: 1.12;
-  }
-
-  & #table-of-contents > p {
-    font-family: var(--font-body);
-    font-size: 0.9375rem;
-    font-variant-caps: all-small-caps;
-    letter-spacing: 0.06em;
-    text-transform: none;
-  }
-
+  /* Posts: the text in the middle, details and contents on the right. */
   @media (min-width: 64rem) {
-    & #content article:not(.post-compact):has(> #header ~ aside) {
-      grid-template-columns: minmax(0, 40rem) 13rem;
+    & #content article:has(> #header ~ aside) {
+      grid-template-columns:
+        minmax(0, var(--layout-reading))
+        var(--essay-side);
       justify-content: center;
     }
   }
 
-  /* Wide screens: the text in the middle of the page, the contents in the margin. */
   @media (min-width: 80rem) {
-    & #content article:not(.post-compact):has(> #header ~ aside) {
-      max-width: 74rem;
-      grid-template-columns: 13rem minmax(0, 40rem) 13rem;
+    & #content article:has(> #header ~ aside) {
+      grid-template-columns:
+        var(--essay-side) minmax(0, var(--layout-reading))
+        var(--essay-side);
     }
 
-    & #content article:not(.post-compact):has(> aside) > :not(aside) {
+    & #content article:has(> #header ~ aside) > :not(aside) {
       grid-column: 2;
     }
 
-    & #content article:not(.post-compact) > #header ~ aside {
+    & #content article:has(> #header) > aside {
       grid-column: 3;
     }
   }
 
   & .mdx-content {
-    font-size: 1.1875rem;
-    line-height: 1.7;
+    font-size: 1.125rem;
+    line-height: 1.65;
   }
 
   & .mdx-content :is(h2, h3) {
     font-weight: 600;
-    letter-spacing: -0.005em;
+    line-height: 1.3;
+    letter-spacing: -0.01em;
   }
 
-  & .mdx-content a {
-    text-decoration-thickness: 1px;
-    text-underline-offset: 0.18em;
+  & .mdx-content h2 {
+    font-size: 1.5rem;
   }
 
+  & .mdx-content h3 {
+    font-size: 1.1875rem;
+  }
+
+  /* Blocks: notes on darker paper, everything else plain. */
+  & #topbar-cta-button > a,
   &
     :is(
       .image-outline:not([data-notra-image="avatar"]),
-      .code-block,
       .callout,
-      .post-tag,
-      .changelog-version
+      .tabs,
+      .card,
+      .frame > div,
+      .mdx-content img,
+      .mdx-content code,
+      .mdx-content .code-block pre,
+      [data-mobile-toc]
     ) {
-    border-radius: 0.25rem;
+    border-radius: var(--essay-radius);
   }
 
-  & :is(.code-block, .mdx-content code) {
-    font-size: 0.875em;
-  }
-
-  /* Blocks: set like a book, with notes on darker paper. */
   & .callout {
     border: 0;
     background: var(--muted);
     padding: 1rem 1.25rem;
-    font-size: 1.0625rem;
   }
 
-  & .tabs {
-    border-width: 1px 0;
-    border-radius: 0;
-  }
-
-  & .tabs > :is([role="tablist"], :last-child) {
-    padding-inline: 0;
-  }
-
-  & .tabs [role="tab"] {
+  & :is(.callout, .step > div, .accordion > div, .table-scroll) {
     font-size: 1rem;
-  }
-
-  & .step {
-    padding-left: 2.25rem;
-    font-size: 1.125rem;
-  }
-
-  & .step > div {
-    font-size: 1.0625rem;
   }
 
   & .step::before {
-    content: counter(step) ".";
-    justify-content: flex-start;
-    background: transparent;
-    font-size: 1.125rem;
-    font-weight: 400;
-    font-variant-numeric: oldstyle-nums;
+    font-family: var(--essay-sans);
   }
 
   & .card {
-    border-radius: 0.25rem;
     background: var(--card);
-  }
-
-  & .card > div {
-    padding: 1.125rem 1.25rem;
-  }
-
-  & .card p {
-    font-size: 1.125rem;
-    font-weight: 400;
-  }
-
-  & .card div div {
-    font-size: 1rem;
   }
 
   & .mdx-content .code-block pre {
     --muted: var(--card);
     --background: var(--card);
-    border-radius: 0.25rem;
   }
 
-  & .mdx-content code {
-    border-radius: 0.1875rem;
-  }
-
-  & .table-scroll {
-    border-block: 1px solid var(--foreground);
-  }
-
-  & .table-scroll th {
-    font-weight: 600;
-  }
-
-  & .table-scroll tbody tr {
+  & .mdx-content .tabs .code-block pre {
+    --muted: var(--page-background);
+    --background: var(--page-background);
     border: 0;
-  }
-
-  & .accordion > summary {
-    font-size: 1.125rem;
-    font-weight: 400;
-  }
-
-  & .accordion > div {
-    font-size: 1.0625rem;
+    padding-inline: 0;
   }
 
   & .mdx-content blockquote {
-    margin-block: 2.5rem;
-    padding-inline: 2.25rem;
+    border-left: 2px solid var(--border);
+    padding-left: 1.5rem;
     font-size: 1.25em;
-    line-height: 1.5;
-    letter-spacing: 0;
+    line-height: 1.45;
+    letter-spacing: -0.005em;
   }
 
-  & .mdx-content hr {
-    overflow: visible;
-    border: 0;
-    color: var(--muted-foreground);
-    text-align: center;
-  }
-
-  & .mdx-content hr::after {
-    content: "* * *";
-    letter-spacing: 0.5em;
-  }
-
-  & :is(.frame > div, .mdx-content img) {
-    border-radius: 0.25rem;
-  }
-
-  & #pagination {
-    gap: 2.5rem;
-  }
-
-  & #related-posts ul {
+  & :is(#pagination, #related-posts ul) {
     gap: 2rem;
   }
 
   & :is(#pagination, #related-posts) a,
   & :is(#pagination, #related-posts) a:hover {
     border: 0;
-    border-radius: 0;
     background: transparent;
     padding: 0;
   }
 
+  /* Changelog */
   & #content [data-changelog-layout="cards"] article {
-    border-radius: 0.25rem;
+    border-radius: var(--essay-radius);
   }
 
-  /* Changelog: every release opens like a chapter. */
-  & [data-changelog-layout] {
-    max-width: 38rem;
-    margin-inline: auto;
-  }
-
-  & [data-changelog-layout="timeline"] > section {
-    border: 0;
-    padding-block: 0;
-  }
-
-  & [data-changelog-layout="timeline"] > section + section::before {
-    content: "* * *";
-    display: block;
-    padding-block: 4rem 3rem;
-    color: var(--muted-foreground);
-    letter-spacing: 0.5em;
-    text-align: center;
-    text-indent: 0.5em;
-  }
-
-  & [data-changelog-meta] time {
-    color: var(--muted-foreground);
-  }
-
-  & [data-changelog-meta] {
-    font-variant-caps: all-small-caps;
-    letter-spacing: 0.06em;
-    font-size: 0.9375rem;
+  & [data-changelog-layout="compact"] h2 {
+    font-size: 1.1875rem;
+    line-height: 1.3;
   }
 
   & [data-changelog-layout] [data-changelog-title] {
-    font-size: 1.875rem;
-    line-height: 1.2;
-    letter-spacing: -0.01em;
-  }
-
-  & [data-changelog-summary] {
-    font-size: 1.0625rem;
+    font-size: 1.75rem;
+    line-height: 1.25;
+    letter-spacing: -0.015em;
   }
 
   & [data-changelog-layout] .mdx-content {
     font-size: 1.0625rem;
+    line-height: 1.65;
   }
 
-  & #footer {
-    font-size: 0.9375rem;
-  }
-
-  /* Headings inside a release stay below its title. */
   & [data-changelog-layout] .mdx-content :is(h2, h3) {
     margin-top: 2rem;
     margin-bottom: 0.5rem;
     font-size: 1.125rem;
     line-height: 1.4;
-    font-weight: 600;
     letter-spacing: 0;
   }
 }

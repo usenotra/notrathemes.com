@@ -4,12 +4,12 @@ Minimal, open source themes for [Notra Sites](https://www.usenotra.com/sites) bl
 
 | Theme | For |
 | --- | --- |
-| [Plain](registry/plain) | Text first. One narrow column and posts as a dated list. |
-| [Essay](registry/essay) | A serif reading theme on warm paper. |
+| [Plain](registry/plain) | White text cards with big titles on a pale gray page, no images. |
+| [Essay](registry/essay) | Serif text on warm paper in one centered column. |
 | [Studio](registry/studio) | Warm and calm, with posts as filled panels. |
-| [Margin](registry/margin) | A research journal: sans headings, serif text, dates in the margin. |
+| [Margin](registry/margin) | A research journal: dates in the margin, serif text, thin guide lines. |
 | [Grove](registry/grove) | Cool and airy, with light headings and covers in soft frames. |
-| [Starter](registry/starter) | A blank theme to build your own on. |
+| [Starter](registry/starter) | A blank theme with one small example per part. |
 
 ## Use a theme
 
