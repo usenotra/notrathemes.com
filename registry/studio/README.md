@@ -1,6 +1,6 @@
 # Studio
 
-Warm and calm. A warm off-black in dark mode and soft paper in light mode, headings in a light weight, and posts as filled panels with the cover image flush on top. The date and category sit above each title. Releases in the changelog are panels too, with the date in a left column on wide screens.
+Warm and calm. A warm off-black in dark mode and soft paper in light mode, headings in a light weight, and posts as flat panels with one tight gap. On wide screens a featured post fills two thirds of the row, and the next three stack beside it without their covers. The date and category sit above each title. Releases in the changelog are panels too, with the date on the left.
 
 For developer tools that want a warm, calm feel.
 

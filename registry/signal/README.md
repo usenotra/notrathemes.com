@@ -1,6 +1,6 @@
 # Signal
 
-Near-black and quiet. Posts sit in columns split by thin vertical rules, and the changelog runs along a timeline with a small dot in your brand color at every date. Light mode has the same rules on a cool off-white.
+Near-black and quiet. Posts sit in three columns split by thin vertical rules, with the author and date at the foot of each. The changelog runs along a timeline, and the newest release gets a dot in your brand color. Light mode has the same rules on a cool off-white.
 
 For product teams that ship often and want a calm, dark site.
 

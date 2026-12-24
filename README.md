@@ -6,7 +6,8 @@ Minimal, open source themes for [Notra Sites](https://www.usenotra.com/sites) bl
 | --- | --- |
 | [Plain](registry/plain) | Text first. One narrow column and posts as a dated list. |
 | [Essay](registry/essay) | A serif reading theme on warm paper. |
-| [Studio](registry/studio) | Warm and calm, with posts as filled panels. |
+| [Signal](registry/signal) | Near-black and quiet, with ruled columns and a changelog timeline. |
+| [Studio](registry/studio) | Warm and calm, with posts as flat panels around a large lead. |
 | [Margin](registry/margin) | A research journal: sans headings, serif text, dates in the margin. |
 | [Grove](registry/grove) | Cool and airy, with light headings and covers in soft frames. |
 | [Gauge](registry/gauge) | Monospace labels, light headings and the newest post beside a tight grid. |

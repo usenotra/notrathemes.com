@@ -1,8 +1,8 @@
 {
   "$schema": "https://usenotra.com/schemas/theme.json",
   "name": "signal",
-  "version": "1.0.0",
-  "description": "Near-black and quiet. Posts in columns split by thin rules, and a changelog on a timeline.",
+  "version": "1.1.0",
+  "description": "Near-black, with posts in ruled columns and a changelog on a timeline.",
   "tokens": {
     "light": {
       "background": "#FCFCFD",
@@ -20,6 +20,6 @@
       "muted-foreground": "#8D8F99",
       "border": "#212227"
     },
-    "headingWeight": 500
+    "headingWeight": 510
   }
 }
