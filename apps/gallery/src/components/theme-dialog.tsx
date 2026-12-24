@@ -14,6 +14,7 @@ import {
   GITHUB_REPO,
   INSTALL_URL,
 } from "@/constants/site";
+import { useHydrated } from "@/hooks/use-hydrated";
 import { useMode } from "@/hooks/use-mode";
 import type { Mode, ThemeSummary } from "@/types/gallery";
 
@@ -33,6 +34,8 @@ const LABEL = "text-ink-60 m-0 text-[13px] font-medium";
 
 interface ThemeDialogProps {
   theme: ThemeSummary;
+  /** Opened by its link: no entrance animation. */
+  direct: boolean;
   onClose: () => void;
 }
 
@@ -42,12 +45,13 @@ function openDemoIn(mode: Mode) {
 }
 
 /** One theme over the gallery: its pages in light and dark, and how to install it. Fits the screen without scrolling. */
-export function ThemeDialog({ theme, onClose }: ThemeDialogProps) {
+export function ThemeDialog({ theme, direct, onClose }: ThemeDialogProps) {
   const [closing, setClosing] = useState(false);
   const close = () => setClosing(true);
   const ref = useRef<HTMLDialogElement>(null);
   const [siteMode] = useMode();
   const [mode, setMode] = useState<Mode | null>(null);
+  const hydrated = useHydrated();
   // Start on the page the card shows, so the screenshot carries over.
   const [page, setPage] = useState<ShotPage>("blog");
   const source = `${GITHUB_REPO}/tree/main/registry/${theme.id}`;
@@ -74,6 +78,7 @@ export function ThemeDialog({ theme, onClose }: ThemeDialogProps) {
       aria-labelledby={titleId}
       className="theme-dialog"
       data-closing={closing ? "" : undefined}
+      data-direct={direct ? "" : undefined}
       onAnimationEnd={(event) => {
         // The panel's exit animation has run; now the dialog can go.
         if (event.animationName === "theme-dialog-out") {
@@ -172,13 +177,33 @@ export function ThemeDialog({ theme, onClose }: ThemeDialogProps) {
               options={PAGE_OPTIONS}
               value={page}
             />
-            <SegmentedControl
-              aria-label="Mode"
-              className="theme-dialog-modes"
-              onValueChange={setMode}
-              options={MODE_OPTIONS}
-              value={mode ?? siteMode}
-            />
+            {hydrated ? (
+              <SegmentedControl
+                aria-label="Mode"
+                className="theme-dialog-modes"
+                onValueChange={setMode}
+                options={MODE_OPTIONS}
+                value={mode ?? siteMode}
+              />
+            ) : (
+              // Both states, so CSS shows the right one before the code loads.
+              MODE_OPTIONS.map(({ value }) => (
+                <div
+                  className={
+                    value === "dark" ? "hidden dark:block" : "dark:hidden"
+                  }
+                  key={value}
+                >
+                  <SegmentedControl
+                    aria-label="Mode"
+                    className="theme-dialog-modes"
+                    onValueChange={setMode}
+                    options={MODE_OPTIONS}
+                    value={value}
+                  />
+                </div>
+              ))
+            )}
           </div>
           <a
             aria-label={`Open the ${theme.title} demo in a new tab`}
@@ -190,7 +215,7 @@ export function ThemeDialog({ theme, onClose }: ThemeDialogProps) {
           >
             <ThemePreview
               id={theme.id}
-              mode={mode ?? siteMode}
+              mode={mode}
               page={page}
               title={theme.title}
             />

@@ -12,8 +12,14 @@ interface ThemePreviewProps {
   id: string;
   title: string;
   page: ShotPage;
-  mode: Mode;
+  /** Null follows the site's mode. */
+  mode: Mode | null;
 }
+
+const SITE_MODE_CLASS = {
+  light: "dark:invisible",
+  dark: "invisible dark:visible",
+};
 
 /**
  * The dialog's screenshot. Every page in both modes is stacked in one cell, so
@@ -26,19 +32,22 @@ export function ThemePreview({ id, title, page, mode }: ThemePreviewProps) {
     <div className="shot product-frame theme-dialog-shot grid">
       {SHOT_PAGES.flatMap((shotPage) =>
         SHOT_MODES.map((shotMode) => {
-          const shown = shotPage === page && shotMode === mode;
+          const shown = shotPage === page && (!mode || shotMode === mode);
           if (!(shown || ready)) {
             return null;
           }
           return (
             <Image
               alt={`The ${title} theme's ${shotPage} page in ${shotMode} mode`}
-              className={cn("[grid-area:1/1]", !shown && "invisible")}
+              className={cn(
+                "[grid-area:1/1]",
+                shown ? !mode && SITE_MODE_CLASS[shotMode] : "invisible"
+              )}
               height={1120}
               key={`${shotPage}-${shotMode}`}
-              loading={shown ? undefined : "eager"}
+              fetchPriority={shown ? "high" : undefined}
+              loading="eager"
               onLoad={shown ? () => setReady(true) : undefined}
-              preload={shown && !ready}
               sizes="(min-width: 72rem) 66rem, 100vw"
               src={`/shots/${id}/${shotPage}-${shotMode}.jpg`}
               width={1280}

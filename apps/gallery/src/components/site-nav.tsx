@@ -59,7 +59,12 @@ export function SiteNav() {
             onClick={() => setMode(next)}
             type="button"
           >
-            {mode === "dark" ? <SunIcon /> : <MoonIcon />}
+            <span className="hidden dark:block">
+              <SunIcon />
+            </span>
+            <span className="dark:hidden">
+              <MoonIcon />
+            </span>
           </button>
           <a className="kit-button ml-2 max-sm:hidden" href={NOTRA_SIGNUP_URL}>
             Sign Up
