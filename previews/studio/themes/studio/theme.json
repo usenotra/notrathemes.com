@@ -1,13 +1,13 @@
 {
   "$schema": "https://usenotra.com/schemas/theme.json",
   "name": "studio",
-  "version": "1.1.0",
-  "description": "Warm and calm. Off-black or paper surfaces, light headings and posts as filled panels.",
+  "version": "1.2.0",
+  "description": "Warm paper or off-black, with posts as flat panels around one large lead.",
   "tokens": {
     "light": {
       "background": "#F7F7F4",
       "foreground": "#26251E",
-      "card": "#EEEDE8",
+      "card": "#F1F0EB",
       "muted": "#E6E5DF",
       "muted-foreground": "#63625B",
       "border": "#E0DFD9"
