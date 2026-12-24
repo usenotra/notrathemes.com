@@ -10,6 +10,7 @@ import {
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
+import { STARTER_INTRO } from "@notra-themes/core/constants/theme";
 import { checkThemes } from "@notra-themes/core/utils/check-theme";
 import { checkThemeCss } from "@notra-themes/core/utils/css-contract";
 import { listingProblems } from "@notra-themes/core/utils/listing";
@@ -456,6 +457,14 @@ describe("checkThemes", () => {
     expect(issues.map((issue) => `${issue.file} ${issue.rule}`)).toEqual([
       "registry/acme/README.md placeholder",
     ]);
+  });
+
+  test("bun run new finds the starter's first line to replace", async () => {
+    const css = await readFile(
+      join(REPO_PATHS.registry, "starter", "theme.css"),
+      "utf8"
+    );
+    expect(css).toContain(STARTER_INTRO);
   });
 
   test("reports a missing theme.json", async () => {

@@ -9,7 +9,11 @@ import { mkdir, readFile, stat, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { parseArgs } from "node:util";
 
-import { GITHUB_HANDLE, THEME_NAME } from "@notra-themes/core/constants/theme";
+import {
+  GITHUB_HANDLE,
+  STARTER_INTRO,
+  THEME_NAME,
+} from "@notra-themes/core/constants/theme";
 import type { ThemeManifest } from "@notra-themes/core/types/theme";
 import {
   readRegistryIndex,
@@ -67,7 +71,7 @@ await writeFile(
     .replaceAll(`data-notra-theme="${from}"`, `data-notra-theme="${name}"`)
     .replaceAll(`--${from}-`, `--${name}-`)
     .replace(
-      from === "starter" ? "Starter theme for Notra Sites." : FIRST_COMMENT,
+      from === "starter" ? STARTER_INTRO : FIRST_COMMENT,
       from === "starter"
         ? `${title}: say what it looks like.`
         : `/*\n * ${title}: say what it looks like.\n */`

@@ -35,6 +35,10 @@ export const GITHUB_HANDLE = /^[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,37}[a-zA-Z0-9])?$/;
 /** Control, zero-width and text-direction characters, which can disguise text. */
 export const HIDDEN_CHARACTER = /[\p{Cc}\p{Cf}]/u;
 
+/** The starter's first line, which `bun run new` replaces in a theme made from it. */
+export const STARTER_INTRO =
+  "Starter: a blank theme for your own design system.";
+
 /** Text `bun run new` leaves for the author to replace. */
 export const PLACEHOLDER = /say what it looks like|for who it's for/i;
 
