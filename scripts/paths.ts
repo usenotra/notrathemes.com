@@ -11,6 +11,6 @@ export const REPO_PATHS = {
   demoContent: `${root}content/demo`,
   previews: `${root}previews`,
   displayFont: `${root}apps/gallery/public/fonts/satoshi-variable.woff2`,
-  demos: `${root}.demos`,
+  demos: `${root}apps/demos/dist`,
   shots: `${root}apps/gallery/public/shots`,
 } as const;
