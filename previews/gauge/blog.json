@@ -1,0 +1,87 @@
+{
+  "$schema": "https://usenotra.com/schemas/blog.json",
+  "theme": "./themes/gauge",
+  "name": "Notra",
+  "description": "Insights, guides and stories from the Notra team.",
+  "logo": {
+    "light": "/brand/notra-mark.svg",
+    "dark": "/brand/notra-mark.svg",
+    "href": "https://www.usenotra.com"
+  },
+  "favicon": "/brand/favicon.svg",
+  "colors": {
+    "primary": "#8B5CF6",
+    "light": "#A78BFA",
+    "dark": "#8B5CF6"
+  },
+  "sections": {
+    "blog": "/blog",
+    "changelog": "/changelog"
+  },
+  "navbar": {
+    "links": [
+      {
+        "label": "Docs",
+        "href": "https://www.usenotra.com/docs"
+      },
+      {
+        "label": "Pricing",
+        "href": "https://www.usenotra.com/pricing"
+      }
+    ],
+    "cta": {
+      "label": "Get started",
+      "href": "https://app.usenotra.com"
+    }
+  },
+  "footer": {
+    "links": [
+      {
+        "label": "Docs",
+        "href": "https://www.usenotra.com/docs"
+      },
+      {
+        "label": "Pricing",
+        "href": "https://www.usenotra.com/pricing"
+      },
+      {
+        "label": "GitHub",
+        "href": "https://github.com/usenotra"
+      }
+    ]
+  },
+  "blog": {
+    "title": "Notra Blog",
+    "description": "Guides, product updates and research from the Notra team."
+  },
+  "changelog": {
+    "title": "Notra Changelog",
+    "description": "What the Notra team shipped each week."
+  },
+  "seo": {
+    "indexing": "navigable"
+  },
+  "authors": {
+    "dominik": {
+      "name": "Dominik Koch",
+      "title": "Founder",
+      "avatar": "/authors/dominik.webp",
+      "bio": "Dominik Koch is the founder of Notra. He writes about Notra in ChatGPT, Claude, Composio, Grok and Muse, and about Discord help channels in AI search.",
+      "x": "https://x.com/dominikkoch",
+      "url": "https://dominikkoch.dev/"
+    },
+    "jan": {
+      "name": "Jan Burzinski",
+      "title": "Founding Engineer",
+      "avatar": "/authors/jan.webp",
+      "bio": "Jan Burzinski is a founding engineer at Notra. He writes about Notra Sites, the Notra demo, web analytics, Search Console and what coding agents say.",
+      "x": "https://x.com/miaugladiator1",
+      "url": "https://www.janburzinski.de/"
+    },
+    "notra": {
+      "name": "Notra Team",
+      "avatar": "/authors/notra.webp",
+      "bio": "Product announcements from the Notra team about the MCP server, the Notra Sites API, brand identity colors in the API and editing Autopilot drafts."
+    }
+  }
+}

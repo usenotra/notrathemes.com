@@ -1,0 +1,25 @@
+{
+  "$schema": "https://usenotra.com/schemas/theme.json",
+  "name": "gauge",
+  "version": "1.0.0",
+  "description": "Monospace labels, light headings and the newest post beside a tight grid.",
+  "tokens": {
+    "light": {
+      "background": "#F9F9F9",
+      "foreground": "#0A0A0A",
+      "card": "#F1F1F1",
+      "muted": "#E9E9E9",
+      "muted-foreground": "#5E5E5E",
+      "border": "#CDCDCD"
+    },
+    "dark": {
+      "background": "#0B0B0B",
+      "foreground": "#EDEDED",
+      "card": "#131313",
+      "muted": "#1E1E1E",
+      "muted-foreground": "#979797",
+      "border": "#303030"
+    },
+    "headingWeight": 400
+  }
+}

@@ -24,6 +24,7 @@ export interface PageHeroProps {
 export interface ThemeSummary {
   id: string;
   title: string;
+  version: string;
   tag?: string;
   description: string;
   audience: string;

@@ -3,10 +3,12 @@ import { cn } from "cn";
 import Image from "next/image";
 
 import type { Mode } from "@/types/gallery";
+import { shotUrl } from "@/utils/shot-url";
 
 interface ThemeShotProps {
   id: string;
   title: string;
+  version: string;
   page: ShotPage;
   sizes: string;
 }
@@ -15,7 +17,7 @@ interface ThemeShotProps {
  * A theme's screenshot in the site's mode. The other mode sits in the same
  * cell, hidden but loaded, so switching is instant.
  */
-export function ThemeShot({ id, title, page, sizes }: ThemeShotProps) {
+export function ThemeShot({ id, title, version, page, sizes }: ThemeShotProps) {
   const image = (mode: Mode, hide: string) => (
     <Image
       alt={`The ${title} theme's ${page} page in ${mode} mode`}
@@ -23,7 +25,7 @@ export function ThemeShot({ id, title, page, sizes }: ThemeShotProps) {
       height={1120}
       loading="lazy"
       sizes={sizes}
-      src={`/shots/${id}/${page}-${mode}.jpg`}
+      src={shotUrl({ id, version, page, mode })}
       width={1280}
     />
   );

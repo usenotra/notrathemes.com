@@ -1,8 +1,8 @@
 {
   "$schema": "https://usenotra.com/schemas/theme.json",
   "name": "margin",
-  "version": "1.1.0",
-  "description": "A research journal. Sans headings over serif text, monospace dates in the margin and ruled rows.",
+  "version": "1.2.0",
+  "description": "A research journal with dates in the margin, serif text and thin guide lines.",
   "tokens": {
     "light": {
       "background": "#F6F5F2",

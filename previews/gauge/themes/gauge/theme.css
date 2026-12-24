@@ -1,0 +1,633 @@
+/*
+ * Gauge: industrial and exact. Light sans headings, monospace labels in small
+ * capitals and the newest post in a column beside a tight grid.
+ */
+
+/* :root:where() ties with the renderer's :root and still loses to the site's CSS. */
+:root:where([data-notra-theme="gauge"]) {
+  --layout-index: 87rem;
+  --layout-post: 87rem;
+  --layout-reading: 38rem;
+}
+
+:where(html[data-notra-theme="gauge"]) {
+  /* Settings */
+  --gauge-gap: 2.5rem;
+  --gauge-row: 3.5rem;
+  --gauge-text: 37.5rem;
+  --gauge-radius: 0.1875rem;
+  --gauge-columns: 2;
+  --gauge-rule: 1px solid var(--border);
+  --gauge-label: 400 0.75rem / 1.25rem var(--font-code);
+  --gauge-summary: 400 0.875rem / 1.55 var(--font-code);
+
+  @media (min-width: 80rem) {
+    --gauge-columns: 3;
+  }
+
+  /* Labels: navigation, dates, authors, tags and buttons share one small size. */
+  &
+    :where(
+      #navbar nav a,
+      #topbar-cta-button > a,
+      #footer :is(a, span),
+      #content header > a,
+      #content > div > a,
+      #header > div :is(p, time, span, li),
+      #content aside :is(time, span, ul),
+      .eyebrow,
+      [data-area-hero] #page-title,
+      [data-post-meta],
+      [data-post-byline],
+      [data-post-featured],
+      .post-tag,
+      .author-title,
+      .author-post-count,
+      .page-actions .btn,
+      .table-scroll th,
+      #table-of-contents > p,
+      [data-changelog-meta],
+      [data-changelog-layout] time,
+      .changelog-version,
+      .blog-index button[aria-pressed]
+    ) {
+    font: var(--gauge-label);
+    letter-spacing: 0;
+    text-transform: uppercase;
+  }
+
+  /* One small radius for everything with an edge. */
+  &
+    :where(
+      .btn,
+      .post-tag,
+      .changelog-version,
+      .page-actions-menu,
+      .blog-index input,
+      .image-outline:not([data-notra-image="avatar"]),
+      .callout,
+      .tabs,
+      .card,
+      .frame > div,
+      [data-mobile-toc],
+      #footer :is([role="radiogroup"], button),
+      :is(#pagination, #related-posts) a,
+      [data-changelog-layout="cards"] article
+    ),
+  & .blog-index button::before,
+  & [data-post-title] a::after,
+  & .step::before,
+  & .mdx-content :is(img, pre, code) {
+    border-radius: var(--gauge-radius);
+  }
+
+  /* Shell */
+  & #navbar {
+    background: var(--page-background);
+    backdrop-filter: none;
+  }
+
+  /* The one rule across the top. */
+  & #navbar > div:first-child {
+    background: linear-gradient(var(--border), var(--border)) bottom / 100% 1px
+      no-repeat content-box;
+  }
+
+  & [data-site-areas] a[aria-current="page"] {
+    background: transparent;
+    color: var(--foreground);
+  }
+
+  & #topbar-cta-button > a {
+    background: var(--foreground);
+    color: var(--background);
+  }
+
+  & #footer {
+    border: 0;
+  }
+
+  & [data-area-hero] > div {
+    flex-flow: row wrap;
+    align-items: baseline;
+    gap: 0.25rem 2rem;
+    padding-top: 0.5rem;
+  }
+
+  & [data-page-description] {
+    font: var(--gauge-label);
+  }
+
+  & :is(.post-tag, .changelog-version) {
+    border: var(--gauge-rule);
+    background: transparent;
+    padding: 0 0.375rem;
+    color: var(--foreground);
+  }
+
+  /* Post lists */
+  & .blog-index {
+    gap: 2rem;
+  }
+
+  & .blog-index > * {
+    margin-block: 0;
+  }
+
+  & .blog-index > div:has(> ul) {
+    gap: 0;
+  }
+
+  & #content ul:has(> li > [data-post-card]) {
+    gap: 0 var(--gauge-gap);
+    margin-bottom: calc(-1 * var(--gauge-row));
+    border: 0;
+  }
+
+  & #content ul:has(> li > [data-post-card]) > li {
+    display: block;
+    border: 0;
+    padding: 0 0 var(--gauge-row);
+  }
+
+  & [data-post-media] {
+    outline-color: var(--border);
+  }
+
+  & [data-post-card] li {
+    display: flex;
+  }
+
+  & [data-post-card] [data-post-title] {
+    margin: 0;
+    font-size: 1.0625rem;
+    font-weight: var(--font-heading-weight);
+    line-height: 1.25;
+    letter-spacing: -0.015em;
+  }
+
+  & [data-post-card] [data-post-excerpt] {
+    margin: 0.375rem 0;
+    font: var(--gauge-summary);
+    -webkit-line-clamp: 3;
+  }
+
+  & :is([data-post-meta], [data-post-byline]) {
+    gap: 0;
+    margin: 0;
+    padding: 0;
+    color: var(--muted-foreground);
+  }
+
+  & :is([data-post-meta], [data-post-byline]) :is(time, a, a span) {
+    gap: 0;
+    color: inherit;
+  }
+
+  & :is([data-post-meta], [data-post-byline]) a:hover {
+    color: var(--foreground);
+  }
+
+  & :is([data-post-meta], [data-post-byline]) > * + :not(p)::before {
+    content: "·";
+    margin-inline: 0.5rem;
+  }
+
+  & :is([data-post-meta], [data-post-byline]) img,
+  & #table-of-contents a::before {
+    display: none;
+  }
+
+  & [data-post-featured] {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: var(--foreground);
+  }
+
+  & [data-post-featured]::before {
+    content: "";
+    width: 0.4375rem;
+    height: 0.4375rem;
+    background: var(--accent);
+  }
+
+  & [data-post-variant="card"] [data-post-title] {
+    order: -1;
+  }
+
+  & [data-post-card] > div:last-child:not([data-post-meta]) {
+    gap: 0.5rem;
+  }
+
+  @media (min-width: 40rem) {
+    & [data-post-variant="card"] {
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 1.25rem;
+    }
+
+    & [data-post-variant="card"] > div:last-child {
+      display: flex;
+    }
+  }
+
+  & [data-post-variant="feature"] {
+    align-items: start;
+    gap: 1.25rem var(--gauge-gap);
+    border: 0;
+    padding: 0;
+  }
+
+  /* Title, details, summary, tags: the same order as in the grid. */
+  & [data-post-variant="feature"] > div:last-child > div:first-child {
+    display: contents;
+  }
+
+  & [data-post-variant="feature"] [data-post-byline] {
+    order: 1;
+  }
+
+  & [data-post-variant="feature"] :is([data-post-excerpt], ul) {
+    order: 2;
+  }
+
+  & [data-post-variant="feature"] [data-post-title] {
+    font-size: clamp(1.75rem, 2.6vw, 2.25rem);
+    line-height: 1.05;
+    letter-spacing: -0.03em;
+  }
+
+  @media (min-width: 40rem) {
+    & #content ul:has(> li > [data-post-variant="card"]) {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (min-width: 64rem) {
+    & #content ul:has(> li > [data-post-variant="card"]) {
+      grid-template-columns: repeat(
+        calc(var(--gauge-columns) + 1),
+        minmax(0, 1fr)
+      );
+    }
+
+    /* The lead stays in its column while the grid beside it scrolls. */
+    &
+      #content
+      ul:has(> li > [data-post-variant="card"]):has(
+        > li > [data-post-variant="feature"]
+      ) {
+      grid-template-columns: minmax(0, 1.5fr) repeat(
+          var(--gauge-columns),
+          minmax(0, 1fr)
+        );
+    }
+
+    & #content li:has(> [data-post-variant="feature"]) {
+      grid-column: auto;
+    }
+
+    & #content li:first-child:has(> [data-post-variant="feature"]) {
+      grid-area: 1 / 1 / span 200;
+    }
+
+    & #content li > [data-post-variant="feature"] {
+      position: sticky;
+      top: 5rem;
+      display: flex;
+      height: auto;
+    }
+
+    /* With a category bar, the lead is a list of its own. */
+    & .blog-index:has(> [data-category-featured]) {
+      display: grid;
+      grid-template-columns: minmax(0, 1.5fr) minmax(
+          0,
+          calc(var(--gauge-columns) * 1fr)
+        );
+      align-items: start;
+      gap: 2rem var(--gauge-gap);
+    }
+
+    & .blog-index:has(> [data-category-featured]) > * {
+      grid-column: 2;
+    }
+
+    & .blog-index:has(> [data-category-featured]) > :first-child {
+      grid-area: 1 / 1;
+    }
+
+    & .blog-index > [data-category-featured] {
+      grid-area: 2 / 1 / span 9;
+    }
+
+    & #content .blog-index > [data-category-featured] ~ div > ul {
+      grid-template-columns: repeat(var(--gauge-columns), minmax(0, 1fr));
+    }
+  }
+
+  /* The list layout: a ruled table of date, title and summary. */
+  & #content ul:has(> li > [data-post-variant="row"]) {
+    --gauge-row: 0rem;
+  }
+
+  & #content ul:has(> li > [data-post-variant="row"]) > li {
+    border-top: var(--gauge-rule);
+  }
+
+  & [data-post-variant="row"] {
+    padding-block: 1.25rem;
+  }
+
+  & [data-post-variant="row"] [data-post-title],
+  & [data-changelog-layout="compact"] h2 {
+    font-size: 1.25rem;
+    line-height: 1.25;
+  }
+
+  @media (min-width: 64rem) {
+    & [data-post-variant="row"],
+    & [data-changelog-layout] article {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 3fr);
+      gap: 0 var(--gauge-gap);
+    }
+
+    & [data-post-variant="row"] > div:last-child {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr) 50%;
+      gap: 0.5rem 0;
+      align-items: start;
+    }
+
+    & [data-post-variant="row"] [data-post-title] {
+      grid-column: 1 / 3;
+    }
+
+    & [data-post-variant="row"] ul {
+      margin-right: 0.75rem;
+    }
+
+    & [data-post-variant="row"] [data-post-byline] {
+      grid-column: 2;
+    }
+
+    & [data-post-variant="row"] [data-post-excerpt] {
+      grid-area: 1 / 3 / span 2;
+      margin: 0 0 0 calc(var(--gauge-gap) / 2);
+    }
+  }
+
+  /* The cards layout: outlined boxes. */
+  & #content ul:has(> li > [data-post-variant="box"]) {
+    --gauge-row: 0rem;
+    gap: 0.75rem;
+  }
+
+  & [data-post-variant="box"] {
+    gap: 2.5rem;
+    border-color: var(--border);
+    border-radius: var(--gauge-radius);
+    background: transparent;
+    padding: 1.25rem;
+  }
+
+  & [data-post-variant="box"]:hover {
+    border-color: var(--foreground);
+    background: transparent;
+  }
+
+  & [data-post-variant="box"] [data-post-meta] {
+    margin-top: auto;
+  }
+
+  & [data-post-variant="box"] [data-post-title],
+  & [data-changelog-layout="cards"] h2 {
+    color: var(--foreground);
+    font-size: 1.5rem;
+    line-height: 1.2;
+  }
+
+  /* Posts */
+  & #header > p,
+  & .author-bio {
+    font: var(--gauge-summary);
+    font-size: 1rem;
+  }
+
+  &[data-notra-page]:not([data-notra-page="index"]) #page-title {
+    font-size: clamp(1.875rem, 4vw, 2.25rem);
+    line-height: 1.1;
+    letter-spacing: -0.03em;
+  }
+
+  /* The text in the middle, the details at the right edge. */
+  @media (min-width: 64rem) {
+    & #content article:has(> #header ~ aside) {
+      grid-template-columns: minmax(0, 1fr) minmax(0, var(--gauge-text)) minmax(
+          13rem,
+          1fr
+        );
+      column-gap: var(--gauge-gap);
+    }
+
+    & #content article:has(> #header ~ aside) > :not(aside) {
+      grid-column: 2;
+    }
+
+    & #content article:has(> #header ~ aside) > aside {
+      grid-column: 3;
+      width: 13rem;
+      margin-left: auto;
+    }
+
+    & #content aside .page-actions-menu {
+      right: 0;
+      left: auto;
+    }
+  }
+
+  & #table-of-contents ol {
+    padding: 0;
+  }
+
+  & #table-of-contents a {
+    border-left: var(--gauge-rule);
+    padding-left: 0.75rem;
+  }
+
+  & #table-of-contents ol ol a {
+    padding-left: 1.5rem;
+  }
+
+  & #table-of-contents a[data-active] {
+    border-color: var(--accent);
+  }
+
+  & .mdx-content {
+    font-size: 1.0625rem;
+    line-height: 1.6;
+  }
+
+  & .mdx-content h2 {
+    font-size: 1.5rem;
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+  }
+
+  & .mdx-content h3 {
+    font-size: 1.1875rem;
+  }
+
+  & .mdx-content ul > li::marker {
+    content: "▪  ";
+  }
+
+  & .mdx-content blockquote {
+    border-left: 1px solid var(--foreground);
+    padding-left: 1.25rem;
+    font-size: 1.25em;
+  }
+
+  /* Blocks */
+  & :where(#pagination, #related-posts) a,
+  & .mdx-content code:not(pre code) {
+    background: transparent;
+  }
+
+  & .mdx-content .code-block pre {
+    --muted: var(--gauge-code, var(--card));
+    --background: var(--gauge-code, var(--card));
+  }
+
+  & .tabs {
+    --gauge-code: transparent;
+  }
+
+  & .mdx-content .tabs .code-block pre {
+    border: 0;
+    padding-inline: 0;
+  }
+
+  & .step::before {
+    border: var(--gauge-rule);
+    background: transparent;
+    font: var(--gauge-label);
+  }
+
+  & :is(.post-tag, a.card, #pagination a, #related-posts a):hover {
+    border-color: var(--foreground);
+    background: transparent;
+  }
+
+  /* Changelog */
+  &[data-notra-area="changelog"][data-notra-page] {
+    --layout-index: 87rem;
+    --layout-post: 87rem;
+    --layout-reading: var(--gauge-text);
+  }
+
+  &[data-notra-area="changelog"][data-notra-page="index"] {
+    --layout-reading: var(--layout-index);
+  }
+
+  /* The minimap would cover the dates. */
+  @media (max-width: 95.99rem) {
+    & #content .changelog-minimap {
+      display: none;
+    }
+  }
+
+  & [data-changelog-layout] time {
+    color: var(--foreground);
+  }
+
+  & :is([data-changelog-version], .changelog-version) {
+    text-transform: none;
+  }
+
+  & [data-changelog-layout] [data-changelog-title] {
+    max-width: 48rem;
+    font-size: clamp(1.5rem, 2.6vw, 2.25rem);
+    line-height: 1.1;
+    letter-spacing: -0.03em;
+  }
+
+  & [data-changelog-layout="timeline"] > section {
+    border: 0;
+    padding-block: 0 5rem;
+  }
+
+  & [data-changelog-layout="timeline"] > section + section {
+    border-top: var(--gauge-rule);
+    padding-top: 1.5rem;
+  }
+
+  & :is([data-changelog-summary], [data-changelog-layout="compact"] p) {
+    max-width: var(--gauge-text);
+    font: var(--gauge-summary);
+  }
+
+  & [data-changelog-layout="cards"] {
+    gap: 0.75rem;
+  }
+
+  & [data-changelog-layout="cards"] article {
+    background: transparent;
+    padding: 1.25rem;
+  }
+
+  /* Headings inside a release are labels for the text beside them. */
+  & [data-changelog-layout] .mdx-content h2 {
+    margin: 2.5rem 0 0.75rem;
+    font: var(--gauge-label);
+    letter-spacing: 0;
+    text-transform: uppercase;
+  }
+
+  @media (min-width: 64rem) {
+    /* The date stays in view next to a long release. */
+    & [data-changelog-layout] article > div:first-child {
+      position: sticky;
+      top: 5rem;
+      align-self: start;
+    }
+
+    & [data-changelog-layout] [data-changelog-title] {
+      margin-top: -0.25rem;
+    }
+
+    & [data-changelog-layout] img[data-notra-image] {
+      width: calc((100% - var(--gauge-gap)) * 2 / 3);
+      margin: 2.5rem 0 0 auto;
+    }
+
+    & [data-changelog-layout] .mdx-content {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+      gap: 1rem var(--gauge-gap);
+      margin-top: 2.5rem;
+    }
+
+    & [data-changelog-layout] .mdx-content > * {
+      grid-column: 2;
+      max-width: var(--gauge-text);
+      margin-block: 0;
+    }
+
+    & [data-changelog-layout] .mdx-content > h2 {
+      grid-column: 1;
+      margin: 0;
+      padding-top: 0.1875rem;
+    }
+
+    &
+      [data-changelog-layout]
+      .mdx-content
+      > :is(h2:not(:first-child), h2:not(:first-child) + *) {
+      margin-top: 1.5rem;
+    }
+  }
+}

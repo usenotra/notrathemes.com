@@ -16,6 +16,8 @@ const SECURITY_HEADERS = [
 
 const config: NextConfig = {
   reactCompiler: true,
+  // Without "search", the ?v= on the screenshots is allowed.
+  images: { localPatterns: [{ pathname: "/shots/**" }] },
   transpilePackages: ["@notra-themes/core"],
   // next build can't run TypeScript 7. `bun run check-types` runs tsc instead.
   typescript: { ignoreBuildErrors: true },
@@ -27,6 +29,15 @@ const config: NextConfig = {
         destination: "https://notra-themes-demos.vercel.app/demo/:path*",
       },
     ]);
+  },
+  redirects() {
+    // Themes that left the gallery. Sites that installed them keep their copy.
+    return Promise.resolve(
+      ["console", "ledger"].flatMap((id) => [
+        { source: `/themes/${id}`, destination: "/", permanent: false },
+        { source: `/demo/${id}/:path*`, destination: "/", permanent: false },
+      ])
+    );
   },
   headers() {
     // Dev needs eval for Fast Refresh, so the headers only apply to builds.

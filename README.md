@@ -4,14 +4,15 @@ Minimal, open source themes for [Notra Sites](https://www.usenotra.com/sites) bl
 
 | Theme | For |
 | --- | --- |
-| [Plain](registry/plain) | Text first. One narrow column and posts as a dated list. |
-| [Essay](registry/essay) | A serif reading theme on warm paper. |
-| [Console](registry/console) | Monospace everywhere, like a well-kept README. |
-| [Ledger](registry/ledger) | An editorial grid with big headings and square images. |
-| [Studio](registry/studio) | Warm and calm, with posts as filled panels. |
-| [Margin](registry/margin) | A research journal: sans headings, serif text, dates in the margin. |
+| [Signal](registry/signal) | Near-black and quiet, with ruled columns and a changelog timeline. |
+| [Relay](registry/relay) | Open and light, with wide covers and small filled labels. |
+| [Gauge](registry/gauge) | Monospace labels, light headings and the newest post beside a tight grid. |
+| [Studio](registry/studio) | Warm and calm, with posts as flat panels around a large lead. |
+| [Plain](registry/plain) | White text cards with big titles on a pale gray page, no images. |
+| [Margin](registry/margin) | A research journal: dates in the margin, serif text, thin guide lines. |
 | [Grove](registry/grove) | Cool and airy, with light headings and covers in soft frames. |
-| [Starter](registry/starter) | A blank theme to build your own on. |
+| [Essay](registry/essay) | Serif text on warm paper in one centered column. |
+| [Starter](registry/starter) | A blank theme with one small example per part. |
 
 ## Use a theme
 
@@ -52,6 +53,7 @@ bun run check               # lint, format, theme checks, generated files, types
 bun run test
 bun run format
 bun run registry:build      # /r/*.json and the gallery's theme data
+bun run preview <name>      # the demo site in one theme, live
 bun run previews:sync       # previews/<name>/ from content/demo and registry/
 bun run shots <name>        # screenshots for the gallery
 bun run build               # the gallery, prerendered
@@ -61,7 +63,7 @@ bun run build               # the gallery, prerendered
 
 `apps/gallery/vercel.json` holds the Vercel settings.
 
-The live demos at `notrathemes.com/demo/<name>` are a second, static Vercel project, `notra-themes-demos`. After a theme or `content/demo` changes, a maintainer rebuilds them with `bun run demos` and deploys `.demos/`; `scripts/build-demos.ts` has the commands. Deploy the demos before the gallery, so a new theme's **Open** button has somewhere to go.
+The live demos at `notrathemes.com/demo/<name>` are a second, static Vercel project, `notra-themes-demos`. After a theme or `content/demo` changes, a maintainer rebuilds them with `bun run demos` and deploys `.demos/`; `scripts/build-demos.ts` has the commands. Deploy the demos before the gallery, so a new theme's **Open** button has somewhere to go. Retake the screenshots from the built demos in between; `scripts/screenshots.ts` has the command.
 
  The live gallery uses [Notra web analytics](https://docs.usenotra.com/analytics/web-analytics), which sets no cookies and stores nothing in the browser. It only loads when `NEXT_PUBLIC_NOTRA_WEB_KEY` is set, so forks and local builds send nothing.
 

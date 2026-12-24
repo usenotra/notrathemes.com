@@ -1,11 +1,13 @@
 /**
- * Starts a theme from registry/starter: copies the folder, puts the new name
- * everywhere it has to match, and lists the theme in registry.json.
+ * Starts a theme from the starter, or from any other theme: copies the folder,
+ * puts the new name everywhere it has to match, and lists it in registry.json.
  *
  *   bun run new acme your-github-handle
+ *   bun run new acme your-github-handle --from signal
  */
 import { mkdir, readFile, stat, writeFile } from "node:fs/promises";
 import { join } from "node:path";
+import { parseArgs } from "node:util";
 
 import { GITHUB_HANDLE, THEME_NAME } from "@notra-themes/core/constants/theme";
 import type { ThemeManifest } from "@notra-themes/core/types/theme";
@@ -17,15 +19,22 @@ import {
 
 import { REPO_PATHS } from "./paths";
 
+const FIRST_COMMENT = /\/\*[\s\S]*?\*\//;
+
 function stop(message: string): never {
   console.error(message);
   process.exit(1);
 }
 
-const [name = "", author = ""] = process.argv.slice(2);
+const { positionals, values } = parseArgs({
+  allowPositionals: true,
+  options: { from: { type: "string", default: "starter" } },
+});
+const [name = "", author = ""] = positionals;
+const { from } = values;
 if (!(THEME_NAME.test(name) && GITHUB_HANDLE.test(author))) {
   stop(
-    "Usage: bun run new <name> <github-handle>\nThe name is lowercase letters, digits and dashes."
+    "Usage: bun run new <name> <github-handle> [--from <theme>]\nThe name is lowercase letters, digits and dashes."
   );
 }
 const reserved = reservedNameProblem(name);
@@ -37,30 +46,36 @@ if (await stat(folder).catch(() => undefined)) {
   stop(`registry/${name}/ already exists. Pick another name.`);
 }
 
+const base = join(REPO_PATHS.registry, from);
+if (!(THEME_NAME.test(from) && (await stat(base).catch(() => undefined)))) {
+  stop(`There is no theme called "${from}" to start from.`);
+}
+
 const title = name
   .split("-")
   .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
   .join(" ");
-const starter = join(REPO_PATHS.registry, "starter");
-const css = await readFile(join(starter, "theme.css"), "utf8");
+const css = await readFile(join(base, "theme.css"), "utf8");
 const manifest = JSON.parse(
-  await readFile(join(starter, "theme.json"), "utf8")
+  await readFile(join(base, "theme.json"), "utf8")
 ) as ThemeManifest;
 
 await mkdir(folder);
 await writeFile(
   join(folder, "theme.css"),
   css
-    .replaceAll('data-notra-theme="starter"', `data-notra-theme="${name}"`)
-    .replaceAll("--starter-", `--${name}-`)
+    .replaceAll(`data-notra-theme="${from}"`, `data-notra-theme="${name}"`)
+    .replaceAll(`--${from}-`, `--${name}-`)
     .replace(
-      "Starter theme for Notra Sites.",
-      `${title}: say what it looks like.`
+      from === "starter" ? "Starter theme for Notra Sites." : FIRST_COMMENT,
+      from === "starter"
+        ? `${title}: say what it looks like.`
+        : `/*\n * ${title}: say what it looks like.\n */`
     )
 );
 await writeFile(
   join(folder, "theme.json"),
-  `${JSON.stringify({ ...manifest, name, description: "Say what it looks like in one or two short sentences." }, null, 2)}\n`
+  `${JSON.stringify({ ...manifest, name, version: "1.0.0", description: "Say what it looks like in one or two short sentences." }, null, 2)}\n`
 );
 await writeFile(
   join(folder, "README.md"),
@@ -96,6 +111,5 @@ console.log(`Made registry/${name}/ and listed it in registry.json.
 Next:
   1. Edit registry/${name}/theme.json, theme.css and README.md, and the
      audience in registry/registry.json.
-  2. bun run previews:sync
-     npx notra@latest dev --source previews/${name}
+  2. bun run preview ${name}   (it updates while you edit)
   3. bun run finish ${name}`);

@@ -19,6 +19,7 @@ export function ThemeCard({ theme }: { theme: ThemeSummary }) {
           page="blog"
           sizes="(min-width: 75rem) 32rem, (min-width: 48rem) 42vw, 86vw"
           title={theme.title}
+          version={theme.version}
         />
       </span>
     </ThemeLink>

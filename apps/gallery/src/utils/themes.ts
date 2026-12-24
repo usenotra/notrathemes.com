@@ -24,6 +24,7 @@ export function summarize(theme: GalleryTheme): ThemeSummary {
   return {
     id: theme.id,
     title: theme.title,
+    version: theme.manifest.version ?? "",
     tag: theme.tag,
     description: theme.manifest.description ?? "",
     audience: theme.audience,

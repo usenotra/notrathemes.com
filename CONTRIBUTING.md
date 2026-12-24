@@ -21,12 +21,13 @@ bunx playwright install chromium   # for screenshots
    bun run new acme your-github-handle
    ```
 
-   It copies the starter to `registry/acme/`, puts the name everywhere it has to match and lists the theme in `registry/registry.json`.
-2. **Design it.** Set colors and fonts in `theme.json` and write the rest in `theme.css`. Try it on the demo site, and run the first command again after each change:
+   To build on a theme that already comes close, add `--from signal`.
+
+   It copies the theme to `registry/acme/`, puts the name everywhere it has to match and lists the theme in `registry/registry.json`.
+2. **Design it.** Set colors and fonts in `theme.json` and write the rest in `theme.css`. Try it on the demo site, which updates on every save:
 
    ```sh
-   bun run previews:sync
-   npx notra@latest dev --source previews/acme
+   bun run preview acme
    ```
 
    Check the blog, a post, the changelog and `/blog/every-block-a-notra-post-can-use`, which holds every block, in light and dark mode, on a phone width and a wide screen. Try the other blog layouts too (`"blog": { "layout": "list" }`, `cards`, `magazine`): sites keep their own layout, so a theme has to look right on all of them.
@@ -45,6 +46,21 @@ bunx playwright install chromium   # for screenshots
 - **Light.** No fonts or images from other origins. System font stacks work well, and the renderer already ships Inter. A theme can't ship font files yet.
 - **Readable.** Body text and muted text pass WCAG AA contrast in both modes.
 - **Distinct.** If it's close to a theme that exists, improve that one instead.
+
+## How a theme is built
+
+Every `theme.css` has the same parts in the same order, so you can find your way around any of them. Leave out the ones you don't need:
+
+1. **Settings.** Widths, radius, gaps and colors as `--<name>-*` properties at the top. Changing a theme should start here
+2. **Shell.** Navigation, page title and footer
+3. **Post lists.** The blog index, author and tag pages, in every layout
+4. **Posts.** Title, details, contents and text
+5. **Blocks.** Callouts, code, steps, tabs, cards, tables and quotes
+6. **Changelog**
+
+Start each part with a comment, like `/* Post lists */`.
+
+**Find a design worth learning from.** Look at blogs you admire and work out why they work: the column width, how dates sit, one detail that makes them theirs. Take the idea, not the assets: no names, logos, text or images from other companies, also not in the README.
 
 ## The CSS contract
 
