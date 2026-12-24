@@ -28,6 +28,8 @@ interface ThemeGalleryProps {
  */
 export function ThemeGallery({ themes, extra, initialId }: ThemeGalleryProps) {
   const [openId, setOpenId] = useState<string | null>(initialId ?? null);
+  // Opened by its link, so it's there from the first frame instead of fading in.
+  const [direct, setDirect] = useState(Boolean(initialId));
   const pushed = useRef(false);
   const trigger = useRef<HTMLElement | null>(null);
   const openedByKeyboard = useRef(false);
@@ -36,6 +38,7 @@ export function ThemeGallery({ themes, extra, initialId }: ThemeGalleryProps) {
   const openTheme = useEffectEvent((id: string, from?: HTMLElement) => {
     trigger.current = from ?? null;
     openedByKeyboard.current = from?.matches(":focus-visible") ?? false;
+    setDirect(false);
     setOpenId(id);
     if (idFromPath(window.location.pathname) !== id) {
       window.history.pushState(null, "", `/themes/${id}`);
@@ -47,6 +50,7 @@ export function ThemeGallery({ themes, extra, initialId }: ThemeGalleryProps) {
     if (!openId) {
       return;
     }
+    setDirect(false);
     setOpenId(null);
     if (pushed.current) {
       pushed.current = false;
@@ -61,6 +65,7 @@ export function ThemeGallery({ themes, extra, initialId }: ThemeGalleryProps) {
   useEffect(() => {
     const onPopState = () => {
       pushed.current = false;
+      setDirect(false);
       setOpenId(idFromPath(window.location.pathname));
     };
     window.addEventListener("popstate", onPopState);
@@ -89,7 +94,9 @@ export function ThemeGallery({ themes, extra, initialId }: ThemeGalleryProps) {
           </li>
         ))}
       </ul>
-      {open ? <ThemeDialog onClose={close} theme={open} /> : null}
+      {open ? (
+        <ThemeDialog direct={direct} onClose={close} theme={open} />
+      ) : null}
     </>
   );
 }
