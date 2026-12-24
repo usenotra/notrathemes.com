@@ -60,7 +60,7 @@ bun run build               # the gallery, prerendered
 
 `apps/gallery/vercel.json` holds the Vercel settings.
 
-The live demos at `notrathemes.com/demo/<name>` are a second, static Vercel project, `notra-themes-demos`. After a theme or `content/demo` changes, a maintainer rebuilds them with `bun run demos` and deploys `.demos/`; `scripts/build-demos.ts` has the commands. Deploy the demos before the gallery, so a new theme's **Open** button has somewhere to go.
+The live demos at `notrathemes.com/demo/<name>` are a second, static Vercel project, `notra-themes-demos`. After a theme or `content/demo` changes, a maintainer rebuilds them with `bun run demos` and deploys `.demos/`; `scripts/build-demos.ts` has the commands. Deploy the demos before the gallery, so a new theme's **Open** button has somewhere to go. Retake the screenshots from the built demos in between; `scripts/screenshots.ts` has the command.
 
  The live gallery uses [Notra web analytics](https://docs.usenotra.com/analytics/web-analytics), which sets no cookies and stores nothing in the browser. It only loads when `NEXT_PUBLIC_NOTRA_WEB_KEY` is set, so forks and local builds send nothing.
 

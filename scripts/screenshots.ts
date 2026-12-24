@@ -10,6 +10,10 @@
  * like a checkout of usenotra/notra, set NOTRA_DEV to the command that starts
  * it, for example:
  *   NOTRA_DEV="bun ../notra/apps/sites-builder/compiler/cli.ts dev" bun run shots
+ *
+ * `notra dev` shows some changelog widths differently than a published site.
+ * Maintainers retake the screenshots from the built demos before a deploy:
+ *   DEMOS_URL=https://notra-themes-demos.vercel.app/demo bun run shots
  */
 import { spawn } from "node:child_process";
 import { lstat, mkdir, readdir, readFile } from "node:fs/promises";
@@ -101,6 +105,8 @@ async function waitFor(url: string) {
 
 const { chromium } = await import("playwright");
 const browser = await chromium.launch();
+/** Built sites at <url>/<id>, instead of starting a preview for each. */
+const demosUrl = process.env.DEMOS_URL;
 const devCommand = process.env.NOTRA_DEV ?? "npx --yes notra@latest dev";
 let port = 4600;
 
@@ -108,13 +114,17 @@ try {
   for (const theme of themes) {
     port++;
     const source = join(REPO_PATHS.previews, theme.id);
-    const server = spawn(`${devCommand} --source "${source}" --port ${port}`, {
-      shell: true,
-      stdio: "ignore",
-      detached: true,
-    });
+    const server = demosUrl
+      ? undefined
+      : spawn(`${devCommand} --source "${source}" --port ${port}`, {
+          shell: true,
+          stdio: "ignore",
+          detached: true,
+        });
     try {
-      const origin = `http://localhost:${port}`;
+      const origin = demosUrl
+        ? `${demosUrl}/${theme.id}`
+        : `http://localhost:${port}`;
       await waitFor(`${origin}/blog`);
       await mkdir(join(REPO_PATHS.shots, theme.id), { recursive: true });
       for (const mode of SHOT_MODES) {
@@ -162,7 +172,7 @@ try {
         `shots/${theme.id}: ${SHOT_PAGES.length * SHOT_MODES.length} screenshots`
       );
     } finally {
-      if (server.pid) {
+      if (server?.pid) {
         process.kill(-server.pid);
       }
     }
