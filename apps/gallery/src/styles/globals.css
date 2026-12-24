@@ -71,6 +71,16 @@
   --card: #f7f7f7;
   --card-line: #1e1e1e0f;
   --card-line-hover: #1e1e1e40;
+  /* The tables, with the values of the Notra dashboard's. */
+  --table-frame: oklch(0.967 0 0);
+  --table-frame-border: #e4e4e4;
+  --table-card: #ffffff;
+  --table-card-border: #e3e3e3;
+  --table-row-border: #eeeeee;
+  --table-row-hover: oklch(0.967 0 0);
+  --table-card-highlight: inset 0 1px 0 hsl(0 0% 100% / 0.05);
+  --table-head-text: oklch(0.48 0 0);
+  --table-text: hsl(0 0% 9%);
   color-scheme: light;
 }
 
@@ -94,6 +104,14 @@
   --card: #1a1a1d;
   --card-line: #ffffff12;
   --card-line-hover: #ffffff4d;
+  --table-frame: #161616;
+  --table-frame-border: #232323;
+  --table-card: #1f1f1f;
+  --table-card-border: #333333;
+  --table-row-border: #292929;
+  --table-row-hover: oklch(0.27 0.006 270);
+  --table-head-text: oklch(0.77 0.006 270);
+  --table-text: hsl(0 0% 98%);
   color-scheme: dark;
 }
 
@@ -586,6 +604,7 @@
     line-height: 1.75rem;
 
     & h2 {
+      scroll-margin-top: 2rem;
       margin: 3.5rem 0 1rem;
       color: var(--foreground);
       font-family: var(--font-display);
@@ -593,6 +612,27 @@
       line-height: 2.25rem;
       font-weight: 500;
       letter-spacing: -0.02em;
+    }
+
+    & h3 {
+      margin: 2.25rem 0 0.75rem;
+      color: var(--foreground);
+      font-family: var(--font-display);
+      font-size: 1.25rem;
+      line-height: 1.75rem;
+      font-weight: 500;
+      letter-spacing: -0.015em;
+    }
+
+    & figure {
+      margin: 0 0 1.25rem;
+    }
+
+    & figcaption {
+      margin-bottom: 0.375rem;
+      color: var(--muted-foreground);
+      font-size: 0.875rem;
+      line-height: 1.5rem;
     }
 
     & p,
@@ -620,64 +660,100 @@
 
     & a {
       color: var(--violet-deep);
-      text-decoration: none;
-    }
-
-    & a:hover {
       text-decoration: underline;
+      text-decoration-color: color-mix(in oklab, currentColor 40%, transparent);
       text-underline-offset: 0.2em;
     }
 
-    & :not(pre, .command) > code {
-      border-radius: 0.375rem;
-      background: var(--surface);
-      box-shadow: 0 0 0 1px var(--hairline);
-      padding: 0.1em 0.35em;
-      color: var(--foreground);
-      font-size: 0.8125em;
+    & a:hover {
+      text-decoration-color: currentColor;
     }
 
-    & pre {
-      margin: 0 0 1.25rem;
-    }
-
+    /* The Notra dashboard's table: the header sits on a gray frame, and the
+       body cells form the card inside it. */
     & .table-shell {
-      overflow-x: auto;
       margin: 0 0 1.25rem;
-      border-radius: 1rem;
-      background: var(--surface);
-      box-shadow: 0 0 0 1px var(--hairline);
-      padding: 0.25rem;
+      border: 1px solid var(--table-frame-border);
+      border-radius: 0.75rem;
+      background: var(--table-frame);
+      padding: 0.125rem;
     }
 
     & table {
       width: 100%;
       border-collapse: separate;
       border-spacing: 0;
-      overflow: hidden;
-      border-radius: 0.75rem;
-      background: var(--background);
-      box-shadow: 0 0 0 1px var(--border);
-      font-size: 14px;
-      line-height: 1.5;
+      font-size: 0.875rem;
+      line-height: 1.25rem;
+      letter-spacing: 0;
     }
 
     & th,
     & td {
-      border-bottom: 1px solid var(--border);
-      padding: 0.625rem 0.875rem;
+      padding: 0 1rem;
       text-align: left;
-      vertical-align: top;
-    }
-
-    & tr:last-child td {
-      border-bottom: 0;
+      vertical-align: middle;
     }
 
     & th {
-      background: var(--surface);
-      color: var(--muted-foreground);
+      height: 2.5rem;
+      color: var(--table-head-text);
+      font-size: 0.8125rem;
       font-weight: 500;
+      white-space: nowrap;
+    }
+
+    & th:first-child {
+      border-left: 1px solid transparent;
+    }
+
+    & td {
+      height: 3rem;
+      border-bottom: 1px solid var(--table-row-border);
+      background: var(--table-card);
+      padding-block: 0.375rem;
+      color: var(--table-text);
+      overflow-wrap: anywhere;
+      transition: background-color 150ms cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    & tbody tr:hover td {
+      background: var(--table-row-hover);
+    }
+
+    & td:first-child {
+      width: 50%;
+      border-left: 1px solid var(--table-card-border);
+    }
+
+    & td:last-child {
+      border-right: 1px solid var(--table-card-border);
+    }
+
+    & tbody tr:first-child td {
+      border-top: 1px solid var(--table-card-border);
+      box-shadow: var(--table-card-highlight);
+
+      &:first-child {
+        border-top-left-radius: 0.375rem;
+      }
+
+      &:last-child {
+        border-top-right-radius: 0.375rem;
+      }
+    }
+
+    /* 12px outside, less the 1px border and the 2px rim. */
+    & tbody tr:last-child td {
+      border-bottom-color: var(--table-card-border);
+
+      &:first-child {
+        border-bottom-left-radius: 0.5625rem;
+      }
+
+      &:last-child {
+        border-bottom-right-radius: 0.5625rem;
+      }
     }
   }
 }

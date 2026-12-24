@@ -78,7 +78,7 @@ Your CSS runs on the sites of everyone who installs the theme. `bun run themes:c
 - No selectors on link targets or form values, like `[href]` or `[value]`, and no backslashes.
 - At most 64 KB of CSS.
 
-The hooks are listed in [Build a theme](https://www.usenotra.com/docs/sites/customize/build-a-theme) and on [notrathemes.com/build](https://notrathemes.com/build). If you need a hook that doesn't exist, [open an issue](https://github.com/usenotra/notrathemes.com/issues) rather than styling an internal class.
+The hooks are listed in [Build a theme](https://www.usenotra.com/docs/sites/customize/build-a-theme) and [Styling hooks](https://www.usenotra.com/docs/sites/customize/design#styling-hooks). [notrathemes.com/build](https://notrathemes.com/build) has the ones you need first. If you need a hook that doesn't exist, [open an issue](https://github.com/usenotra/notrathemes.com/issues) rather than styling an internal class.
 
 ## Updating a theme
 
