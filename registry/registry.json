@@ -45,6 +45,20 @@
       "author": "usenotra"
     },
     {
+      "name": "gauge",
+      "title": "Gauge",
+      "audience": "For infrastructure and tooling teams that like things exact.",
+      "kinds": ["blog", "changelog"],
+      "author": "usenotra"
+    },
+    {
+      "name": "relay",
+      "title": "Relay",
+      "audience": "For product teams with strong cover images and little to add to them.",
+      "kinds": ["blog", "changelog"],
+      "author": "usenotra"
+    },
+    {
       "name": "starter",
       "title": "Starter",
       "tag": "Build your own",
