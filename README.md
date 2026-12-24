@@ -33,6 +33,7 @@ registry/registry.json   the gallery's list: title, audience, author
 content/demo/        the Notra blog and changelog every preview shows
 previews/<name>/     generated: the demo site with the theme selected
 apps/gallery/        notrathemes.com (Next.js, Tailwind v4)
+apps/demos/          the live demos, built from previews/
 packages/core/       the schema and CSS checks, the registry build
 schemas/theme.json   the theme.json schema Notra Sites uses
 scripts/             check-theme, build-registry, sync-previews, screenshots
@@ -62,9 +63,12 @@ bun run build               # the gallery, prerendered
 
 ## Deploying
 
-`apps/gallery/vercel.json` holds the Vercel settings.
+Merging to `main` deploys two Vercel projects, with their settings in `vercel.json`:
 
-The live demos at `notrathemes.com/demo/<name>` are a second, static Vercel project, `notra-themes-demos`. After a theme or `content/demo` changes, a maintainer rebuilds them with `bun run demos` and deploys `.demos/`; `scripts/build-demos.ts` has the commands. Deploy the demos before the gallery, so a new theme's **Open** button has somewhere to go. Retake the screenshots from the built demos in between; `scripts/screenshots.ts` has the command.
+- `apps/gallery` is notrathemes.com
+- `apps/demos` is the live demos at `notrathemes.com/demo/<name>`, built with `bun run demos` on the public `notra` package
+
+The demos take longer to build, so a new theme's **Open the demo** button can lead nowhere for a few minutes. Pull requests don't deploy.
 
  The live gallery uses [Notra web analytics](https://docs.usenotra.com/analytics/web-analytics), which sets no cookies and stores nothing in the browser. It only loads when `NEXT_PUBLIC_NOTRA_WEB_KEY` is set, so forks and local builds send nothing.
 

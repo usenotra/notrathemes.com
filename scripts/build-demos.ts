@@ -1,14 +1,13 @@
 /**
- * Builds every theme's preview site as static files into .demos/, for the live
- * demos at notrathemes.com/demo/<id>. They run as their own Vercel project
- * (notra-themes-demos), and the gallery serves them under /demo.
+ * Builds every theme's preview site as static files into apps/demos/dist/, for
+ * the live demos at notrathemes.com/demo/<id>. They run as their own Vercel
+ * project (notra-themes-demos), and the gallery serves them under /demo.
  *
+ * It runs `npx notra@latest sites build`. To use another renderer, set
+ * NOTRA_SITES to the command that starts it, for example:
  *   NOTRA_SITES="bun ../notra/apps/sites-builder/compiler/cli.ts" bun run demos
- *   vercel deploy .demos --prod
- *
- * NOTRA_SITES is the command that starts the Notra Sites compiler.
  */
-import { copyFile, cp, mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
+import { copyFile, cp, mkdir, mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
@@ -17,13 +16,7 @@ import { buildRegistry } from "@notra-themes/core/utils/registry";
 
 import { REPO_PATHS } from "./paths";
 
-const compiler = process.env.NOTRA_SITES;
-if (!compiler) {
-  console.error(
-    "Set NOTRA_SITES to the command that starts the Notra Sites compiler."
-  );
-  process.exit(1);
-}
+const compiler = process.env.NOTRA_SITES ?? "npx --yes notra@latest sites";
 
 const { gallery } = await buildRegistry(REPO_PATHS.registry);
 const work = await mkdtemp(join(tmpdir(), "notra-themes-demos-"));
@@ -62,30 +55,6 @@ try {
   await copyFile(
     join(REPO_PATHS.demos, "demo/notra/blog/404.html"),
     join(REPO_PATHS.demos, "404.html")
-  );
-  await writeFile(
-    join(REPO_PATHS.demos, "vercel.json"),
-    JSON.stringify(
-      {
-        framework: null,
-        trailingSlash: false,
-        headers: [
-          {
-            source: "/(.*)",
-            headers: [{ key: "X-Robots-Tag", value: "noindex" }],
-          },
-        ],
-        redirects: [
-          {
-            source: "/demo/:id",
-            destination: "/demo/:id/blog",
-            permanent: false,
-          },
-        ],
-      },
-      null,
-      2
-    )
   );
 } finally {
   await rm(work, { recursive: true, force: true });
