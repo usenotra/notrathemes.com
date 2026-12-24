@@ -4,7 +4,7 @@ Thanks for making a theme. This guide covers adding one to the gallery. For fixe
 
 ## Set up
 
-You need [Bun](https://bun.sh) 1.4.5.
+You need [Bun](https://bun.sh) 1.4.5 and [Node.js](https://nodejs.org) 22.12 or newer: the preview runs the Notra CLI with `npx`.
 
 ```sh
 # Fork the repository on GitHub first, then clone your fork.
@@ -24,21 +24,21 @@ bunx playwright install chromium   # for screenshots
 
    To build on a theme that already comes close, add `--from signal`.
 
-   It copies the theme to `registry/acme/`, puts the name everywhere it has to match and lists the theme in `registry/registry.json`.
+   It copies the starter theme to `registry/acme/`, puts the name everywhere it has to match and lists the theme in `registry/registry.json`.
 2. **Design it.** Set colors and fonts in `theme.json` and write the rest in `theme.css`. Try it on the demo site, which updates on every save:
 
    ```sh
    bun run preview acme
    ```
 
-   Check the blog, a post, the changelog and `/blog/every-block-a-notra-post-can-use`, which holds every block, in light and dark mode, on a phone width and a wide screen. Try the other blog layouts too (`"blog": { "layout": "list" }`, `cards`, `magazine`): sites keep their own layout, so a theme has to look right on all of them.
+   Check the blog, a post, the changelog and `/blog/every-block-a-notra-post-can-use`, which holds every block, in light and dark mode, on a phone width and a wide screen. Try the other blog layouts too (`"blog": { "layout": "list" }`, `cards`, `magazine`): sites keep their own layout, so a theme has to look right on all of them. To try one, add it to `previews/acme/blog.json` while the preview runs. That file is generated, so don't commit the change; `bun run finish` resets it.
 3. **Describe it.** Write a sentence or two in `theme.json` (`description`) and `README.md`, and who it's for in `registry/registry.json` (`audience`, one sentence, "For ...").
 4. **Finish it.** This formats your files, looks for overlapping text at eight window sizes, takes the screenshots and runs the checks CI runs:
 
    ```sh
    bun run finish acme
    ```
-5. **Open a pull request** with everything it made and a screenshot or two in the description.
+5. **Open a pull request** with everything it made, including `previews/acme/` and `apps/gallery/public/shots/acme/`, and a screenshot or two in the description.
 
 ## What makes a good theme
 
