@@ -2,7 +2,7 @@ import { lstat, readdir, readFile } from "node:fs/promises";
 import { join, relative } from "node:path";
 
 import { BUILTIN_THEMES } from "../constants/builtin-themes";
-import { FILE_FUNCTION } from "../constants/css-contract";
+import { CSS_STRING, FILE_FUNCTION } from "../constants/css-contract";
 import {
   HIDDEN_CHARACTER,
   MAX_THEME_BYTES,
@@ -11,6 +11,7 @@ import {
   THEME_MANIFEST_FILE,
 } from "../constants/theme";
 import type { ThemeIssue } from "../types/check";
+import type { RegistryIndex } from "../types/theme";
 import { checkThemeCss } from "./css-contract";
 import { catalogProblems } from "./listing";
 import {
@@ -43,12 +44,13 @@ function manifestTextIssues(manifest: unknown, file: string): ThemeIssue[] {
       }
       if (
         path.startsWith("/tokens") &&
-        (FILE_FUNCTION.test(value) || value.includes("\\"))
+        (FILE_FUNCTION.test(value) ||
+          /[\\;{}"']/.test(value.replace(CSS_STRING, "")))
       ) {
         issues.push({
           file,
           rule: "css/no-files",
-          message: `${path} must be a color or a font stack.`,
+          message: `${path} must be a color or a font stack, with every quote closed.`,
         });
       }
     } else if (typeof value === "object" && value !== null) {
@@ -68,7 +70,8 @@ export async function checkThemeFolder(
   root: string
 ): Promise<ThemeIssue[]> {
   const folder = dir.split("/").filter(Boolean).at(-1) ?? "";
-  const names = await readdir(dir);
+  // Finder leaves .DS_Store behind; it never reaches a site.
+  const names = (await readdir(dir)).filter((name) => name !== ".DS_Store");
   const issues: ThemeIssue[] = [];
   const links = await notFiles(dir, names);
   if (links.length > 0) {
@@ -146,17 +149,19 @@ export async function checkThemeFolder(
     });
   }
   let bytes = 0;
-  for (const name of names.filter((entry) => entry.endsWith(".css")).sort()) {
+  for (const name of names.filter(isThemeFile).sort()) {
     const path = join(dir, name);
-    const css = await readFile(path, "utf8");
-    bytes += Buffer.byteLength(css);
-    issues.push(...checkThemeCss(css, relative(root, path), folder));
+    const text = await readFile(path, "utf8");
+    bytes += Buffer.byteLength(text);
+    if (name.endsWith(".css")) {
+      issues.push(...checkThemeCss(text, relative(root, path), folder));
+    }
   }
   if (bytes > MAX_THEME_BYTES || names.length > MAX_THEME_FILES) {
     issues.push({
       file: relative(root, dir),
       rule: "size",
-      message: `A theme can have ${MAX_THEME_BYTES / 1024} KB of CSS in ${MAX_THEME_FILES} files. Most need less than 20 KB.`,
+      message: `A theme can have ${MAX_THEME_BYTES / 1024} KB in ${MAX_THEME_FILES} files. Most need less than 20 KB.`,
     });
   }
   return issues;
@@ -186,7 +191,13 @@ export async function checkThemes(options: CheckOptions): Promise<CheckResult> {
     .filter((item) => item.isDirectory())
     .map((item) => item.name);
   for (const entry of entries) {
-    if (!(entry.isDirectory() || entry.name === REGISTRY_INDEX_FILE)) {
+    if (
+      !(
+        entry.isDirectory() ||
+        entry.name === REGISTRY_INDEX_FILE ||
+        entry.name === ".DS_Store"
+      )
+    ) {
       issues.push({
         file: relative(options.root, join(options.registryDir, entry.name)),
         rule: "files",
@@ -203,7 +214,17 @@ export async function checkThemes(options: CheckOptions): Promise<CheckResult> {
     options.root,
     join(options.registryDir, REGISTRY_INDEX_FILE)
   );
-  const { items } = await readRegistryIndex(options.registryDir);
+  let items: RegistryIndex["items"] = [];
+  try {
+    ({ items } = await readRegistryIndex(options.registryDir));
+  } catch (error) {
+    issues.push({
+      file: indexFile,
+      rule: "json",
+      message: error instanceof Error ? error.message : String(error),
+    });
+    return { checked, issues };
+  }
   const listed = items.map((item) => item.name);
   for (const message of catalogProblems(items)) {
     issues.push({ file: indexFile, rule: "registry", message });
@@ -238,6 +259,45 @@ export async function checkThemes(options: CheckOptions): Promise<CheckResult> {
     issues.push(...checkManifest(theme.manifest, validate, file));
   }
   return { checked, issues };
+}
+
+/** Files a site gets that changed since `before`, in a theme that kept its version. */
+export async function versionIssues(
+  before: string,
+  after: string
+): Promise<ThemeIssue[]> {
+  const issues: ThemeIssue[] = [];
+  const folders = await readdir(after, { withFileTypes: true });
+  for (const { name: theme } of folders.filter((item) => item.isDirectory())) {
+    const [old, now] = await Promise.all(
+      [before, after].map(async (registry) => {
+        const dir = join(registry, theme);
+        const names = await readdir(dir).catch(() => []);
+        const files = names.filter(isThemeFile).sort();
+        const texts = await Promise.all(
+          files.map((name) => readFile(join(dir, name), "utf8"))
+        );
+        const manifest = texts[files.indexOf(THEME_MANIFEST_FILE)] ?? "";
+        return {
+          content: JSON.stringify([files, texts]),
+          version: /"version":\s*"(\d+\.\d+\.\d+)"/.exec(manifest)?.[1],
+        };
+      })
+    );
+    if (
+      old?.version &&
+      now?.version &&
+      old.content !== now.content &&
+      Bun.semver.order(now.version, old.version) !== 1
+    ) {
+      issues.push({
+        file: `registry/${theme}/${THEME_MANIFEST_FILE}`,
+        rule: "version",
+        message: `The theme changed but its version didn't go up from ${old.version}. Sites use it to tell that there's an update.`,
+      });
+    }
+  }
+  return issues;
 }
 
 export function formatIssue(issue: ThemeIssue): string {

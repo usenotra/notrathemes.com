@@ -15,16 +15,22 @@ import {
   COLOR_FUNCTION,
   COLOR_KEYWORDS_ALLOWED,
   COLOR_PROPERTIES,
+  COUNTER_TEXT_DESCRIPTORS,
+  CSS_COMMENT_OR_STRING,
   CSS_STRING,
   DOCUMENTED_ATTRIBUTE_HOOKS,
   DOCUMENTED_CLASS_HOOKS,
   DOCUMENTED_ID_HOOKS,
   FILE_FUNCTION,
   HEX_COLOR,
+  HIDING_PROPERTIES,
   LETTER_OR_DIGIT,
   NAMED_COLORS,
   PROSE_CLASSES,
+  ROOT_ATTRIBUTES,
   ROOT_ELEMENTS,
+  SCOPE_ATTRIBUTE,
+  SIZE_PROPERTIES,
   TEXT_PROPERTIES,
 } from "../constants/css-contract";
 import type { ThemeIssue } from "../types/check";
@@ -40,6 +46,10 @@ interface SelectorContext {
   atStart: boolean;
   /** Inside a pseudo-class like :is() or :not(), below the outer selector so far. */
   nested: boolean;
+  /** A rule around this one names a hook, so & does too. */
+  parentUnderHook: boolean;
+  /** The selector has a &, so hooks inside :is() and :where() count around it. */
+  inNestedRule: boolean;
 }
 
 function position(node: Node) {
@@ -60,6 +70,13 @@ function isInsideKeyframes(node: Node): boolean {
   return false;
 }
 
+function isInsideCounterStyle(node: Node): boolean {
+  return (
+    node.parent?.type === "atrule" &&
+    (node.parent as AtRule).name.toLowerCase() === "counter-style"
+  );
+}
+
 function isDocumentedChild(selector: Selector, index: number): boolean {
   const tag = selector.nodes[index];
   const combinator = selector.nodes[index - 1];
@@ -72,6 +89,37 @@ function isDocumentedChild(selector: Selector, index: number): boolean {
     hook?.type === "id" &&
     hook.value === "topbar-cta-button"
   );
+}
+
+/** A documented class, ID or attribute. */
+function isHook(node: selectorParser.Node): boolean {
+  return (
+    (node.type === "class" && DOCUMENTED_CLASS_HOOKS.has(node.value)) ||
+    (node.type === "id" && DOCUMENTED_ID_HOOKS.has(node.value)) ||
+    (node.type === "attribute" &&
+      node.attribute !== SCOPE_ATTRIBUTE &&
+      DOCUMENTED_ATTRIBUTE_HOOKS.has(node.attribute))
+  );
+}
+
+/** An :is() or :where() where every choice names a hook. */
+function isHookGroup(node: selectorParser.Node): boolean {
+  return (
+    node.type === "pseudo" &&
+    (node.value === ":is" || node.value === ":where") &&
+    node.nodes.every((choice) => choice.nodes.some(isHook))
+  );
+}
+
+/** The simple selectors between the combinators around one of them. */
+function compoundAt(selector: Selector, index: number) {
+  const before = selector.nodes.findLastIndex(
+    (node, at) => at < index && node.type === "combinator"
+  );
+  const after = selector.nodes.findIndex(
+    (node, at) => at > index && node.type === "combinator"
+  );
+  return selector.nodes.slice(before + 1, after === -1 ? undefined : after);
 }
 
 /** The tag is qualified in its own compound, like ul[data-category-list]. */
@@ -123,7 +171,8 @@ function selectorProblems(
         break;
       case "nesting":
         // & stands for the parent rule, which was checked on its own.
-        context.underHook = true;
+        context.underHook ||= context.parentUnderHook;
+        context.inNestedRule = true;
         break;
       case "class":
         if (PROSE_CLASSES.has(node.value)) {
@@ -139,7 +188,10 @@ function selectorProblems(
             `[${node.attribute}] reads the page's content. Use a hook like [data-post-card], a role or an aria attribute.`
           );
         }
-        if (DOCUMENTED_ATTRIBUTE_HOOKS.has(node.attribute)) {
+        if (
+          node.attribute !== SCOPE_ATTRIBUTE &&
+          DOCUMENTED_ATTRIBUTE_HOOKS.has(node.attribute)
+        ) {
           context.underHook = true;
         }
         break;
@@ -177,16 +229,27 @@ function selectorProblems(
           );
         }
         break;
-      case "pseudo":
+      case "pseudo": {
+        // In :is(p, .card)[data-post-meta] the attribute also qualifies the p.
+        const qualified =
+          context.inNestedRule &&
+          compoundAt(selector, index).some(
+            (other) => isHook(other) || isHookGroup(other)
+          );
         for (const nested of node.nodes) {
           problems.push(
             ...selectorProblems(nested, {
               ...context,
-              nested: context.nested || index > 0,
+              underHook: context.underHook || qualified,
+              nested: context.nested || qualified || index > 0,
             })
           );
         }
+        if (context.inNestedRule && isHookGroup(node)) {
+          context.underHook = true;
+        }
         break;
+      }
       default:
         break;
     }
@@ -198,20 +261,53 @@ function selectorProblems(
 function isScoped(selector: Selector, theme: string): boolean {
   let scoped = false;
   selector.walkAttributes((node) => {
-    scoped ||= node.attribute === "data-notra-theme" && node.value === theme;
+    if (
+      node.attribute !== SCOPE_ATTRIBUTE ||
+      node.operator !== "=" ||
+      node.value !== theme
+    ) {
+      return;
+    }
+    // :not(...) and :has(...) name the theme without needing it.
+    let parent = node.parent as selectorParser.Node | undefined;
+    while (parent) {
+      if (
+        parent.type === "pseudo" &&
+        !(parent.value === ":where" || parent.value === ":is")
+      ) {
+        return;
+      }
+      parent = parent.parent as selectorParser.Node | undefined;
+    }
+    scoped = true;
   });
   return scoped;
 }
 
-function hasParentRule(node: Node): boolean {
+/** The rules a node sits in, the nearest first. At-rules in between don't change what's styled. */
+function rulesAround(node: Node): Rule[] {
+  const rules: Rule[] = [];
   let parent = node.parent;
   while (parent) {
     if (parent.type === "rule") {
-      return true;
+      rules.push(parent as Rule);
     }
     parent = parent.parent;
   }
-  return false;
+  return rules;
+}
+
+/** Whether every selector of a rule names a documented hook. */
+function namesHook(rule: Rule): boolean {
+  return selectorParser()
+    .astSync(rule.selector)
+    .nodes.every((selector) => {
+      let found = false;
+      selector.walk((node) => {
+        found ||= isHook(node);
+      });
+      return found;
+    });
 }
 
 /** The compound a selector styles: what comes after its last combinator. */
@@ -222,33 +318,43 @@ function subjectOf(selector: Selector) {
   return selector.nodes.slice(last + 1);
 }
 
-/** Whether a rule styles the whole page or a part that has to stay visible. */
-function stylesVisiblePart(rule: Rule): boolean {
+/** Whether a selector styles the whole page or a part that has to stay visible. */
+function isVisiblePart(selector: Selector, outer: Rule[]): boolean {
+  const subject = subjectOf(selector);
+  return subject.some(
+    (node) =>
+      (node.type === "tag" && ROOT_ELEMENTS.has(node.value.toLowerCase())) ||
+      (node.type === "id" && ALWAYS_VISIBLE_IDS.has(node.value)) ||
+      (node.type === "attribute" && ROOT_ATTRIBUTES.has(node.attribute)) ||
+      (node.type === "pseudo" &&
+        (node.value === ":root" ||
+          ((node.value === ":where" || node.value === ":is") &&
+            node.nodes.some((inner) => isVisiblePart(inner, outer))))) ||
+      // & alone, or narrowed like &.dark, is still the parent's element.
+      (node.type === "nesting" &&
+        (subject.length === 1 || stylesVisiblePart(outer)))
+  );
+}
+
+/** The same for a rule and the rules around it: everything in the footer counts too. */
+function stylesVisiblePart([rule, ...outer]: Rule[]): boolean {
+  if (!rule) {
+    return false;
+  }
   return selectorParser()
     .astSync(rule.selector)
     .nodes.some((selector) => {
-      const subject = subjectOf(selector);
       if (
-        subject.some(
+        subjectOf(selector).some(
           (node) => node.type === "pseudo" && node.value.startsWith("::")
         )
       ) {
         return false;
       }
-      if (selector.toString().includes("#notra-attribution")) {
-        return true;
-      }
-      if (selector.toString().includes("#footer")) {
-        return true;
-      }
-      return subject.some(
-        (node) =>
-          (node.type === "tag" &&
-            ROOT_ELEMENTS.has(node.value.toLowerCase())) ||
-          (node.type === "id" && ALWAYS_VISIBLE_IDS.has(node.value)) ||
-          (node.type === "pseudo" && node.value === ":root") ||
-          (node.type === "nesting" && subject.length === 1)
-      );
+      const inFooter = [selector, ...outer.map((parent) => parent.selector)]
+        .map(String)
+        .some((text) => /#(?:footer|notra-attribution)/.test(text));
+      return inFooter || isVisiblePart(selector, outer);
     });
 }
 
@@ -258,9 +364,10 @@ function checkRule(rule: Rule, file: string, theme?: string): ThemeIssue[] {
   }
   const issues: ThemeIssue[] = [];
   const root = selectorParser().astSync(rule.selector);
+  const outer = rulesAround(rule);
   if (
     theme &&
-    !hasParentRule(rule) &&
+    outer.length === 0 &&
     !root.nodes.every((selector) => isScoped(selector, theme))
   ) {
     issues.push({
@@ -276,6 +383,8 @@ function checkRule(rule: Rule, file: string, theme?: string): ThemeIssue[] {
       underHook: false,
       atStart: true,
       nested: false,
+      parentUnderHook: outer.some(namesHook),
+      inNestedRule: false,
     })) {
       issues.push({
         file,
@@ -354,10 +463,13 @@ function checkDeclaration(decl: Declaration, file: string): ThemeIssue[] {
   }
   const prop = decl.prop.toLowerCase();
   const value = decl.value.toLowerCase();
-  if (TEXT_PROPERTIES.has(prop)) {
+  const inCounterStyle =
+    COUNTER_TEXT_DESCRIPTORS.has(prop) && isInsideCounterStyle(decl);
+  if (TEXT_PROPERTIES.has(prop) || inCounterStyle) {
     const strings = decl.value.match(CSS_STRING) ?? [];
     if (
       strings.some((text) => LETTER_OR_DIGIT.test(text)) ||
+      (inCounterStyle && /\p{L}/u.test(value)) ||
       /(?:attr|var|env)\(/.test(value)
     ) {
       issues.push({
@@ -377,16 +489,19 @@ function checkDeclaration(decl: Declaration, file: string): ThemeIssue[] {
       ...at,
     });
   }
+  // var() and calc() are refused too: their value can't be read here.
   const hides =
-    (prop === "display" && value === "none") ||
+    (prop === "display" && (value === "none" || value.includes("var("))) ||
     (prop === "visibility" && value !== "visible") ||
-    (prop === "content-visibility" && value === "hidden") ||
-    (prop === "opacity" && Number.parseFloat(value) < 0.5);
-  if (
-    hides &&
-    decl.parent?.type === "rule" &&
-    stylesVisiblePart(decl.parent as Rule)
-  ) {
+    (prop === "content-visibility" &&
+      (value === "hidden" || value.includes("var("))) ||
+    (prop === "opacity" &&
+      (value.includes("(") ||
+        Number.parseFloat(value) / (value.endsWith("%") ? 100 : 1) < 0.5)) ||
+    HIDING_PROPERTIES.has(prop) ||
+    (SIZE_PROPERTIES.has(prop) && /^0(?:[a-z%]+)?$/.test(value)) ||
+    (prop === "color" && value === "transparent");
+  if (hides && stylesVisiblePart(rulesAround(decl))) {
     issues.push({
       file,
       rule: "css/keep-visible",
@@ -452,6 +567,16 @@ export function checkThemeCss(
       },
     ];
   }
+  if (/["']/.test(css.replace(CSS_COMMENT_OR_STRING, ""))) {
+    return [
+      {
+        file,
+        rule: "css/parse",
+        message:
+          "A quote isn't closed on its own line. Browsers would read what follows as CSS that this check can't see.",
+      },
+    ];
+  }
   let root: Root;
   try {
     root = parse(css, { from: file });
@@ -465,6 +590,22 @@ export function checkThemeCss(
     ];
   }
   const issues: ThemeIssue[] = [];
+  root.walkRules((rule) => {
+    try {
+      selectorParser().astSync(rule.selector);
+    } catch (error) {
+      const reason = error instanceof Error ? error.message : String(error);
+      issues.push({
+        file,
+        rule: "css/parse",
+        message: `"${rule.selector}" isn't a valid selector. ${reason}`,
+        ...position(rule),
+      });
+    }
+  });
+  if (issues.length > 0) {
+    return issues;
+  }
   root.walk((node) => {
     if (node.type === "rule") {
       issues.push(...checkRule(node, file, theme));

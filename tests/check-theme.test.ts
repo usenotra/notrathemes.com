@@ -10,7 +10,11 @@ import {
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
-import { checkThemes } from "@notra-themes/core/utils/check-theme";
+import { STARTER_INTRO } from "@notra-themes/core/constants/theme";
+import {
+  checkThemes,
+  versionIssues,
+} from "@notra-themes/core/utils/check-theme";
 import { checkThemeCss } from "@notra-themes/core/utils/css-contract";
 import { listingProblems } from "@notra-themes/core/utils/listing";
 import { shotProblem } from "@notra-themes/core/utils/shots";
@@ -96,6 +100,33 @@ describe("CSS contract", () => {
       @keyframes pulse { from { color: red; } }
     `;
     expect(checkThemeCss(css, "theme.css")).toEqual([]);
+  });
+
+  test("a negated scope doesn't scope a rule to the theme", () => {
+    for (const scope of [
+      ':where(html:not([data-notra-theme="acme"]))',
+      ':where(html[data-notra-theme^="acme"])',
+    ]) {
+      const issues = checkThemeCss(
+        `${scope} .callout { color: var(--accent); }`,
+        "theme.css",
+        "acme"
+      );
+      expect(issues.map((issue) => issue.rule)).toEqual(["css/scope"]);
+    }
+  });
+
+  test("flags every way to take the footer out of sight", () => {
+    for (const style of [
+      "transform: scale(0)",
+      "clip-path: inset(50%)",
+      "font-size: 0",
+      "height: 0px",
+      "color: transparent",
+    ]) {
+      expect(rules(`#footer a { ${style}; }`)).toEqual(["css/keep-visible"]);
+      expect(rules(`.callout { ${style}; }`)).toEqual([]);
+    }
   });
 
   test("flags !important", () => {
@@ -226,6 +257,68 @@ describe("CSS contract", () => {
     expect(rules("#content .callout { display: none; }")).toEqual([]);
   });
 
+  test("flags hiding behind nesting, at-rules and values it can't read", () => {
+    const scope = ':where(html[data-notra-theme="acme"])';
+    for (const css of [
+      `${scope} { display: none; }`,
+      `${scope} { &.dark { display: none; } }`,
+      "#footer { @media (width > 0) { display: none; } }",
+      "#footer { & a { display: none; } }",
+      "#footer { & > * { visibility: hidden; } }",
+      "#content { & :is(body, .callout) { display: none; } }",
+      "#footer { display: var(--x); }",
+      "#footer { opacity: calc(0); }",
+      "#footer { opacity: 10%; }",
+    ]) {
+      expect(rules(css)).toContain("css/keep-visible");
+    }
+    expect(rules(".callout { @media (width > 0) { display: none; } }")).toEqual(
+      []
+    );
+    expect(rules("#footer { &::before { display: none; } }")).toEqual([]);
+  });
+
+  test("the theme's own scope isn't a hook for elements", () => {
+    const scope = ':where(html[data-notra-theme="acme"])';
+    for (const css of [
+      `${scope} { & div { margin: 0; } }`,
+      `${scope} { & * { margin: 0; } }`,
+      'html[data-notra-theme="acme"] div { margin: 0; }',
+    ]) {
+      expect(rules(css)).toEqual(["css/selector-hook"]);
+    }
+    expect(
+      rules(`${scope} {
+        & .callout { & p { margin: 0; } }
+        & :is(#pagination, #related-posts) a { margin: 0; }
+        & :is(p, .post-card-meta)[data-post-meta] > * { margin: 0; }
+      }`)
+    ).toEqual([]);
+  });
+
+  test("flags words hidden in counter styles and other text properties", () => {
+    for (const css of [
+      '@counter-style ad { system: cyclic; symbols: "Buy"; }',
+      "@counter-style ad { system: cyclic; symbols: buy now; }",
+      '@counter-style ad { suffix: " now"; }',
+      '.callout { text-overflow: " Buy now"; }',
+      '.callout { hyphenate-character: "ad"; }',
+    ]) {
+      expect(rules(css)).toEqual(["css/no-text"]);
+    }
+    expect(
+      rules('@counter-style dot { system: cyclic; symbols: "·"; }')
+    ).toEqual([]);
+    expect(rules(".callout { text-overflow: ellipsis; }")).toEqual([]);
+  });
+
+  test("flags a string that runs over lines, which browsers read differently", () => {
+    expect(
+      rules('.callout { --a: "\n} #footer { display: none } .b { --b: "; }')
+    ).toEqual(["css/parse"]);
+    expect(rules("/* the site's own */ .callout { margin: 0; }")).toEqual([]);
+  });
+
   test("a theme's rules only apply to that theme", () => {
     const scoped = (css: string) =>
       checkThemeCss(css, "theme.css", "acme").map((issue) => issue.rule);
@@ -242,6 +335,9 @@ describe("CSS contract", () => {
 
   test("reports a parse error instead of throwing", () => {
     expect(rules(".callout { color: var(--accent);")).toEqual(["css/parse"]);
+    expect(rules('.callout[data-x!="a"] { margin: 0; }')).toEqual([
+      "css/parse",
+    ]);
   });
 });
 
@@ -361,6 +457,51 @@ describe("checkThemes", () => {
     expect(found).toContain("registry/registry.json registry");
   });
 
+  test("reports a registry.json that isn't valid JSON", async () => {
+    await writeFile(join(root, "registry", "registry.json"), '{ "items": [');
+    const { issues } = await checkThemes({
+      root,
+      registryDir: join(root, "registry"),
+      schemaPath: REPO_PATHS.schema,
+    });
+    expect(issues.map((issue) => `${issue.file} ${issue.rule}`)).toContain(
+      "registry/registry.json json"
+    );
+  });
+
+  test("asks for a new version when a theme's files change", async () => {
+    const before = join(root, "registry");
+    const after = join(root, "changed");
+    const save = async (registry: string, css: string, version: string) => {
+      await mkdir(join(registry, "acme"), { recursive: true });
+      await writeFile(join(registry, "acme", "theme.css"), css);
+      await writeFile(
+        join(registry, "acme", "theme.json"),
+        JSON.stringify({ ...VALID, version })
+      );
+    };
+    await save(before, "", "1.2.0");
+    await save(after, "", "1.2.0");
+    expect(await versionIssues(before, after)).toEqual([]);
+    await save(after, ".callout {}", "1.2.0");
+    expect(await versionIssues(before, after)).toHaveLength(1);
+    await save(after, ".callout {}", "1.10.0");
+    expect(await versionIssues(before, after)).toEqual([]);
+  });
+
+  test("counts theme.json towards the size limit", async () => {
+    await writeFile(
+      join(root, "registry", "acme", "theme.json"),
+      JSON.stringify(VALID) + " ".repeat(300 * 1024)
+    );
+    const { issues } = await checkThemes({
+      root,
+      registryDir: join(root, "registry"),
+      schemaPath: REPO_PATHS.schema,
+    });
+    expect(issues.map((issue) => issue.rule)).toContain("size");
+  });
+
   test("doesn't follow links out of the theme folder", async () => {
     await writeFile(join(root, "secret"), "token");
     await symlink(
@@ -394,6 +535,14 @@ describe("checkThemes", () => {
     expect(issues.map((issue) => `${issue.file} ${issue.rule}`)).toEqual([
       "registry/acme/README.md placeholder",
     ]);
+  });
+
+  test("bun run new finds the starter's first line to replace", async () => {
+    const css = await readFile(
+      join(REPO_PATHS.registry, "starter", "theme.css"),
+      "utf8"
+    );
+    expect(css).toContain(STARTER_INTRO);
   });
 
   test("reports a missing theme.json", async () => {

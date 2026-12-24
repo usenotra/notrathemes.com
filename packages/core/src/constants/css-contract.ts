@@ -24,6 +24,16 @@ export const DOCUMENTED_ID_HOOKS = new Set([
 /** Element selectors a theme may use at the top of a selector, to scope by mode. */
 export const ROOT_ELEMENTS = new Set(["html", "body"]);
 
+/** The theme scope's attribute. It marks the whole page, so it isn't a hook to put elements under. */
+export const SCOPE_ATTRIBUTE = "data-notra-theme";
+
+/** Attributes that sit on <html>, so a selector that ends in one styles the whole page. */
+export const ROOT_ATTRIBUTES = new Set([
+  SCOPE_ATTRIBUTE,
+  "data-notra-area",
+  "data-notra-page",
+]);
+
 /** Classes whose children are Markdown output, so element selectors inside them are stable. */
 export const PROSE_CLASSES = new Set(["mdx-content"]);
 
@@ -136,6 +146,40 @@ export const COLOR_PROPERTIES = new Set([
   "stroke",
   "column-rule",
   "column-rule-color",
+  "scrollbar-color",
+  "text-emphasis-color",
+  "-webkit-text-fill-color",
+  "-webkit-text-stroke-color",
+]);
+
+/** Properties that can take the page or the footer out of sight, so they can't be set there. */
+export const HIDING_PROPERTIES = new Set([
+  "clip",
+  "clip-path",
+  "filter",
+  "mask",
+  "mask-image",
+  "-webkit-mask",
+  "-webkit-mask-image",
+  "rotate",
+  "scale",
+  "transform",
+  "translate",
+  "zoom",
+  "-webkit-text-fill-color",
+]);
+
+/** Properties that hide the page or the footer when they are 0. */
+export const SIZE_PROPERTIES = new Set([
+  "block-size",
+  "font-size",
+  "height",
+  "inline-size",
+  "max-block-size",
+  "max-height",
+  "max-inline-size",
+  "max-width",
+  "width",
 ]);
 
 /** Keywords that are not colors from a palette. */
@@ -328,11 +372,25 @@ export const ALLOWED_ATTRIBUTE = /^(?:data-.+|aria-.+|role|open|lang|dir)$/;
 /** Properties that put text on the page. */
 export const TEXT_PROPERTIES = new Set([
   "content",
+  "hyphenate-character",
+  "-webkit-hyphenate-character",
+  "text-overflow",
   "list-style",
   "list-style-type",
   "quotes",
 ]);
+/** The parts of a @counter-style that are printed, where bare words count too. */
+export const COUNTER_TEXT_DESCRIPTORS = new Set([
+  "additive-symbols",
+  "negative",
+  "prefix",
+  "suffix",
+  "symbols",
+]);
 export const CSS_STRING = /"[^"]*"|'[^']*'/g;
+/** Comments and the strings that end on their own line. */
+export const CSS_COMMENT_OR_STRING =
+  /\/\*[\s\S]*?\*\/|"[^"\n\r\f]*"|'[^'\n\r\f]*'/g;
 export const LETTER_OR_DIGIT = /[\p{L}\p{N}]/u;
 
 /** The page itself and the row with "Report abuse", which have to stay visible. */

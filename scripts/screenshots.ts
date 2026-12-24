@@ -37,6 +37,11 @@ const { gallery } = await buildRegistry(REPO_PATHS.registry);
 const themes = gallery.filter(
   (theme) => only.length === 0 || only.includes(theme.id)
 );
+const unknown = only.filter((id) => !themes.some((theme) => theme.id === id));
+if (unknown.length > 0) {
+  console.error(`There is no theme called ${unknown.join(" or ")}.`);
+  process.exit(1);
+}
 
 function shotPath(id: string, page: string, mode: string) {
   return join(REPO_PATHS.shots, id, `${page}-${mode}.jpg`);
