@@ -22,6 +22,7 @@
     "preview": "bun scripts/preview-theme.ts",
     "finish": "bun scripts/finish-theme.ts",
     "demos": "bun scripts/build-demos.ts",
+    "overlaps": "bun scripts/check-overlaps.ts",
     "shots": "bun scripts/screenshots.ts",
     "shots:check": "bun scripts/screenshots.ts --check"
   },

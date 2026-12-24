@@ -261,6 +261,7 @@ describe("registry.json", () => {
   test.each([
     ["name", "../x"],
     ["title", "x".repeat(41)],
+    ["audience", "For who it's for."],
     ["title", "Acme\u202E"],
     ["audience", ""],
     ["kinds", ["shop"]],
@@ -373,6 +374,25 @@ describe("checkThemes", () => {
     });
     expect(issues.map((issue) => `${issue.file} ${issue.rule}`)).toEqual([
       "registry/acme/theme.css files",
+    ]);
+  });
+
+  test("reports text the author still has to write", async () => {
+    await writeFile(
+      join(root, "registry", "acme", "README.md"),
+      "# Acme\n\nSay what it looks like in two or three sentences.\n"
+    );
+    await writeFile(
+      join(root, "registry", "acme", "theme.json"),
+      JSON.stringify(VALID)
+    );
+    const { issues } = await checkThemes({
+      root,
+      registryDir: join(root, "registry"),
+      schemaPath: REPO_PATHS.schema,
+    });
+    expect(issues.map((issue) => `${issue.file} ${issue.rule}`)).toEqual([
+      "registry/acme/README.md placeholder",
     ]);
   });
 

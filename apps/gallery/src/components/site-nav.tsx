@@ -47,7 +47,7 @@ export function SiteNav() {
         <span className="flex-1 md:hidden" />
         <div className="flex items-center gap-1">
           <a
-            aria-label="notra-themes on GitHub"
+            aria-label="Notra Themes on GitHub"
             className="text-ink-75 hover:bg-wash-hover hover:text-foreground grid size-10 place-items-center rounded-full transition-colors"
             href={GITHUB_REPO}
           >

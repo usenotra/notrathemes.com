@@ -2,6 +2,7 @@ import {
   GITHUB_HANDLE,
   HIDDEN_CHARACTER,
   MAX_THEMES,
+  PLACEHOLDER,
   THEME_KINDS,
   THEME_NAME,
 } from "../constants/theme";
@@ -14,6 +15,9 @@ function textProblem(value: unknown, max: number): string | undefined {
   }
   if (value.length > max) {
     return `must be ${max} characters or less`;
+  }
+  if (PLACEHOLDER.test(value)) {
+    return 'still has the text from "bun run new"';
   }
   return HIDDEN_CHARACTER.test(value) ? "has hidden characters" : undefined;
 }

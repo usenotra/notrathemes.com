@@ -7,6 +7,7 @@ import {
   HIDDEN_CHARACTER,
   MAX_THEME_BYTES,
   MAX_THEME_FILES,
+  PLACEHOLDER,
   THEME_MANIFEST_FILE,
 } from "../constants/theme";
 import type { ThemeIssue } from "../types/check";
@@ -99,6 +100,16 @@ export async function checkThemeFolder(
       message:
         "Missing README.md. Say who the theme is for and what it changes.",
     });
+  }
+  for (const name of names) {
+    const path = join(dir, name);
+    if (PLACEHOLDER.test(await readFile(path, "utf8"))) {
+      issues.push({
+        file: relative(root, path),
+        rule: "placeholder",
+        message: `Still has text from "bun run new". Describe your theme there.`,
+      });
+    }
   }
   const manifestPath = join(dir, THEME_MANIFEST_FILE);
   const manifestFile = relative(root, manifestPath);

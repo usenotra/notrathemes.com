@@ -35,6 +35,9 @@ export const GITHUB_HANDLE = /^[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,37}[a-zA-Z0-9])?$/;
 /** Control, zero-width and text-direction characters, which can disguise text. */
 export const HIDDEN_CHARACTER = /[\p{Cc}\p{Cf}]/u;
 
+/** Text `bun run new` leaves for the author to replace. */
+export const PLACEHOLDER = /say what it looks like|for who it's for/i;
+
 export const GITHUB_REPO = "https://github.com/usenotra/notrathemes.com";
 export const REGISTRY_HOMEPAGE = "https://notrathemes.com";
 /** The dashboard link that adds a theme to one of your sites. */
