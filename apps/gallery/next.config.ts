@@ -16,6 +16,8 @@ const SECURITY_HEADERS = [
 
 const config: NextConfig = {
   reactCompiler: true,
+  // Without "search", the ?v= on the screenshots is allowed.
+  images: { localPatterns: [{ pathname: "/shots/**" }] },
   transpilePackages: ["@notra-themes/core"],
   // next build can't run TypeScript 7. `bun run check-types` runs tsc instead.
   typescript: { ignoreBuildErrors: true },

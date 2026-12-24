@@ -1,8 +1,8 @@
 {
   "$schema": "https://usenotra.com/schemas/theme.json",
   "name": "essay",
-  "version": "1.1.0",
-  "description": "A reading theme. A serif face on warm paper and one centered column.",
+  "version": "1.2.0",
+  "description": "Serif text on warm paper in one centered column, with nothing in the way.",
   "tokens": {
     "light": {
       "background": "#FBFAF7",

@@ -1,8 +1,10 @@
 # Plain
 
-Text first. One narrow column, posts as a dated list, hairline rules and no boxes. Cover images and excerpts stay out of the index, so a blog with ten posts or two hundred reads the same.
+White text cards on a pale gray page. The first three posts are cards with the date and category on one line, a big title, and the summary and author at the bottom. The rest follow in the same columns without the card. No list shows a cover image, so a blog looks finished without any.
 
-For founders and small teams who want the words to do the work.
+The layouts stay yours: `cards` puts every post on a card, `magazine` opens with one wide card and `list` keeps its rows.
+
+For product and engineering teams that publish often and don't make cover images.
 
 ## Add it to a site
 

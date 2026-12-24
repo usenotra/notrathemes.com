@@ -10,37 +10,9 @@
       "author": "usenotra"
     },
     {
-      "name": "essay",
-      "title": "Essay",
-      "audience": "For essays, newsletters and long reads.",
-      "kinds": ["blog", "changelog"],
-      "author": "usenotra"
-    },
-    {
-      "name": "grove",
-      "title": "Grove",
-      "audience": "For product teams with screenshots or illustrations to show.",
-      "kinds": ["blog", "changelog"],
-      "author": "usenotra"
-    },
-    {
-      "name": "studio",
-      "title": "Studio",
-      "audience": "For developer tools that want a warm, calm feel.",
-      "kinds": ["blog", "changelog"],
-      "author": "usenotra"
-    },
-    {
-      "name": "margin",
-      "title": "Margin",
-      "audience": "For research teams and labs that publish long announcements.",
-      "kinds": ["blog", "changelog"],
-      "author": "usenotra"
-    },
-    {
-      "name": "plain",
-      "title": "Plain",
-      "audience": "For founders and small teams who want the words to do the work.",
+      "name": "relay",
+      "title": "Relay",
+      "audience": "For product teams with strong cover images and little to add to them.",
       "kinds": ["blog", "changelog"],
       "author": "usenotra"
     },
@@ -52,9 +24,37 @@
       "author": "usenotra"
     },
     {
-      "name": "relay",
-      "title": "Relay",
-      "audience": "For product teams with strong cover images and little to add to them.",
+      "name": "studio",
+      "title": "Studio",
+      "audience": "For developer tools that want a warm, calm feel.",
+      "kinds": ["blog", "changelog"],
+      "author": "usenotra"
+    },
+    {
+      "name": "plain",
+      "title": "Plain",
+      "audience": "For product and engineering teams that publish often and don't make cover images.",
+      "kinds": ["blog", "changelog"],
+      "author": "usenotra"
+    },
+    {
+      "name": "margin",
+      "title": "Margin",
+      "audience": "For research teams and labs that publish long announcements.",
+      "kinds": ["blog", "changelog"],
+      "author": "usenotra"
+    },
+    {
+      "name": "grove",
+      "title": "Grove",
+      "audience": "For product teams with screenshots or illustrations to show.",
+      "kinds": ["blog", "changelog"],
+      "author": "usenotra"
+    },
+    {
+      "name": "essay",
+      "title": "Essay",
+      "audience": "For essays, newsletters and long reads.",
       "kinds": ["blog", "changelog"],
       "author": "usenotra"
     },

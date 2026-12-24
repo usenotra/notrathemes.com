@@ -1,8 +1,8 @@
 {
   "$schema": "https://usenotra.com/schemas/theme.json",
   "name": "starter",
-  "version": "1.1.0",
-  "description": "A blank theme on shadcn/ui token names. Paste in your own design system.",
+  "version": "1.2.0",
+  "description": "A blank theme with one small example per part, ready for your design system.",
   "tokens": {
     "light": {
       "background": "#FFFFFF",

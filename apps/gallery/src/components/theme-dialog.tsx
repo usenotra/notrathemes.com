@@ -218,6 +218,7 @@ export function ThemeDialog({ theme, direct, onClose }: ThemeDialogProps) {
               mode={mode}
               page={page}
               title={theme.title}
+              version={theme.version}
             />
           </a>
         </section>

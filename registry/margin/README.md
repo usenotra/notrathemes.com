@@ -1,6 +1,6 @@
 # Margin
 
-A research journal. Sans-serif headings over serif text, posts as ruled rows with a monospace date in the margin, and a summary under every title. In a post, the date and the table of contents sit in the same margin. Posts read in a serif at a comfortable size. It suits long announcements and research notes.
+A research journal. Posts are ruled rows with a sans-serif title, a serif summary and a monospace date in the margin. In a post, the date and the table of contents sit in the same margin, and releases keep their dates there too. Thin vertical lines mark the edges of both columns on wide screens.
 
 For research teams and labs that publish long announcements.
 

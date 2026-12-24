@@ -1,74 +1,83 @@
 /*
- * Starter theme for Notra Sites.
+ * Starter: a blank theme for your own design system.
  *
- * theme.json sets the colors and font stacks. This file is for what tokens
- * can't express. Notra loads it before your site's own *.css, so your site's
- * CSS still wins without !important.
+ * Colors and fonts live in theme.json. Every key there is a CSS variable with
+ * the shadcn/ui name, like --background, --muted-foreground or --border, and
+ * fonts are --font-body, --font-heading and --font-code. --accent is the
+ * site's brand color from blog.json. Dark mode is html.dark.
  *
- * Token map: theme.json key -> CSS variable (shadcn/ui name)
- *
- *   background        -> --background
- *   foreground        -> --foreground
- *   card              -> --card
- *   muted             -> --muted (shadcn's --secondary too)
- *   muted-foreground  -> --muted-foreground
- *   border            -> --border (shadcn's --input too)
- *   success, warning, info, destructive -> the same names
- *   fonts.body        -> --font-body (shadcn's --font-sans)
- *   fonts.heading     -> --font-heading
- *   fonts.code        -> --font-code (shadcn's --font-mono)
- *   headingWeight     -> --font-heading-weight
- *
- * --accent is the site's brand color for the current mode, from blog.json.
- * Dark mode is html.dark.
+ * Every theme has the parts below, in this order. Change the examples, delete
+ * what you don't need. Your site's own CSS loads after this file and wins.
  */
 
 /*
- * Your own font. Put the file at public/fonts/acme-sans.woff2 in the site,
- * uncomment this and use the family in theme.json, under tokens.fonts. The
- * path is from the site root: Notra adds /blog or /changelog for you. A theme
- * for notrathemes.com can't load fonts, so leave this out there.
+ * Your own font: put the file in the site's public/fonts/, uncomment this and
+ * name the family in theme.json. Themes for notrathemes.com can't load fonts.
  *
  * @font-face {
  *   font-family: "Acme Sans";
- *   font-style: normal;
  *   font-weight: 300 800;
  *   font-display: swap;
  *   src: url("/fonts/acme-sans.woff2") format("woff2");
  * }
  */
 
-/* Column widths. :root:where() ties with Notra's defaults and loses to your site's CSS. */
+/* Settings: column widths first, then your own values. */
 :root:where([data-notra-theme="starter"]) {
   --layout-index: 64rem;
-  --layout-reading: 44rem;
+  --layout-post: 64rem;
+  --layout-reading: 42rem;
 }
 
 :where(html[data-notra-theme="starter"]) {
-  /* Your own tokens: name them once, use them below. */
   --starter-radius: 0.625rem;
-  --starter-rule: var(--border);
 
+  /* Shell: navigation, page title and footer */
   & #navbar {
-    border-bottom: 1px solid var(--starter-rule);
-    background-color: var(--background);
+    border-bottom: 1px solid var(--border);
+    background: var(--background);
+  }
+
+  & #page-title {
+    letter-spacing: -0.03em;
   }
 
   & #footer {
-    border-top: 1px solid var(--starter-rule);
     color: var(--muted-foreground);
   }
 
-  /* Every block with a frame shares one radius. */
+  /* Post lists: the blog index, author and tag pages */
+  & [data-post-title] {
+    letter-spacing: -0.02em;
+  }
+
+  & [data-post-media] {
+    border-radius: var(--starter-radius);
+  }
+
+  & [data-post-featured] {
+    color: var(--muted-foreground);
+  }
+
+  /* Posts: title, details, contents and text */
+  & .mdx-content {
+    font-size: 1.0625rem;
+    line-height: 1.65;
+  }
+
+  & .mdx-content a {
+    text-decoration-color: var(--accent);
+  }
+
+  /* Blocks: callouts, code, steps, tabs, cards, tables and quotes */
   &
     :is(
-      [data-post-media],
       .callout,
       .tabs,
       .card,
-      .mdx-content .code-block pre,
       .frame > div,
-      #pagination a
+      .mdx-content img,
+      .mdx-content .code-block pre
     ) {
     border-radius: var(--starter-radius);
   }
@@ -77,39 +86,14 @@
     background: var(--card);
   }
 
-  & [data-post-title] {
-    letter-spacing: -0.02em;
-  }
-
-  & [data-post-featured] {
-    color: var(--muted-foreground);
-  }
-
+  /* Changelog */
   & [data-changelog-version] {
     font-family: var(--font-code);
   }
 
-  /* Headings inside a release stay below its title. */
   & [data-changelog-layout] .mdx-content :is(h2, h3) {
     margin-top: 2rem;
     font-size: 1.125rem;
     line-height: 1.4;
-    letter-spacing: -0.01em;
-  }
-
-  /* The brand color underlines links. As a text color it may be too light to read. */
-  & .mdx-content a {
-    text-decoration-color: var(--accent);
-    text-underline-offset: 0.2em;
-  }
-
-  & .mdx-content blockquote {
-    border-left: 2px solid var(--accent);
-    padding-left: 1rem;
-    color: var(--muted-foreground);
-    font-size: 1.125em;
-    font-weight: 400;
-    line-height: 1.6;
-    letter-spacing: -0.01em;
   }
 }

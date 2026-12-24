@@ -4,15 +4,15 @@ Minimal, open source themes for [Notra Sites](https://www.usenotra.com/sites) bl
 
 | Theme | For |
 | --- | --- |
-| [Plain](registry/plain) | Text first. One narrow column and posts as a dated list. |
-| [Essay](registry/essay) | A serif reading theme on warm paper. |
 | [Signal](registry/signal) | Near-black and quiet, with ruled columns and a changelog timeline. |
-| [Studio](registry/studio) | Warm and calm, with posts as flat panels around a large lead. |
-| [Margin](registry/margin) | A research journal: sans headings, serif text, dates in the margin. |
-| [Grove](registry/grove) | Cool and airy, with light headings and covers in soft frames. |
-| [Gauge](registry/gauge) | Monospace labels, light headings and the newest post beside a tight grid. |
 | [Relay](registry/relay) | Open and light, with wide covers and small filled labels. |
-| [Starter](registry/starter) | A blank theme to build your own on. |
+| [Gauge](registry/gauge) | Monospace labels, light headings and the newest post beside a tight grid. |
+| [Studio](registry/studio) | Warm and calm, with posts as flat panels around a large lead. |
+| [Plain](registry/plain) | White text cards with big titles on a pale gray page, no images. |
+| [Margin](registry/margin) | A research journal: dates in the margin, serif text, thin guide lines. |
+| [Grove](registry/grove) | Cool and airy, with light headings and covers in soft frames. |
+| [Essay](registry/essay) | Serif text on warm paper in one centered column. |
+| [Starter](registry/starter) | A blank theme with one small example per part. |
 
 ## Use a theme
 

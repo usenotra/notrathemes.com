@@ -7,10 +7,12 @@ import Image from "next/image";
 import { useState } from "react";
 
 import type { Mode } from "@/types/gallery";
+import { shotUrl } from "@/utils/shot-url";
 
 interface ThemePreviewProps {
   id: string;
   title: string;
+  version: string;
   page: ShotPage;
   /** Null follows the site's mode. */
   mode: Mode | null;
@@ -26,7 +28,13 @@ const SITE_MODE_CLASS = {
  * switching only changes which one is visible. The rest load once the first
  * has.
  */
-export function ThemePreview({ id, title, page, mode }: ThemePreviewProps) {
+export function ThemePreview({
+  id,
+  title,
+  version,
+  page,
+  mode,
+}: ThemePreviewProps) {
   const [ready, setReady] = useState(false);
   return (
     <div className="shot product-frame theme-dialog-shot grid">
@@ -49,7 +57,7 @@ export function ThemePreview({ id, title, page, mode }: ThemePreviewProps) {
               loading="eager"
               onLoad={shown ? () => setReady(true) : undefined}
               sizes="(min-width: 72rem) 66rem, 100vw"
-              src={`/shots/${id}/${shotPage}-${shotMode}.jpg`}
+              src={shotUrl({ id, version, page: shotPage, mode: shotMode })}
               width={1280}
             />
           );
