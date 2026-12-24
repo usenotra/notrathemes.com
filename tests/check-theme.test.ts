@@ -233,6 +233,22 @@ describe("CSS contract", () => {
     expect(rules("/* the site's own */ .callout { margin: 0; }")).toEqual([]);
   });
 
+  test("flags words hidden in counter styles and other text properties", () => {
+    for (const css of [
+      '@counter-style ad { system: cyclic; symbols: "Buy"; }',
+      "@counter-style ad { system: cyclic; symbols: buy now; }",
+      '@counter-style ad { suffix: " now"; }',
+      '.callout { text-overflow: " Buy now"; }',
+      '.callout { hyphenate-character: "ad"; }',
+    ]) {
+      expect(rules(css)).toEqual(["css/no-text"]);
+    }
+    expect(
+      rules('@counter-style dot { system: cyclic; symbols: "·"; }')
+    ).toEqual([]);
+    expect(rules(".callout { text-overflow: ellipsis; }")).toEqual([]);
+  });
+
   test("a theme's rules only apply to that theme", () => {
     const scoped = (css: string) =>
       checkThemeCss(css, "theme.css", "acme").map((issue) => issue.rule);

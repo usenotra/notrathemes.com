@@ -328,9 +328,20 @@ export const ALLOWED_ATTRIBUTE = /^(?:data-.+|aria-.+|role|open|lang|dir)$/;
 /** Properties that put text on the page. */
 export const TEXT_PROPERTIES = new Set([
   "content",
+  "hyphenate-character",
+  "-webkit-hyphenate-character",
+  "text-overflow",
   "list-style",
   "list-style-type",
   "quotes",
+]);
+/** The parts of a @counter-style that are printed, where bare words count too. */
+export const COUNTER_TEXT_DESCRIPTORS = new Set([
+  "additive-symbols",
+  "negative",
+  "prefix",
+  "suffix",
+  "symbols",
 ]);
 export const CSS_STRING = /"[^"]*"|'[^']*'/g;
 /** Comments and the strings that end on their own line. */

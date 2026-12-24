@@ -15,6 +15,7 @@ import {
   COLOR_FUNCTION,
   COLOR_KEYWORDS_ALLOWED,
   COLOR_PROPERTIES,
+  COUNTER_TEXT_DESCRIPTORS,
   CSS_COMMENT_OR_STRING,
   CSS_STRING,
   DOCUMENTED_ATTRIBUTE_HOOKS,
@@ -59,6 +60,13 @@ function isInsideKeyframes(node: Node): boolean {
     parent = parent.parent;
   }
   return false;
+}
+
+function isInsideCounterStyle(node: Node): boolean {
+  return (
+    node.parent?.type === "atrule" &&
+    (node.parent as AtRule).name.toLowerCase() === "counter-style"
+  );
 }
 
 function isDocumentedChild(selector: Selector, index: number): boolean {
@@ -355,10 +363,13 @@ function checkDeclaration(decl: Declaration, file: string): ThemeIssue[] {
   }
   const prop = decl.prop.toLowerCase();
   const value = decl.value.toLowerCase();
-  if (TEXT_PROPERTIES.has(prop)) {
+  const inCounterStyle =
+    COUNTER_TEXT_DESCRIPTORS.has(prop) && isInsideCounterStyle(decl);
+  if (TEXT_PROPERTIES.has(prop) || inCounterStyle) {
     const strings = decl.value.match(CSS_STRING) ?? [];
     if (
       strings.some((text) => LETTER_OR_DIGIT.test(text)) ||
+      (inCounterStyle && /\p{L}/u.test(value)) ||
       /(?:attr|var|env)\(/.test(value)
     ) {
       issues.push({
