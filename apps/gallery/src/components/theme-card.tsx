@@ -1,4 +1,3 @@
-import { Selection } from "@/components/selection";
 import { ThemeLink } from "@/components/theme-link";
 import { ThemeShot } from "@/components/theme-shot";
 import type { ThemeSummary } from "@/types/gallery";
@@ -6,20 +5,21 @@ import type { ThemeSummary } from "@/types/gallery";
 export function ThemeCard({ theme }: { theme: ThemeSummary }) {
   return (
     <ThemeLink className="theme-card" id={theme.id} scroll={false}>
-      <h3 className="m-0 text-xl leading-7 font-medium tracking-[-0.015em]">
-        {theme.title}
-      </h3>
-      <p className="text-muted-foreground m-0 mb-4 text-[15px] leading-6 text-pretty">
-        {theme.description}
-      </p>
-      <span className="canvas-surface mt-auto">
+      <span className="grid gap-1.5">
+        <h3 className="font-display m-0 text-2xl leading-8 font-medium tracking-[-0.015em]">
+          {theme.title}
+        </h3>
+        <p className="text-muted-foreground m-0 text-base leading-6 text-pretty">
+          {theme.description}
+        </p>
+      </span>
+      <span className="card-surface mt-auto">
         <ThemeShot
           id={theme.id}
           page="blog"
-          sizes="(min-width: 75rem) 35rem, (min-width: 48rem) 46vw, 92vw"
+          sizes="(min-width: 75rem) 32rem, (min-width: 48rem) 42vw, 86vw"
           title={theme.title}
         />
-        <Selection pill={`Open ${theme.title}`} />
       </span>
     </ThemeLink>
   );

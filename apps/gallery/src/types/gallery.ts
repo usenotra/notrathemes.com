@@ -16,8 +16,6 @@ export interface PageHeroProps {
   subtitle?: ReactNode;
   /** Calls to action, in a row under the subtitle. */
   children?: ReactNode;
-  /** What the hero shows under the calls to action, as wide as the hero. */
-  media?: ReactNode;
   /** Less top and bottom space, for inner pages. */
   compact?: boolean;
 }
