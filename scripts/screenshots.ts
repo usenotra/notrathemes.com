@@ -11,11 +11,9 @@
  * it, for example:
  *   NOTRA_DEV="bun ../notra/apps/sites-builder/compiler/cli.ts dev" bun run shots
  *
- * `notra dev` shows some changelog widths differently than a published site.
- * Maintainers retake the screenshots from the built demos before a deploy:
+ * Maintainers can also take them from the built demos:
  *   DEMOS_URL=https://notra-themes-demos.vercel.app/demo bun run shots
  */
-import { spawn } from "node:child_process";
 import { lstat, mkdir, readdir, readFile } from "node:fs/promises";
 import { join } from "node:path";
 
@@ -28,9 +26,9 @@ import { buildRegistry } from "@notra-themes/core/utils/registry";
 import { shotProblem } from "@notra-themes/core/utils/shots";
 
 import { REPO_PATHS } from "./paths";
+import { openPage, withPreview } from "./preview-server";
 
 const VIEWPORT = { width: 1280, height: 1120 };
-const START_TIMEOUT_MS = 120_000;
 
 const args = process.argv.slice(2);
 const check = args.includes("--check");
@@ -89,43 +87,11 @@ if (check) {
   process.exit(0);
 }
 
-async function waitFor(url: string) {
-  const until = Date.now() + START_TIMEOUT_MS;
-  while (Date.now() < until) {
-    const ok = await fetch(url)
-      .then((response) => response.ok)
-      .catch(() => false);
-    if (ok) {
-      return;
-    }
-    await Bun.sleep(500);
-  }
-  throw new Error(`${url} didn't answer within ${START_TIMEOUT_MS / 1000}s`);
-}
-
 const { chromium } = await import("playwright");
 const browser = await chromium.launch();
-/** Built sites at <url>/<id>, instead of starting a preview for each. */
-const demosUrl = process.env.DEMOS_URL;
-const devCommand = process.env.NOTRA_DEV ?? "npx --yes notra@latest dev";
-let port = 4600;
-
 try {
   for (const theme of themes) {
-    port++;
-    const source = join(REPO_PATHS.previews, theme.id);
-    const server = demosUrl
-      ? undefined
-      : spawn(`${devCommand} --source "${source}" --port ${port}`, {
-          shell: true,
-          stdio: "ignore",
-          detached: true,
-        });
-    try {
-      const origin = demosUrl
-        ? `${demosUrl}/${theme.id}`
-        : `http://localhost:${port}`;
-      await waitFor(`${origin}/blog`);
+    await withPreview(theme.id, async (origin) => {
       await mkdir(join(REPO_PATHS.shots, theme.id), { recursive: true });
       for (const mode of SHOT_MODES) {
         const context = await browser.newContext({
@@ -136,16 +102,8 @@ try {
         });
         const page = await context.newPage();
         for (const shot of SHOT_PAGES) {
-          const response = await page.goto(`${origin}${SHOT_PATHS[shot]}`, {
-            waitUntil: "load",
-          });
-          // A renamed demo post would otherwise leave a 404 page in the gallery.
-          if (!response?.ok()) {
-            throw new Error(
-              `${theme.id}: ${SHOT_PATHS[shot]} returned ${response?.status()}`
-            );
-          }
-          await page.evaluate(() => document.fonts.ready);
+          // Throws on a missing page, so a renamed demo post can't leave a 404 in the gallery.
+          await openPage(page, theme.id, `${origin}${SHOT_PATHS[shot]}`);
           if (shot === "blocks") {
             // Skip the title: the blocks start right below the navbar.
             await page.evaluate(() => {
@@ -171,11 +129,7 @@ try {
       console.log(
         `shots/${theme.id}: ${SHOT_PAGES.length * SHOT_MODES.length} screenshots`
       );
-    } finally {
-      if (server?.pid) {
-        process.kill(-server.pid);
-      }
-    }
+    });
   }
 } finally {
   await browser.close();

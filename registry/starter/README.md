@@ -10,7 +10,7 @@ For teams with their own design system who want full control.
 npx notra themes add starter
 ```
 
-That copies this folder to `themes/starter/` and sets `"theme": "./themes/starter"` in `blog.json`. To make it yours, rename the folder, the `name` in `theme.json` and `starter` in every `data-notra-theme="starter"` selector in `theme.css` together. The folder and the `name` must match, and the selectors only apply to a theme with that name.
+That copies this folder to `themes/starter/` and sets `"theme": "./themes/starter"` in `blog.json`. To give it your own name, change it in four places: the folder, the path in `blog.json`, the `name` in `theme.json` and every `data-notra-theme="starter"` selector in `theme.css`.
 
 ## Make it yours
 
@@ -23,13 +23,15 @@ Your brand color, logo, layouts and navigation stay in `blog.json`. A theme neve
 
 ## Rules for theme CSS
 
-`bun run themes:check` in usenotra/notrathemes.com checks these, so a Notra update doesn't break the theme:
+These keep a theme working when Notra updates:
 
 - No `!important`.
 - Colors only through `var(--token)` or your own custom properties.
 - IDs only from the [documented hooks](https://www.usenotra.com/docs/sites/customize/design#styling-hooks), like `#navbar`, `#content-area` and `#footer`.
 - Element selectors only below a documented hook, like `[data-post-meta] time`, or inside `.mdx-content`.
-- No remote URLs. Builds fetch nothing.
+- Fonts and images only from your site's `public/` folder, never from another website.
+
+Themes in the gallery follow a few more. They're in the [contributing guide](https://github.com/usenotra/notrathemes.com/blob/main/CONTRIBUTING.md#the-css-contract).
 
 ## Versioning
 

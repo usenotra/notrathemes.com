@@ -17,6 +17,7 @@ const steps = [
   ["themes:check"],
   ["registry:build"],
   ["previews:sync"],
+  ["overlaps", name],
   ["shots", name],
   ["check"],
   ["test"],

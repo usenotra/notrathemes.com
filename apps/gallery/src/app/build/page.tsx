@@ -94,14 +94,19 @@ export default function BuildPage() {
 
       <article className="prose-doc page max-w-[45rem] pt-8">
         <h2>1. Start from the starter</h2>
-        <p>In your site's repository:</p>
+        <p>
+          Making a theme for this gallery? Start with{" "}
+          <a href="#share">step 4</a>, which sets up the files for you. For
+          your own site, run this in its repository:
+        </p>
         <CopyCommand command="npx notra themes add starter" />
         <p className="mt-4">
           That copies a blank theme to <code>themes/starter/</code> and sets{" "}
           <code>"theme": "./themes/starter"</code> in <code>blog.json</code>.
-          Rename the folder, the <code>name</code> in <code>theme.json</code> and{" "}
-          <code>starter</code> in every <code>data-notra-theme</code> selector
-          in <code>theme.css</code> together; they must match. Run <code>npx notra dev</code> to see your
+          To give it your own name, change it in four places: the folder, the path
+          in <code>blog.json</code>, the <code>name</code> in{" "}
+          <code>theme.json</code> and every <code>data-notra-theme</code>{" "}
+          selector in <code>theme.css</code>. Run <code>npx notra dev</code> to see your
           changes as you make them.
         </p>
 
@@ -201,11 +206,12 @@ export default function BuildPage() {
           <li>The page and the footer stay visible.</li>
         </ul>
 
-        <h2>4. Share it</h2>
+        <h2 id="share">4. Share it</h2>
         <p>
           Fork <a href={GITHUB_REPO}>usenotra/notrathemes.com</a> and run{" "}
-          <code>bun run new your-theme your-github-handle</code>. Design it, then
-          run <code>bun run finish your-theme</code>, which takes the screenshots
+          <code>bun run new your-theme your-github-handle</code>. Design it with{" "}
+          <code>bun run preview your-theme</code> open, then run{" "}
+          <code>bun run finish your-theme</code>, which takes the screenshots
           and runs the checks. Open a pull request and it shows up here once it's merged. The{" "}
           <a href={`${GITHUB_REPO}/blob/main/CONTRIBUTING.md`}>
             contributing guide

@@ -55,6 +55,7 @@ bun run format
 bun run registry:build      # /r/*.json and the gallery's theme data
 bun run preview <name>      # the demo site in one theme, live
 bun run previews:sync       # previews/<name>/ from content/demo and registry/
+bun run overlaps <name>     # looks for text and controls on top of each other
 bun run shots <name>        # screenshots for the gallery
 bun run build               # the gallery, prerendered
 ```

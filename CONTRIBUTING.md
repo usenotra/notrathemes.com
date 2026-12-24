@@ -7,6 +7,7 @@ Thanks for making a theme. This guide covers adding one to the gallery. For fixe
 You need [Bun](https://bun.sh) 1.4.5.
 
 ```sh
+# Fork the repository on GitHub first, then clone your fork.
 git clone https://github.com/<you>/notrathemes.com
 cd notrathemes.com
 bun install
@@ -32,7 +33,7 @@ bunx playwright install chromium   # for screenshots
 
    Check the blog, a post, the changelog and `/blog/every-block-a-notra-post-can-use`, which holds every block, in light and dark mode, on a phone width and a wide screen. Try the other blog layouts too (`"blog": { "layout": "list" }`, `cards`, `magazine`): sites keep their own layout, so a theme has to look right on all of them.
 3. **Describe it.** Write a sentence or two in `theme.json` (`description`) and `README.md`, and who it's for in `registry/registry.json` (`audience`, one sentence, "For ...").
-4. **Finish it.** This formats your files, takes the screenshots and runs the checks CI runs:
+4. **Finish it.** This formats your files, looks for overlapping text at eight window sizes, takes the screenshots and runs the checks CI runs:
 
    ```sh
    bun run finish acme
