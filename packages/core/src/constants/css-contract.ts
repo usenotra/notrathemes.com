@@ -24,6 +24,16 @@ export const DOCUMENTED_ID_HOOKS = new Set([
 /** Element selectors a theme may use at the top of a selector, to scope by mode. */
 export const ROOT_ELEMENTS = new Set(["html", "body"]);
 
+/** The theme scope's attribute. It marks the whole page, so it isn't a hook to put elements under. */
+export const SCOPE_ATTRIBUTE = "data-notra-theme";
+
+/** Attributes that sit on <html>, so a selector that ends in one styles the whole page. */
+export const ROOT_ATTRIBUTES = new Set([
+  SCOPE_ATTRIBUTE,
+  "data-notra-area",
+  "data-notra-page",
+]);
+
 /** Classes whose children are Markdown output, so element selectors inside them are stable. */
 export const PROSE_CLASSES = new Set(["mdx-content"]);
 

@@ -26,6 +26,7 @@ import {
   LETTER_OR_DIGIT,
   NAMED_COLORS,
   PROSE_CLASSES,
+  ROOT_ATTRIBUTES,
   ROOT_ELEMENTS,
   TEXT_PROPERTIES,
 } from "../constants/css-contract";
@@ -212,15 +213,17 @@ function isScoped(selector: Selector, theme: string): boolean {
   return scoped;
 }
 
-function hasParentRule(node: Node): boolean {
+/** The rules a node sits in, the nearest first. At-rules in between don't change what's styled. */
+function rulesAround(node: Node): Rule[] {
+  const rules: Rule[] = [];
   let parent = node.parent;
   while (parent) {
     if (parent.type === "rule") {
-      return true;
+      rules.push(parent as Rule);
     }
     parent = parent.parent;
   }
-  return false;
+  return rules;
 }
 
 /** The compound a selector styles: what comes after its last combinator. */
@@ -231,33 +234,43 @@ function subjectOf(selector: Selector) {
   return selector.nodes.slice(last + 1);
 }
 
-/** Whether a rule styles the whole page or a part that has to stay visible. */
-function stylesVisiblePart(rule: Rule): boolean {
+/** Whether a selector styles the whole page or a part that has to stay visible. */
+function isVisiblePart(selector: Selector, outer: Rule[]): boolean {
+  const subject = subjectOf(selector);
+  return subject.some(
+    (node) =>
+      (node.type === "tag" && ROOT_ELEMENTS.has(node.value.toLowerCase())) ||
+      (node.type === "id" && ALWAYS_VISIBLE_IDS.has(node.value)) ||
+      (node.type === "attribute" && ROOT_ATTRIBUTES.has(node.attribute)) ||
+      (node.type === "pseudo" &&
+        (node.value === ":root" ||
+          ((node.value === ":where" || node.value === ":is") &&
+            node.nodes.some((inner) => isVisiblePart(inner, outer))))) ||
+      // & alone, or narrowed like &.dark, is still the parent's element.
+      (node.type === "nesting" &&
+        (subject.length === 1 || stylesVisiblePart(outer)))
+  );
+}
+
+/** The same for a rule and the rules around it: everything in the footer counts too. */
+function stylesVisiblePart([rule, ...outer]: Rule[]): boolean {
+  if (!rule) {
+    return false;
+  }
   return selectorParser()
     .astSync(rule.selector)
     .nodes.some((selector) => {
-      const subject = subjectOf(selector);
       if (
-        subject.some(
+        subjectOf(selector).some(
           (node) => node.type === "pseudo" && node.value.startsWith("::")
         )
       ) {
         return false;
       }
-      if (selector.toString().includes("#notra-attribution")) {
-        return true;
-      }
-      if (selector.toString().includes("#footer")) {
-        return true;
-      }
-      return subject.some(
-        (node) =>
-          (node.type === "tag" &&
-            ROOT_ELEMENTS.has(node.value.toLowerCase())) ||
-          (node.type === "id" && ALWAYS_VISIBLE_IDS.has(node.value)) ||
-          (node.type === "pseudo" && node.value === ":root") ||
-          (node.type === "nesting" && subject.length === 1)
-      );
+      const inFooter = [selector, ...outer.map((parent) => parent.selector)]
+        .map(String)
+        .some((text) => /#(?:footer|notra-attribution)/.test(text));
+      return inFooter || isVisiblePart(selector, outer);
     });
 }
 
@@ -267,9 +280,10 @@ function checkRule(rule: Rule, file: string, theme?: string): ThemeIssue[] {
   }
   const issues: ThemeIssue[] = [];
   const root = selectorParser().astSync(rule.selector);
+  const outer = rulesAround(rule);
   if (
     theme &&
-    !hasParentRule(rule) &&
+    outer.length === 0 &&
     !root.nodes.every((selector) => isScoped(selector, theme))
   ) {
     issues.push({
@@ -389,16 +403,16 @@ function checkDeclaration(decl: Declaration, file: string): ThemeIssue[] {
       ...at,
     });
   }
+  // var() and calc() are refused too: their value can't be read here.
   const hides =
-    (prop === "display" && value === "none") ||
+    (prop === "display" && (value === "none" || value.includes("var("))) ||
     (prop === "visibility" && value !== "visible") ||
-    (prop === "content-visibility" && value === "hidden") ||
-    (prop === "opacity" && Number.parseFloat(value) < 0.5);
-  if (
-    hides &&
-    decl.parent?.type === "rule" &&
-    stylesVisiblePart(decl.parent as Rule)
-  ) {
+    (prop === "content-visibility" &&
+      (value === "hidden" || value.includes("var("))) ||
+    (prop === "opacity" &&
+      (value.includes("(") ||
+        Number.parseFloat(value) / (value.endsWith("%") ? 100 : 1) < 0.5));
+  if (hides && stylesVisiblePart(rulesAround(decl))) {
     issues.push({
       file,
       rule: "css/keep-visible",

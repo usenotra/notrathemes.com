@@ -249,6 +249,27 @@ describe("CSS contract", () => {
     expect(rules(".callout { text-overflow: ellipsis; }")).toEqual([]);
   });
 
+  test("flags hiding behind nesting, at-rules and values it can't read", () => {
+    const scope = ':where(html[data-notra-theme="acme"])';
+    for (const css of [
+      `${scope} { display: none; }`,
+      `${scope} { &.dark { display: none; } }`,
+      "#footer { @media (width > 0) { display: none; } }",
+      "#footer { & a { display: none; } }",
+      "#footer { & > * { visibility: hidden; } }",
+      "#content { & :is(body, .callout) { display: none; } }",
+      "#footer { display: var(--x); }",
+      "#footer { opacity: calc(0); }",
+      "#footer { opacity: 10%; }",
+    ]) {
+      expect(rules(css)).toContain("css/keep-visible");
+    }
+    expect(rules(".callout { @media (width > 0) { display: none; } }")).toEqual(
+      []
+    );
+    expect(rules("#footer { &::before { display: none; } }")).toEqual([]);
+  });
+
   test("a theme's rules only apply to that theme", () => {
     const scoped = (css: string) =>
       checkThemeCss(css, "theme.css", "acme").map((issue) => issue.rule);
