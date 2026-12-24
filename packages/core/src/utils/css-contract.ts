@@ -15,6 +15,7 @@ import {
   COLOR_FUNCTION,
   COLOR_KEYWORDS_ALLOWED,
   COLOR_PROPERTIES,
+  CSS_COMMENT_OR_STRING,
   CSS_STRING,
   DOCUMENTED_ATTRIBUTE_HOOKS,
   DOCUMENTED_CLASS_HOOKS,
@@ -449,6 +450,16 @@ export function checkThemeCss(
         rule: "css/no-escapes",
         message: "Themes can't use backslashes. Type the character itself.",
         line: css.slice(0, css.indexOf("\\")).split("\n").length,
+      },
+    ];
+  }
+  if (/["']/.test(css.replace(CSS_COMMENT_OR_STRING, ""))) {
+    return [
+      {
+        file,
+        rule: "css/parse",
+        message:
+          "A quote isn't closed on its own line. Browsers would read what follows as CSS that this check can't see.",
       },
     ];
   }

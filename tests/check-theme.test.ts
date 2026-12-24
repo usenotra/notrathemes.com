@@ -226,6 +226,13 @@ describe("CSS contract", () => {
     expect(rules("#content .callout { display: none; }")).toEqual([]);
   });
 
+  test("flags a string that runs over lines, which browsers read differently", () => {
+    expect(
+      rules('.callout { --a: "\n} #footer { display: none } .b { --b: "; }')
+    ).toEqual(["css/parse"]);
+    expect(rules("/* the site's own */ .callout { margin: 0; }")).toEqual([]);
+  });
+
   test("a theme's rules only apply to that theme", () => {
     const scoped = (css: string) =>
       checkThemeCss(css, "theme.css", "acme").map((issue) => issue.rule);

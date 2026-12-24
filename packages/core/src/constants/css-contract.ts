@@ -333,6 +333,9 @@ export const TEXT_PROPERTIES = new Set([
   "quotes",
 ]);
 export const CSS_STRING = /"[^"]*"|'[^']*'/g;
+/** Comments and the strings that end on their own line. */
+export const CSS_COMMENT_OR_STRING =
+  /\/\*[\s\S]*?\*\/|"[^"\n\r\f]*"|'[^'\n\r\f]*'/g;
 export const LETTER_OR_DIGIT = /[\p{L}\p{N}]/u;
 
 /** The page itself and the row with "Report abuse", which have to stay visible. */
