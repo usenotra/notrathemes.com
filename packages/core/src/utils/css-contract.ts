@@ -28,6 +28,7 @@ import {
   PROSE_CLASSES,
   ROOT_ATTRIBUTES,
   ROOT_ELEMENTS,
+  SCOPE_ATTRIBUTE,
   TEXT_PROPERTIES,
 } from "../constants/css-contract";
 import type { ThemeIssue } from "../types/check";
@@ -43,6 +44,10 @@ interface SelectorContext {
   atStart: boolean;
   /** Inside a pseudo-class like :is() or :not(), below the outer selector so far. */
   nested: boolean;
+  /** A rule around this one names a hook, so & does too. */
+  parentUnderHook: boolean;
+  /** The selector has a &, so hooks inside :is() and :where() count around it. */
+  inNestedRule: boolean;
 }
 
 function position(node: Node) {
@@ -82,6 +87,37 @@ function isDocumentedChild(selector: Selector, index: number): boolean {
     hook?.type === "id" &&
     hook.value === "topbar-cta-button"
   );
+}
+
+/** A documented class, ID or attribute. */
+function isHook(node: selectorParser.Node): boolean {
+  return (
+    (node.type === "class" && DOCUMENTED_CLASS_HOOKS.has(node.value)) ||
+    (node.type === "id" && DOCUMENTED_ID_HOOKS.has(node.value)) ||
+    (node.type === "attribute" &&
+      node.attribute !== SCOPE_ATTRIBUTE &&
+      DOCUMENTED_ATTRIBUTE_HOOKS.has(node.attribute))
+  );
+}
+
+/** An :is() or :where() where every choice names a hook. */
+function isHookGroup(node: selectorParser.Node): boolean {
+  return (
+    node.type === "pseudo" &&
+    (node.value === ":is" || node.value === ":where") &&
+    node.nodes.every((choice) => choice.nodes.some(isHook))
+  );
+}
+
+/** The simple selectors between the combinators around one of them. */
+function compoundAt(selector: Selector, index: number) {
+  const before = selector.nodes.findLastIndex(
+    (node, at) => at < index && node.type === "combinator"
+  );
+  const after = selector.nodes.findIndex(
+    (node, at) => at > index && node.type === "combinator"
+  );
+  return selector.nodes.slice(before + 1, after === -1 ? undefined : after);
 }
 
 /** The tag is qualified in its own compound, like ul[data-category-list]. */
@@ -133,7 +169,8 @@ function selectorProblems(
         break;
       case "nesting":
         // & stands for the parent rule, which was checked on its own.
-        context.underHook = true;
+        context.underHook ||= context.parentUnderHook;
+        context.inNestedRule = true;
         break;
       case "class":
         if (PROSE_CLASSES.has(node.value)) {
@@ -149,7 +186,10 @@ function selectorProblems(
             `[${node.attribute}] reads the page's content. Use a hook like [data-post-card], a role or an aria attribute.`
           );
         }
-        if (DOCUMENTED_ATTRIBUTE_HOOKS.has(node.attribute)) {
+        if (
+          node.attribute !== SCOPE_ATTRIBUTE &&
+          DOCUMENTED_ATTRIBUTE_HOOKS.has(node.attribute)
+        ) {
           context.underHook = true;
         }
         break;
@@ -187,16 +227,27 @@ function selectorProblems(
           );
         }
         break;
-      case "pseudo":
+      case "pseudo": {
+        // In :is(p, .card)[data-post-meta] the attribute also qualifies the p.
+        const qualified =
+          context.inNestedRule &&
+          compoundAt(selector, index).some(
+            (other) => isHook(other) || isHookGroup(other)
+          );
         for (const nested of node.nodes) {
           problems.push(
             ...selectorProblems(nested, {
               ...context,
-              nested: context.nested || index > 0,
+              underHook: context.underHook || qualified,
+              nested: context.nested || qualified || index > 0,
             })
           );
         }
+        if (context.inNestedRule && isHookGroup(node)) {
+          context.underHook = true;
+        }
         break;
+      }
       default:
         break;
     }
@@ -224,6 +275,19 @@ function rulesAround(node: Node): Rule[] {
     parent = parent.parent;
   }
   return rules;
+}
+
+/** Whether every selector of a rule names a documented hook. */
+function namesHook(rule: Rule): boolean {
+  return selectorParser()
+    .astSync(rule.selector)
+    .nodes.every((selector) => {
+      let found = false;
+      selector.walk((node) => {
+        found ||= isHook(node);
+      });
+      return found;
+    });
 }
 
 /** The compound a selector styles: what comes after its last combinator. */
@@ -299,6 +363,8 @@ function checkRule(rule: Rule, file: string, theme?: string): ThemeIssue[] {
       underHook: false,
       atStart: true,
       nested: false,
+      parentUnderHook: outer.some(namesHook),
+      inNestedRule: false,
     })) {
       issues.push({
         file,

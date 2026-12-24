@@ -226,29 +226,6 @@ describe("CSS contract", () => {
     expect(rules("#content .callout { display: none; }")).toEqual([]);
   });
 
-  test("flags a string that runs over lines, which browsers read differently", () => {
-    expect(
-      rules('.callout { --a: "\n} #footer { display: none } .b { --b: "; }')
-    ).toEqual(["css/parse"]);
-    expect(rules("/* the site's own */ .callout { margin: 0; }")).toEqual([]);
-  });
-
-  test("flags words hidden in counter styles and other text properties", () => {
-    for (const css of [
-      '@counter-style ad { system: cyclic; symbols: "Buy"; }',
-      "@counter-style ad { system: cyclic; symbols: buy now; }",
-      '@counter-style ad { suffix: " now"; }',
-      '.callout { text-overflow: " Buy now"; }',
-      '.callout { hyphenate-character: "ad"; }',
-    ]) {
-      expect(rules(css)).toEqual(["css/no-text"]);
-    }
-    expect(
-      rules('@counter-style dot { system: cyclic; symbols: "·"; }')
-    ).toEqual([]);
-    expect(rules(".callout { text-overflow: ellipsis; }")).toEqual([]);
-  });
-
   test("flags hiding behind nesting, at-rules and values it can't read", () => {
     const scope = ':where(html[data-notra-theme="acme"])';
     for (const css of [
@@ -268,6 +245,47 @@ describe("CSS contract", () => {
       []
     );
     expect(rules("#footer { &::before { display: none; } }")).toEqual([]);
+  });
+
+  test("the theme's own scope isn't a hook for elements", () => {
+    const scope = ':where(html[data-notra-theme="acme"])';
+    for (const css of [
+      `${scope} { & div { margin: 0; } }`,
+      `${scope} { & * { margin: 0; } }`,
+      'html[data-notra-theme="acme"] div { margin: 0; }',
+    ]) {
+      expect(rules(css)).toEqual(["css/selector-hook"]);
+    }
+    expect(
+      rules(`${scope} {
+        & .callout { & p { margin: 0; } }
+        & :is(#pagination, #related-posts) a { margin: 0; }
+        & :is(p, .post-card-meta)[data-post-meta] > * { margin: 0; }
+      }`)
+    ).toEqual([]);
+  });
+
+  test("flags words hidden in counter styles and other text properties", () => {
+    for (const css of [
+      '@counter-style ad { system: cyclic; symbols: "Buy"; }',
+      "@counter-style ad { system: cyclic; symbols: buy now; }",
+      '@counter-style ad { suffix: " now"; }',
+      '.callout { text-overflow: " Buy now"; }',
+      '.callout { hyphenate-character: "ad"; }',
+    ]) {
+      expect(rules(css)).toEqual(["css/no-text"]);
+    }
+    expect(
+      rules('@counter-style dot { system: cyclic; symbols: "·"; }')
+    ).toEqual([]);
+    expect(rules(".callout { text-overflow: ellipsis; }")).toEqual([]);
+  });
+
+  test("flags a string that runs over lines, which browsers read differently", () => {
+    expect(
+      rules('.callout { --a: "\n} #footer { display: none } .b { --b: "; }')
+    ).toEqual(["css/parse"]);
+    expect(rules("/* the site's own */ .callout { margin: 0; }")).toEqual([]);
   });
 
   test("a theme's rules only apply to that theme", () => {
