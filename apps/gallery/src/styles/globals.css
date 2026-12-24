@@ -68,8 +68,8 @@
   /* A touch darker than the outline, so small white text on it passes AA. */
   --selection-fill: #8250ee;
   --frame-line: #1e1e1e14;
-  --dash: #8b5cf680;
-  --empty: #faf8ff;
+  --card: linear-gradient(180deg, #f8f5fe, #ede6fb);
+  --card-line: #8b5cf61f;
   color-scheme: light;
 }
 
@@ -90,8 +90,8 @@
   --wash: #2a2140;
   --wash-hover: #c8b2ee1f;
   --frame-line: #ffffff24;
-  --dash: #a78bfa80;
-  --empty: #1b1725;
+  --card: linear-gradient(180deg, #1c1829, #2a2140);
+  --card-line: #ffffff14;
   color-scheme: dark;
 }
 
@@ -171,7 +171,6 @@
   /* A rounded lavender panel, inset 24px from the viewport. */
   .wash {
     position: relative;
-    isolation: isolate;
     overflow: clip;
     border-radius: 1.5rem;
     background: var(--wash);
@@ -310,251 +309,177 @@
     object-position: top;
   }
 
-  /* The hero's design canvas. On narrow screens it pans sideways. */
-  .canvas {
-    --gap: 1.25rem;
-    display: grid;
-    /* As wide as the two rows are tall, so the big screenshot keeps its shape. */
-    grid-template-columns: min(18.5rem, 78vw);
-    grid-auto-columns: 9.5rem;
-    grid-auto-flow: column;
-    grid-template-rows: auto auto;
-    gap: 2.5rem var(--gap);
-    margin: 0;
-    padding: 3rem 1.5rem 3.5rem;
-    overflow-x: auto;
-    overscroll-behavior-x: contain;
-    scroll-padding-inline: 1.5rem;
-    scrollbar-width: none;
-    list-style: none;
-  }
-
-  .canvas-frame {
-    position: relative;
-    display: grid;
-
-    &[data-big] {
-      grid-row: span 2;
-    }
-  }
-
-  @media (width >= 64rem) {
-    .canvas {
-      grid-template-columns:
-        repeat(2, minmax(0, 1fr)) minmax(0, 2.42fr)
-        repeat(2, minmax(0, 1fr));
-      max-width: 88rem;
-      margin-inline: auto;
-      padding: 3.5rem 2rem 4rem;
-      overflow: visible;
-    }
-
-    .canvas-frame {
-      grid-column: var(--column);
-      grid-row: var(--row);
-
-      &[data-big] {
-        grid-column: 3;
-        grid-row: 1 / span 2;
-      }
-
-      &[data-alone] {
-        grid-row: 1 / span 2;
-        align-self: center;
-      }
-    }
-  }
-
-  @media (width >= 80rem) {
-    .canvas {
-      --gap: 1.75rem;
-      padding-inline: 3rem;
-    }
-  }
-
-  .canvas-link,
+  /* A box in the hero's lavender. The screenshot runs off its bottom edge. */
   .theme-card {
     display: flex;
     flex-direction: column;
+    gap: 1.5rem;
+    overflow: clip;
+    padding: 1.5rem 1.5rem 0;
+    border-radius: 1.5rem;
+    background: var(--card);
+    box-shadow: 0 0 0 1px var(--card-line);
     outline: none;
-  }
+    transition: box-shadow 150ms ease-out;
 
-  .canvas-label {
-    padding-bottom: 0.375rem;
-    color: var(--ink-75);
-    font-size: 0.8125rem;
-    font-weight: 500;
-    line-height: 1.25rem;
-  }
+    @media (width >= 64rem) {
+      padding: 2rem 2rem 0;
+    }
 
-  [data-selected] .canvas-label {
-    color: var(--violet-deep);
-  }
+    &:focus-visible {
+      box-shadow: 0 0 0 2px var(--selection);
+    }
 
-  .canvas-surface {
-    position: relative;
-    display: block;
-    border-radius: 3px;
-    background: var(--background);
-    box-shadow:
-      0 0 0 1px var(--frame-line),
-      0 8px 24px -12px #1e1e1e33;
-  }
-
-  .canvas-surface .shot {
-    overflow: hidden;
-    border-radius: inherit;
-  }
-
-  .canvas-frame .canvas-surface {
-    flex: 1;
-  }
-
-  .canvas-frame[data-big] .shot {
-    position: absolute;
-    inset: 0;
-
-    & img {
-      height: 100%;
-      aspect-ratio: auto;
-      object-position: left top;
+    @media (hover: hover) {
+      &:hover {
+        box-shadow: 0 0 0 2px var(--selection);
+      }
     }
   }
 
-  .canvas-empty {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    border: 1px dashed var(--dash);
-    border-radius: 3px;
-    background: var(--empty);
-    box-shadow: none;
-    color: var(--ink-75);
+  .card-surface {
+    display: block;
+    overflow: clip;
+    border-radius: 0.75rem 0.75rem 0 0;
+    background: var(--background);
+    box-shadow:
+      0 0 0 1px var(--frame-line),
+      0 8px 32px -8px #1e1e1e29;
   }
 
-  .canvas-frame .canvas-empty {
-    min-height: 5rem;
-    padding: 0.5rem;
-    font-size: 0.8125rem;
-    font-weight: 500;
-    line-height: 1.25;
-    text-align: center;
-    text-wrap: balance;
+  .selected-text {
+    position: relative;
+    display: inline-block;
+    margin-inline: 0.08em;
+    /* Clear of the line above when the headline wraps. */
+    margin-top: 0.22em;
+    white-space: nowrap;
+
+    @media (width >= 64rem) {
+      margin-top: 0;
+    }
+  }
+
+  .selected-words {
+    display: inline-block;
+    padding: 0.02em 0.16em 0.08em;
+    transform-origin: 0 0;
   }
 
   .selection {
     position: absolute;
     inset: 0;
-    z-index: 1;
-    visibility: hidden;
-    pointer-events: none;
+    /* Above the navbar, so it can still be grabbed there. */
+    z-index: 21;
+    outline: 2px solid var(--selection);
+    outline-offset: -1px;
+    cursor: move;
+    user-select: none;
+    -webkit-user-select: none;
   }
 
-  [data-selected] .selection,
-  .theme-card:focus-visible .selection {
-    visibility: visible;
-  }
-
-  @media (hover: hover) {
-    .theme-card:hover .selection {
-      visibility: visible;
-    }
-  }
-
-  .selection-edge {
+  .selection-edge,
+  .selection-handle {
     position: absolute;
-    background: var(--selection);
-    transform-origin: 0 0;
+    touch-action: none;
+  }
+
+  /* Wider than the line, so it's easy to grab. */
+  .selection-edge {
+    inset: -7px;
 
     &[data-part="top"],
     &[data-part="bottom"] {
-      inset-inline: 0;
-      height: 2px;
+      height: 14px;
+      cursor: ns-resize;
     }
 
     &[data-part="left"],
     &[data-part="right"] {
-      inset-block: 0;
-      width: 2px;
+      width: 14px;
+      cursor: ew-resize;
     }
 
     &[data-part="top"] {
-      top: -1px;
+      bottom: auto;
     }
 
     &[data-part="right"] {
-      right: -1px;
+      left: auto;
     }
 
     &[data-part="bottom"] {
-      bottom: -1px;
+      top: auto;
     }
 
     &[data-part="left"] {
-      left: -1px;
+      right: auto;
     }
   }
 
   .selection-handle {
-    position: absolute;
-    width: 9px;
-    height: 9px;
-    border: 1.5px solid var(--selection);
+    width: 11px;
+    height: 11px;
+    border: 2px solid var(--selection);
     background: #ffffff;
+    cursor: nwse-resize;
+
+    &::after {
+      position: absolute;
+      inset: -8px;
+      content: "";
+    }
+
+    &[data-part="top-right"],
+    &[data-part="bottom-left"] {
+      cursor: nesw-resize;
+    }
 
     &[data-part^="top"] {
-      top: -4.5px;
+      top: -5.5px;
     }
 
     &[data-part^="bottom"] {
-      bottom: -4.5px;
+      bottom: -5.5px;
     }
 
     &[data-part$="left"] {
-      left: -4.5px;
+      left: -5.5px;
     }
 
     &[data-part$="right"] {
-      right: -4.5px;
+      right: -5.5px;
     }
   }
 
-  .selection-pill {
+  @media (pointer: coarse) {
+    .selection-handle::after {
+      inset: -16px;
+    }
+  }
+
+  /* The box's size, while it's being dragged. */
+  .selection-size {
     position: absolute;
-    top: calc(100% + 0.5625rem);
+    top: calc(100% + 0.625rem);
     left: 50%;
+    display: none;
     border-radius: 4px;
     background: var(--selection-fill);
     padding: 0 0.4375rem;
     color: #ffffff;
+    font-family: var(--font-sans);
     font-size: 0.75rem;
     font-weight: 500;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0;
     line-height: 1.25rem;
-    white-space: nowrap;
     transform: translateX(-50%);
+    pointer-events: none;
   }
 
-  .canvas-cursor {
-    --cursor-edge: #ffffff;
-    position: absolute;
-    right: -0.75rem;
-    bottom: -0.875rem;
-    z-index: 2;
-    display: flex;
-    color: #1e1e1e;
-    pointer-events: none;
-    animation: cursor-in 900ms 500ms cubic-bezier(0.23, 1, 0.32, 1) backwards;
-
-    & > span {
-      margin: 0.875rem 0 0 -0.25rem;
-      border-radius: 4px;
-      background: #1e1e1e;
-      padding: 0 0.4375rem;
-      color: #ffffff;
-      font-size: 0.75rem;
-      font-weight: 500;
-      line-height: 1.25rem;
-    }
+  .selection[data-dragging] .selection-size {
+    display: block;
   }
 
   .command {
@@ -752,29 +677,6 @@
       color: var(--muted-foreground);
       font-weight: 500;
     }
-  }
-}
-
-.dark .canvas-cursor {
-  --cursor-edge: #1e1e1e;
-  color: #ffffff;
-
-  & > span {
-    background: #ffffff;
-    color: #1e1e1e;
-  }
-}
-
-@keyframes cursor-in {
-  from {
-    opacity: 0;
-    transform: translate(4rem, 3rem);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .canvas-cursor {
-    animation: none;
   }
 }
 

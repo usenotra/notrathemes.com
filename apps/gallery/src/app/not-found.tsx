@@ -3,7 +3,7 @@ import Link from "next/link";
 
 import { buttonClass } from "@/components/button";
 import { PageHero } from "@/components/page-hero";
-import { Selection } from "@/components/selection";
+import { SelectedText } from "@/components/selected-text";
 import { SITE_NAME } from "@/constants/site";
 
 export const metadata: Metadata = {
@@ -16,15 +16,7 @@ export default function NotFound() {
       <PageHero
         compact
         subtitle="This page doesn't exist. Every theme is in the gallery."
-        title={
-          <span
-            className="relative inline-block px-4 pt-1 pb-2 sm:px-6"
-            data-selected
-          >
-            No theme here
-            <Selection />
-          </span>
-        }
+        title={<SelectedText>No theme here</SelectedText>}
       >
         <Link className={buttonClass({ size: "lg" })} href="/">
           Browse themes

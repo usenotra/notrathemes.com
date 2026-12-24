@@ -8,13 +8,6 @@ import { THEMES } from "@/data/themes.gen";
 import { findTheme } from "@/utils/themes";
 
 const PUBLIC = join(process.cwd(), "public");
-const VIOLET = "#8250ee";
-const HANDLES = [
-  { left: -8, top: -8 },
-  { right: -8, top: -8 },
-  { left: -8, bottom: -8 },
-  { right: -8, bottom: -8 },
-];
 
 export const dynamic = "force-static";
 export const dynamicParams = false;
@@ -28,7 +21,7 @@ async function dataUrl(path: string, type: string): Promise<string> {
   return `data:${type};base64,${bytes.toString("base64")}`;
 }
 
-/** The image people see when they share a theme's link: the theme, selected on the canvas. */
+/** The image people see when they share a theme's link: the theme's name and its blog page. */
 export async function GET(
   _request: Request,
   { params }: { params: Promise<{ id: string }> }
@@ -77,12 +70,12 @@ export async function GET(
       </div>
       <div
         style={{
-          border: `4px solid ${VIOLET}`,
+          border: "2px solid #d9cdf7",
           display: "flex",
-          height: 502,
+          height: 498,
           marginLeft: 44,
           position: "relative",
-          width: 640,
+          width: 636,
         }}
       >
         <img
@@ -92,19 +85,6 @@ export async function GET(
           style={{ objectFit: "cover", objectPosition: "top" }}
           width={632}
         />
-        {HANDLES.map((place) => (
-          <div
-            key={JSON.stringify(place)}
-            style={{
-              background: "#ffffff",
-              border: `3px solid ${VIOLET}`,
-              height: 16,
-              position: "absolute",
-              width: 16,
-              ...place,
-            }}
-          />
-        ))}
       </div>
     </div>,
     { height: 630, width: 1200 }

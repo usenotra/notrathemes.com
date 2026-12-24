@@ -79,26 +79,6 @@ export function CheckIcon(props: IconProps) {
   );
 }
 
-export function CursorIcon(props: IconProps) {
-  return (
-    <svg
-      aria-hidden="true"
-      fill="currentColor"
-      height="18"
-      viewBox="0 0 18 18"
-      width="18"
-      {...props}
-    >
-      <path
-        d="M2.2 2.2 15.6 7.1 9.4 9.4 7.1 15.6Z"
-        stroke="var(--cursor-edge)"
-        strokeLinejoin="round"
-        strokeWidth="1.5"
-      />
-    </svg>
-  );
-}
-
 export function GitHubIcon(props: IconProps) {
   return (
     <svg
