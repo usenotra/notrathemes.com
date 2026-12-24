@@ -11,6 +11,7 @@ import {
   THEME_MANIFEST_FILE,
 } from "../constants/theme";
 import type { ThemeIssue } from "../types/check";
+import type { RegistryIndex } from "../types/theme";
 import { checkThemeCss } from "./css-contract";
 import { catalogProblems } from "./listing";
 import {
@@ -203,7 +204,17 @@ export async function checkThemes(options: CheckOptions): Promise<CheckResult> {
     options.root,
     join(options.registryDir, REGISTRY_INDEX_FILE)
   );
-  const { items } = await readRegistryIndex(options.registryDir);
+  let items: RegistryIndex["items"] = [];
+  try {
+    ({ items } = await readRegistryIndex(options.registryDir));
+  } catch (error) {
+    issues.push({
+      file: indexFile,
+      rule: "json",
+      message: error instanceof Error ? error.message : String(error),
+    });
+    return { checked, issues };
+  }
   const listed = items.map((item) => item.name);
   for (const message of catalogProblems(items)) {
     issues.push({ file: indexFile, rule: "registry", message });

@@ -427,6 +427,18 @@ describe("checkThemes", () => {
     expect(found).toContain("registry/registry.json registry");
   });
 
+  test("reports a registry.json that isn't valid JSON", async () => {
+    await writeFile(join(root, "registry", "registry.json"), '{ "items": [');
+    const { issues } = await checkThemes({
+      root,
+      registryDir: join(root, "registry"),
+      schemaPath: REPO_PATHS.schema,
+    });
+    expect(issues.map((issue) => `${issue.file} ${issue.rule}`)).toContain(
+      "registry/registry.json json"
+    );
+  });
+
   test("doesn't follow links out of the theme folder", async () => {
     await writeFile(join(root, "secret"), "token");
     await symlink(
