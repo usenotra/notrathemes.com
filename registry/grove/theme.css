@@ -255,6 +255,10 @@
       order: -1;
     }
 
+    & [data-post-variant="card"] [data-post-byline] {
+      margin-left: -0.25rem;
+    }
+
     & [data-post-variant="card"] [data-post-byline] a > :first-child {
       display: none;
     }
@@ -486,6 +490,11 @@
       margin-top: 0;
     }
 
+    /* A release's own page: long titles stay within three lines. */
+    & #content h1[data-changelog-title] {
+      font-size: 2.5rem;
+    }
+
     & [data-changelog-layout="timeline"] > section + section {
       background: none;
     }
@@ -514,6 +523,13 @@
       [data-changelog-meta]::after {
       border-color: var(--accent);
       background: var(--accent);
+    }
+  }
+
+  /* The minimap would cover the dates. */
+  @media (max-width: 85.99rem) {
+    & #content .changelog-minimap {
+      display: none;
     }
   }
 }

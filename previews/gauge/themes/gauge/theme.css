@@ -617,6 +617,11 @@
       margin-block: 0;
     }
 
+    /* The grid's gap spaces the code, so its own margin would push it off its label. */
+    & [data-changelog-layout] .mdx-content .code-block pre {
+      margin-block: 0;
+    }
+
     & [data-changelog-layout] .mdx-content > h2 {
       grid-column: 1;
       margin: 0;

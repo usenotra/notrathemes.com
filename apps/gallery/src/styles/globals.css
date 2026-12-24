@@ -68,8 +68,9 @@
   /* A touch darker than the outline, so small white text on it passes AA. */
   --selection-fill: #8250ee;
   --frame-line: #1e1e1e14;
-  --card: linear-gradient(180deg, #f8f5fe, #ede6fb);
-  --card-line: #8b5cf61f;
+  --card: #f7f7f7;
+  --card-line: #1e1e1e0f;
+  --card-line-hover: #1e1e1e40;
   color-scheme: light;
 }
 
@@ -90,8 +91,9 @@
   --wash: #2a2140;
   --wash-hover: #c8b2ee1f;
   --frame-line: #ffffff24;
-  --card: linear-gradient(180deg, #1c1829, #2a2140);
-  --card-line: #ffffff14;
+  --card: #1a1a1d;
+  --card-line: #ffffff12;
+  --card-line-hover: #ffffff4d;
   color-scheme: dark;
 }
 
@@ -309,7 +311,7 @@
     object-position: top;
   }
 
-  /* A box in the hero's lavender. The screenshot runs off its bottom edge. */
+  /* A plain box. The screenshot runs off its bottom edge. */
   .theme-card {
     display: flex;
     flex-direction: column;
@@ -332,7 +334,7 @@
 
     @media (hover: hover) {
       &:hover {
-        box-shadow: 0 0 0 2px var(--selection);
+        box-shadow: 0 0 0 1px var(--card-line-hover);
       }
     }
   }
@@ -344,7 +346,7 @@
     background: var(--background);
     box-shadow:
       0 0 0 1px var(--frame-line),
-      0 8px 32px -8px #1e1e1e29;
+      0 4px 16px -8px #1e1e1e1f;
   }
 
   .selected-text {

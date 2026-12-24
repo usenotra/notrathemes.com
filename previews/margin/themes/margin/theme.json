@@ -1,7 +1,7 @@
 {
   "$schema": "https://usenotra.com/schemas/theme.json",
   "name": "margin",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "description": "A research journal with dates in the margin, serif text and thin guide lines.",
   "tokens": {
     "light": {
