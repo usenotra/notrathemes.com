@@ -4,10 +4,16 @@
  *
  *   bun run finish acme
  */
-import { THEME_NAME } from "@notra-themes/core/constants/theme";
+import {
+  THEME_MANIFEST_FILE,
+  THEME_NAME,
+} from "@notra-themes/core/constants/theme";
+
+import { REPO_PATHS } from "./paths";
 
 const name = process.argv[2] ?? "";
-if (!THEME_NAME.test(name)) {
+const manifest = `${REPO_PATHS.registry}/${name}/${THEME_MANIFEST_FILE}`;
+if (!(THEME_NAME.test(name) && (await Bun.file(manifest).exists()))) {
   console.error("Usage: bun run finish <theme>");
   process.exit(1);
 }

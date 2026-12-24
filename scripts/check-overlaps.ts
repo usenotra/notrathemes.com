@@ -134,6 +134,13 @@ const themes = gallery.filter(
     theme.source === "registry" &&
     (only.length === 0 || only.includes(theme.id))
 );
+const unknown = only.filter((id) => !themes.some((theme) => theme.id === id));
+if (unknown.length > 0) {
+  console.error(
+    `There is no theme in registry/ called ${unknown.join(" or ")}.`
+  );
+  process.exit(1);
+}
 const browser = await chromium.launch();
 const failed: string[] = [];
 
