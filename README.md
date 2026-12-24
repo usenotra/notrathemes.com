@@ -6,8 +6,6 @@ Minimal, open source themes for [Notra Sites](https://www.usenotra.com/sites) bl
 | --- | --- |
 | [Plain](registry/plain) | Text first. One narrow column and posts as a dated list. |
 | [Essay](registry/essay) | A serif reading theme on warm paper. |
-| [Console](registry/console) | Monospace everywhere, like a well-kept README. |
-| [Ledger](registry/ledger) | An editorial grid with big headings and square images. |
 | [Studio](registry/studio) | Warm and calm, with posts as filled panels. |
 | [Margin](registry/margin) | A research journal: sans headings, serif text, dates in the margin. |
 | [Grove](registry/grove) | Cool and airy, with light headings and covers in soft frames. |
@@ -52,6 +50,7 @@ bun run check               # lint, format, theme checks, generated files, types
 bun run test
 bun run format
 bun run registry:build      # /r/*.json and the gallery's theme data
+bun run preview <name>      # the demo site in one theme, live
 bun run previews:sync       # previews/<name>/ from content/demo and registry/
 bun run shots <name>        # screenshots for the gallery
 bun run build               # the gallery, prerendered

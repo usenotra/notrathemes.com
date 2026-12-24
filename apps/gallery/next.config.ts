@@ -28,6 +28,15 @@ const config: NextConfig = {
       },
     ]);
   },
+  redirects() {
+    // Themes that left the gallery. Sites that installed them keep their copy.
+    return Promise.resolve(
+      ["console", "ledger"].flatMap((id) => [
+        { source: `/themes/${id}`, destination: "/", permanent: false },
+        { source: `/demo/${id}/:path*`, destination: "/", permanent: false },
+      ])
+    );
+  },
   headers() {
     // Dev needs eval for Fast Refresh, so the headers only apply to builds.
     if (process.env.NODE_ENV !== "production") {
