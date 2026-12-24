@@ -1,0 +1,25 @@
+{
+  "$schema": "https://usenotra.com/schemas/theme.json",
+  "name": "relay",
+  "version": "1.0.0",
+  "description": "Open and light, with wide covers, regular-weight headings and small filled labels.",
+  "tokens": {
+    "light": {
+      "background": "#FCFCFC",
+      "foreground": "#191919",
+      "card": "#F4F4F4",
+      "muted": "#EEEEEE",
+      "muted-foreground": "#6B6B6B",
+      "border": "#E2E2E2"
+    },
+    "dark": {
+      "background": "#141414",
+      "foreground": "#EDEDED",
+      "card": "#1D1D1D",
+      "muted": "#282828",
+      "muted-foreground": "#9D9D9D",
+      "border": "#333333"
+    },
+    "headingWeight": 400
+  }
+}

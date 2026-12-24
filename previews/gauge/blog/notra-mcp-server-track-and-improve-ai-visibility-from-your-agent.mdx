@@ -1,0 +1,163 @@
+---
+title: "Notra's MCP server: track and improve your AI visibility from Claude, ChatGPT or Cursor"
+description: "Notra's MCP server gives Claude, ChatGPT, Cursor and your own agents more than 150 GEO and content tools. We connected it to our own workspace to test it."
+date: "2026-11-24T16:00:00.000Z"
+updated: "2026-12-12T12:00:00.000Z"
+author: "notra"
+tags:
+  - "Product"
+image: /images/notra-mcp-server.webp
+imageAlt: "Notra's MCP page with the headline Notra, for your agent, the one-line Claude Code install command and buttons for other AI apps."
+---
+
+Notra runs a hosted MCP server at `https://mcp.usenotra.com/mcp`. Once you connect it to Claude, ChatGPT, Cursor, Claude Code or an agent you built yourself, the agent can read and change what's in your Notra workspace, from AI visibility data and competitors to posts, schedules and site traffic.
+
+That includes the content side. In one conversation, an agent can find a prompt where AI answers leave you out, plan a brief for it, have Notra write the post in your brand voice and open a pull request on your blog.
+
+Our [Claude connector](https://www.usenotra.com/blog/notra-is-now-a-verified-claude-connector) and [ChatGPT plugin](https://www.usenotra.com/blog/notra-is-now-available-as-a-chatgpt-plugin) connect to this server, and our [Composio toolkit](https://www.usenotra.com/blog/notra-is-now-available-on-composio) has most of the same tools. This post covers what the server can do and how to connect it.
+
+## What's new in December
+
+We first published this post on November 24. Since then the server has picked up Shelf Space, a credit balance, an event log your agent can poll and a few smaller changes. Nothing changes in how you connect, so an agent that's already set up sees the new tools on its next session.
+
+### Shelf Space
+
+Shelf Space is the list of pages AI answers cite for your prompts, such as listicles, review sites and community threads, and whether your brand is on each one. Getting onto a page the engines already cite is one of the more direct ways to show up in their answers.
+
+`list_geo_shelf_next` is the place to start. It returns the few pages worth the most work right now, each with a next step, the reason for it and a suggested action. When we asked it about Notra, the top entry was a "14 Best AI Visibility Tools in 2026" listicle on surfer.ai. AI answers had cited it 56 times in the last 30 days across 10 of our prompts. The reason Notra gave was "Lists Scrunch, Promptwatch, AthenaHQ, Profound, and 9 more, not Notra.", and the suggested action was to pitch the editor.
+
+```json
+list_geo_shelf_next { "projectId": "...", "limit": 3 }
+```
+
+The other tools cover the rest of the work. `list_geo_shelf` gives you the full list with the dashboard's filters and sorting, and `get_geo_shelf_entry` opens one page with its citing prompts and outreach state. `update_geo_shelf_entry` tracks the page like a ticket, with a status, assignee, due date, priority and notes, and `add_geo_shelf_entry` adds a page by hand. None of them contact anyone. To assign a page to yourself with `me`, connect with OAuth or an account API key, because a workspace key doesn't act as a person.
+
+### Credit balance
+
+`get_credits` shows the workspace's AI credit balance: what's left, what was granted and what's been used this period, whether overage is allowed and when the balance resets. Writing posts, chat, Autopilot runs and GEO scans all use credits, so an agent can check before it starts something expensive. It works with any key for the workspace.
+
+```json
+get_credits {}
+```
+
+If your plan includes AI usage instead of credits, `credits` comes back as `null`. That's what our own workspace returns.
+
+### An event log to poll
+
+Claude Code, Cursor and Codex can't receive webhooks, so they had no way to hear about a finished Autopilot run or a GEO alert. `list_events` lets them catch up instead. It returns the same bodies your webhooks get, oldest first, with a `nextCursor` to send on the next call. Notra keeps events for 30 days.
+
+```json
+list_events { "types": ["autopilot.run.finished", "geo.alert.triggered"] }
+```
+
+It needs the `events.read` permission. Event text can come from crawled pages or other people, so the tool tells agents to treat it as data and read details with the matching tool, such as `get_autopilot_run` for a run.
+
+### Autopilot from a workspace key
+
+A workspace API key can now read Autopilot's status, findings, runs and daily brief. If an owner or admin grants it `autopilot.write`, it can also start and stop runs and run saved workflows, which is useful for CI jobs that have no person signed in. Outreach and changes to settings still need OAuth or an account API key.
+
+`run_autopilot_workflow` also takes an optional `input` object, up to 8 KB, that says why the run started:
+
+```json
+run_autopilot_workflow { "workflowId": "...", "input": { "reason": "Release 2.4 shipped" } }
+```
+
+Notra stores it with the run, and the workflow's steps can read it as `{{trigger.input.reason}}`. Steps treat it as data, never as instructions. In the dashboard, the run shows it on its trigger step.
+
+### Smaller changes
+
+- `get_geo_search_console` takes `minPosition` and `maxPosition`. Our last Search Console sync stored 80 top queries, and asking for positions 5 to 20 left 50 of them, the ones close enough to page one to be worth work. Positions are averages, so a maximum of 20 includes 20.9.
+- `list_github_activity` returns a short excerpt of each pull request body by default, which keeps a week of merged work small enough for an agent to read. Pass `detail: "full"` for whole descriptions, and `search` to keep only items whose title, body or labels contain a word.
+
+## What it found in our own workspace
+
+We track Notra's own brand in Notra, so we connected an agent to our workspace and asked how we're doing. These numbers are from November.
+
+### Where we stand
+
+The agent started with `get_geo_snapshot`, which summarizes a project and suggests what to look at next. In the last 30 days, Notra checked 11 answer engines 3,112 times, and the answers mentioned us in 4.3% of those checks.
+
+The rate depends a lot on the engine:
+
+| Engine | Checks | Mentioned us |
+| --- | --- | --- |
+| fx (GPT-6.1 Sol) | 136 | 22.8% |
+| Claude Code (Opus 5.5) | 136 | 16.9% |
+| Claude Sonnet 5.5 with search | 418 | 7.2% |
+| Perplexity Sonar | 418 | 6.5% |
+| Gemini | 449 | 3.3% |
+| Claude Haiku 5.5 with search | 132 | 3.0% |
+| ChatGPT | 660 | 0.5% |
+| Google AI Overviews | 297 | 0% |
+| GPT-6 Luna with search | 176 | 0% |
+| Claude Haiku 5.5 | 154 | 0% |
+| OpenCode (GPT-6.1 Sol) | 136 | 0% |
+
+The two coding agents at the top mention us most often. OpenCode ran the same model as fx and never mentioned us once, so it's worth tracking the agent as well as the model. ChatGPT and Google AI Overviews almost never mention us.
+
+### Where competitors show up instead
+
+Next, the agent called `list_geo_content_gaps`, which lists prompts where at least half of the engines leave your brand out. We had nine. One of them is "What's a good alternative to Profound or Peec AI for tracking AI search visibility?", where ChatGPT, Gemini and Google AI Overviews name Otterly.AI, AthenaHQ and Scrunch.
+
+Our biggest gap was a prompt about changelogs: "We're a small dev team and need release notes without writing every update by hand. What affordable tools can turn merged PRs into changelogs?" All 11 engines answered it without mentioning Notra. The gap also lists the web searches the engines ran while answering, such as "release-drafter vs release-please vs semantic-release changelog 2026", so you can see which pages you'd have to compete with.
+
+### What people search for
+
+`list_geo_prompt_suggestions` turns your Google Search Console queries into prompts you could track. One of ours started as a search for "profound vs scrunch ai vs jam: feature comparison", and Notra turned it into a prompt that asks whether any of those tools also help you create content or only track it. This post is partly our answer.
+
+### From gap to post
+
+For any gap, the agent can call `plan_geo_content_brief` to research the topic and save a brief, then show it to you. Once you approve it, `approve_geo_content_brief` starts Notra's writer, and the finished article shows up as a post written in your brand voice. `publish_post_to_site` then opens a pull request on your [Notra Site](https://www.usenotra.com/blog/introducing-notra-sites), and the post goes live when someone merges it.
+
+If you'd rather have your own agent write the article, it calls `claim_geo_content` first. Notra's writer and [Autopilot](https://www.usenotra.com/features/autopilot) leave a claimed gap alone, and the dashboard shows which agent is writing it.
+
+## What your agent can do
+
+The server has more than 150 tools. Most of them fall into these groups:
+
+- Diagnosis: visibility per engine, daily trends, sentiment, what changed since the last scan and which sources AI answers cite.
+- Tracking: prompts, suggestions from Search Console, competitors and scans.
+- Content: content gaps, briefs, post generation, scheduling and publishing to your site.
+- Traffic: which AI crawlers and agents read your site, which pages they cite and how many people arrive from an AI answer, next to your [web analytics](https://www.usenotra.com/blog/notra-web-analytics).
+- Your own MCP server, if you run one: which agents call it, which tools fail and which tools nobody calls.
+
+The [MCP docs](https://www.usenotra.com/docs/devtools/mcp) list every tool. The [use cases page](https://www.usenotra.com/mcp/use-cases) has 13 workflows you can copy, such as a [weekly AI visibility brief](https://www.usenotra.com/mcp/use-cases/weekly-ai-visibility-brief) or [answer gaps turned into Linear issues](https://www.usenotra.com/mcp/use-cases/answer-gaps-to-linear-issues).
+
+## What it asks you first
+
+An agent that can publish for you should check with you before it spends credits or makes a change you can't take back, so the server works like this:
+
+- When you sign in, you pick the workspace and an access level of Read only, Write only or Full access, and the agent can't go beyond it.
+- Scans, sequence runs, content briefs and the writer use AI credits and can take minutes. The server tells agents to confirm with you before they start them.
+- `publish_post_to_site` always opens or updates a pull request, so a new post goes live only when someone merges it.
+- Webhook secrets, ingest tokens and analytics imports that need another provider's credentials are only managed in the dashboard.
+
+## How to connect
+
+In Claude, add Notra from the [Claude directory](https://claude.ai/directory/notra). In ChatGPT, install [Notra's plugin](https://chatgpt.com/plugins/plugin_asdk_app_6ad054bf08248191a320ed1334e3ffde). Both send you to Notra to sign in, so there's no server URL or API key to copy.
+
+In Claude Code, run:
+
+```bash
+claude mcp add --transport http notra https://mcp.usenotra.com/mcp
+```
+
+In Cursor, add the server to `mcp.json`:
+
+```json
+{
+  "mcpServers": {
+    "notra": {
+      "url": "https://mcp.usenotra.com/mcp"
+    }
+  }
+}
+```
+
+If you only need the GEO tools, add `?toolsets=geo` to the URL so your client loads fewer tool definitions into the agent's context. Headless agents and CI can send a Notra API key instead of signing in, and clients that only support stdio can run the `@usenotra/mcp` package from npm.
+
+The [MCP page](https://www.usenotra.com/mcp) has setup steps for 17 AI apps, including Gemini CLI, Grok, Lovable, v0 and Bolt.
+
+## What's next
+
+We add tools to the server as we ship new features in Notra. If a tool is missing or doesn't work the way you expect, ask your agent to send us feedback with `submit_feedback`, which works without signing in. We read every report.
