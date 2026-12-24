@@ -305,6 +305,9 @@ describe("CSS contract", () => {
 
   test("reports a parse error instead of throwing", () => {
     expect(rules(".callout { color: var(--accent);")).toEqual(["css/parse"]);
+    expect(rules('.callout[data-x!="a"] { margin: 0; }')).toEqual([
+      "css/parse",
+    ]);
   });
 });
 

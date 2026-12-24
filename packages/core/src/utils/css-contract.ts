@@ -567,6 +567,22 @@ export function checkThemeCss(
     ];
   }
   const issues: ThemeIssue[] = [];
+  root.walkRules((rule) => {
+    try {
+      selectorParser().astSync(rule.selector);
+    } catch (error) {
+      const reason = error instanceof Error ? error.message : String(error);
+      issues.push({
+        file,
+        rule: "css/parse",
+        message: `"${rule.selector}" isn't a valid selector. ${reason}`,
+        ...position(rule),
+      });
+    }
+  });
+  if (issues.length > 0) {
+    return issues;
+  }
   root.walk((node) => {
     if (node.type === "rule") {
       issues.push(...checkRule(node, file, theme));
