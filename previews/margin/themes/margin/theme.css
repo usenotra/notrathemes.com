@@ -51,12 +51,7 @@
     }
 
     /* Everything but dates and contents starts at the text column. */
-    &
-      :is(
-        [data-area-hero]:not(.hero-wash) > div,
-        .author-profile,
-        .author-post-count
-      ),
+    & :is([data-area-hero] > div, .author-profile, .author-post-count),
     &[data-notra-page="tag"] #content header,
     & #content article:has(> #header):not(:has(> aside)),
     &[data-notra-area="changelog"][data-notra-page="entry"]
@@ -65,6 +60,10 @@
       > :not(:has(> article)) {
       padding-left: var(--margin-indent);
     }
+  }
+
+  & [data-area-hero] {
+    border-radius: 0;
   }
 
   & [data-site-areas] a[aria-current="page"] {
@@ -105,20 +104,23 @@
     text-transform: none;
   }
 
+  /* Square corners everywhere. */
   &
     :is(
       .btn,
       .post-tag,
       .changelog-version,
       .image-outline:not([data-notra-image="avatar"]),
+      [data-mobile-toc],
+      .page-actions-menu,
+      .author-social,
       .callout,
       .tabs,
       .card,
       .frame > div,
       .mdx-content img,
       .mdx-content code,
-      .mdx-content .code-block pre,
-      [data-mobile-toc]
+      .mdx-content .code-block pre
     ) {
     border-radius: 0;
   }
@@ -152,11 +154,6 @@
     background: transparent;
     padding: 1.625rem 0;
 
-    &:hover {
-      border-color: var(--border);
-      background: transparent;
-    }
-
     & > div:not([data-post-media]),
     & > div > div {
       display: contents;
@@ -183,7 +180,6 @@
       font-weight: var(--font-heading-weight);
       line-height: 1.3;
       letter-spacing: -0.015em;
-      color: var(--foreground);
     }
 
     & [data-post-title] a::after {
@@ -240,7 +236,6 @@
   & .mdx-content {
     font-family: var(--margin-serif);
     font-size: 1.0625rem;
-    line-height: 1.6;
   }
 
   & .mdx-content :is(h1, h2, h3, h4, blockquote, figcaption, table) {
@@ -306,8 +301,7 @@
     gap: 2rem;
   }
 
-  & :is(#pagination, #related-posts) a,
-  & :is(#pagination, #related-posts) a:hover {
+  & :is(#pagination, #related-posts) a {
     border: 0;
     background: transparent;
     padding: 0;
