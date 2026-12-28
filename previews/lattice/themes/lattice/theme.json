@@ -1,0 +1,25 @@
+{
+  "$schema": "https://usenotra.com/schemas/theme.json",
+  "name": "lattice",
+  "version": "1.0.0",
+  "description": "One framed grid with shared lines, where every post is a cell.",
+  "tokens": {
+    "light": {
+      "background": "#FAFAFA",
+      "foreground": "#1A1A1A",
+      "card": "#FFFFFF",
+      "muted": "#F0F0F0",
+      "muted-foreground": "#636363",
+      "border": "#E2E2E2"
+    },
+    "dark": {
+      "background": "#0D0D0D",
+      "foreground": "#EDEDED",
+      "card": "#151515",
+      "muted": "#1F1F1F",
+      "muted-foreground": "#979797",
+      "border": "#2A2A2A"
+    },
+    "headingWeight": 600
+  }
+}

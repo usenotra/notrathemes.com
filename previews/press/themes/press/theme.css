@@ -1,0 +1,1107 @@
+/*
+ * Press: a front page. A large title between rules, the lead story in the
+ * middle with the others in columns beside it, and pictures below the text.
+ */
+
+/* Settings */
+/* :root:where() ties with the renderer's :root and still loses to the site's CSS. */
+:root:where([data-notra-theme="press"]) {
+  --layout-index: 75rem;
+  --layout-post: 75rem;
+  --layout-reading: 40rem;
+}
+
+:where(html[data-notra-theme="press"]) {
+  --press-text: 40rem;
+  --press-gap: 2.25rem;
+  /* Eight lines of a release's summary, and the space above them. */
+  --press-serif: Georgia, "Noto Serif", "Times New Roman", serif;
+  --press-rule: 1px solid var(--border);
+  --press-ink: 1px solid var(--foreground);
+  --press-bar: 3px solid var(--foreground);
+
+  /* Shell */
+  & #navbar {
+    border-bottom: var(--press-rule);
+    background: var(--page-background);
+    backdrop-filter: none;
+  }
+
+  /* These scroll or clip, so the focus ring goes inside. */
+  & [data-site-areas] a,
+  & .tabs [role="tab"] {
+    border-radius: 0;
+    outline-offset: -2px;
+  }
+
+  & [data-post-title] a::after {
+    border-radius: 0;
+  }
+
+  & [data-site-areas] a[aria-current="page"] {
+    background: transparent;
+    color: var(--foreground);
+  }
+
+  & :is(#topbar-cta-button, #topbar-primary-button) > a {
+    border-radius: 0;
+  }
+
+  & #mobile-nav > div > a {
+    border-radius: 0;
+  }
+
+  &:is([data-notra-page="author"], [data-notra-page="tag"]) #page-title {
+    font-size: clamp(2.5rem, 6vw, 4rem);
+    line-height: 1;
+    letter-spacing: -0.03em;
+  }
+
+  &[data-notra-area="changelog"][data-notra-page="entry"] #page-title {
+    font-size: clamp(2.25rem, 6vw, 3.25rem);
+  }
+
+  /* The masthead: the title, then the description on a line between two rules. */
+  & [data-area-hero] > div {
+    align-items: center;
+    gap: 1.25rem;
+    padding-top: clamp(1rem, 3vw, 2rem);
+    text-align: center;
+  }
+
+  & [data-area-hero] #page-title {
+    max-width: none;
+    font-size: clamp(3rem, 9.5vw, 6.5rem);
+    line-height: 0.95;
+    letter-spacing: -0.035em;
+  }
+
+  & [data-area-hero] [data-page-description] {
+    width: 100%;
+    max-width: none;
+    border-top: var(--press-ink);
+    border-bottom: var(--press-bar);
+    padding-block: 0.5rem;
+    color: var(--foreground);
+    font-size: 0.875rem;
+    line-height: 1.5;
+  }
+
+  & .blog-index {
+    gap: 1.75rem;
+  }
+
+  /* The category bar: square, like everything else. */
+  & .blog-index button[aria-pressed],
+  & .blog-index button[aria-pressed]::before,
+  & .blog-index form[role="search"] input {
+    border-radius: 0;
+  }
+
+  /* Room between the category bar and the stories. */
+  & .blog-index > div ~ :is(div:has(> ul), [data-category-list]) {
+    margin-top: 1.25rem;
+  }
+
+  & #content > [data-area-hero] + div {
+    margin-top: 1.75rem;
+  }
+
+  /* Post lists: headline, summary and author first, the picture below them. */
+  & [data-post-card],
+  & [data-post-card]:hover {
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+  }
+
+  & [data-post-card] {
+    padding: 0;
+  }
+
+  & [data-post-media] {
+    border-radius: 0;
+  }
+
+  & [data-post-card]:hover [data-post-media] img {
+    scale: none;
+  }
+
+  /* A story without a picture is only text. */
+  & #content [data-post-media]:not(:has(> img)) {
+    display: none;
+  }
+
+  &.dark [data-post-media] img {
+    filter: brightness(0.88);
+  }
+
+  & [data-post-card] [data-post-title] {
+    min-height: 0;
+    margin: 0;
+    color: var(--foreground);
+    font-size: 1.375rem;
+    font-weight: var(--font-heading-weight);
+    line-height: 1.14;
+    letter-spacing: -0.012em;
+    text-wrap: pretty;
+  }
+
+  & [data-post-card]:hover [data-post-title] {
+    text-decoration-color: var(--accent);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.12em;
+  }
+
+  & [data-post-card] [data-post-excerpt] {
+    margin: 0;
+    font-family: var(--press-serif);
+    font-size: 0.9375rem;
+    line-height: 1.45;
+  }
+
+  & [data-post-card] :is([data-post-meta], [data-post-byline]) {
+    gap: 0.125rem 0.625rem;
+    margin: 0;
+    padding: 0;
+    color: var(--muted-foreground);
+    font-size: 0.8125rem;
+    line-height: 1.5;
+  }
+
+  &
+    [data-post-card]
+    :is([data-post-meta], [data-post-byline])
+    :is(time, a, span) {
+    color: inherit;
+  }
+
+  & [data-post-card] :is([data-post-meta], [data-post-byline]) a:hover {
+    color: var(--foreground);
+    text-decoration: underline;
+  }
+
+  /* Names without portraits, in ink. */
+  &
+    [data-post-card]
+    :is([data-post-meta], [data-post-byline])
+    a
+    > :first-child:not(:last-child) {
+    display: none;
+  }
+
+  &
+    [data-post-card]
+    :is([data-post-meta], [data-post-byline])
+    a
+    > :last-child:not(:first-child) {
+    color: var(--foreground);
+    font-weight: 500;
+  }
+
+  & [data-post-card] [data-post-featured],
+  & [data-post-card] .post-tag {
+    border: 0;
+    background: transparent;
+    padding: 0;
+    color: var(--muted-foreground);
+    font-size: 0.8125rem;
+    font-weight: 400;
+    line-height: 1.5;
+  }
+
+  & [data-post-card] .post-tag:hover {
+    color: var(--foreground);
+    text-decoration: underline;
+  }
+
+  /* One line for the details, below the summary. */
+  &
+    :is([data-post-variant="card"], [data-post-variant="feature"])
+    > div:last-child {
+    display: flex;
+    flex: none;
+    flex-flow: row wrap;
+    align-content: flex-start;
+    align-items: baseline;
+    gap: 0.125rem 0.625rem;
+  }
+
+  &
+    :is([data-post-variant="card"], [data-post-variant="feature"])
+    :is([data-post-title], [data-post-excerpt]) {
+    flex: 0 0 100%;
+  }
+
+  &
+    :is([data-post-variant="card"], [data-post-variant="feature"])
+    [data-post-excerpt] {
+    margin-block: 0.375rem 0.5rem;
+  }
+
+  & [data-post-variant="card"] > div:last-child {
+    flex: 1;
+  }
+
+  & [data-post-variant="card"] [data-post-title] {
+    order: -3;
+  }
+
+  & [data-post-variant="card"] [data-post-excerpt] {
+    order: -2;
+  }
+
+  & [data-post-variant="card"] [data-post-byline] {
+    order: -1;
+  }
+
+  & [data-post-variant="feature"] {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+  }
+
+  & [data-post-variant="feature"] > [data-post-media] {
+    order: 1;
+  }
+
+  & [data-post-variant="feature"] > div:last-child {
+    justify-content: center;
+    text-align: center;
+  }
+
+  & [data-post-variant="feature"] > div:last-child > div {
+    display: contents;
+  }
+
+  &
+    [data-post-variant="feature"]
+    :is([data-post-featured], [data-post-excerpt] ~ ul) {
+    order: 1;
+  }
+
+  & [data-post-variant="feature"] [data-post-title] {
+    font-size: clamp(2.25rem, 4vw, 3rem);
+    line-height: 1.02;
+    letter-spacing: -0.025em;
+    text-wrap: balance;
+  }
+
+  & [data-post-variant="feature"] [data-post-excerpt] {
+    margin-block: 0.75rem;
+    font-size: clamp(1.0625rem, 1.5vw, 1.1875rem);
+    line-height: 1.4;
+  }
+
+  & #content ul:has(> li > [data-post-card]) {
+    margin-bottom: 0;
+  }
+
+  @media (min-width: 40rem) {
+    /* Every story draws the rules on its left and above it; the clip hides the outer ones. */
+    & #content ul:has(> li > [data-post-card]:not([data-post-variant="row"])) {
+      gap: var(--press-gap);
+      clip-path: inset(-0.5rem);
+    }
+
+    &
+      #content
+      ul:has(> li > [data-post-card]:not([data-post-variant="row"]))
+      > li {
+      position: relative;
+      display: block;
+      grid-row: auto;
+      border: 0;
+      padding: 0;
+    }
+
+    &
+      #content
+      ul:has(> li > [data-post-card]:not([data-post-variant="row"]))
+      > li::before {
+      content: "";
+      position: absolute;
+      inset-block: 0;
+      left: calc(var(--press-gap) / -2);
+      border-left: var(--press-rule);
+    }
+
+    &
+      #content
+      ul:has(> li > [data-post-card]:not([data-post-variant="row"]))
+      > li::after {
+      content: "";
+      position: absolute;
+      inset-inline: 0;
+      top: calc(var(--press-gap) / -2);
+      border-top: var(--press-rule);
+    }
+
+    & .blog-index > div:has(> ul) {
+      gap: var(--press-gap);
+    }
+
+    & [data-post-variant="card"] {
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 1rem;
+      height: 100%;
+    }
+
+    & [data-post-variant="card"] > [data-post-media] {
+      order: 1;
+    }
+  }
+
+  @media (min-width: 48rem) {
+    & #content ul:has(> li > [data-post-variant="card"]) {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    &
+      #content
+      ul:has(> li > [data-post-variant="card"])
+      > li:has(> [data-post-variant="feature"]) {
+      grid-column: 1 / -1;
+    }
+  }
+
+  /* Wide screens: the lead spans the two middle columns, the next four go beside it. */
+  @media (min-width: 64rem) {
+    &
+      #content
+      ul:has(> li:first-child > [data-post-variant="feature"]):has(
+        > li:nth-child(2)
+      ) {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      grid-template-rows: auto 1fr;
+
+      & > li:first-child {
+        grid-area: 1 / 2 / span 2 / span 2;
+      }
+
+      & > li:first-child::before {
+        right: calc(var(--press-gap) / -2);
+        border-right: var(--press-rule);
+      }
+
+      & > li:nth-child(2) {
+        grid-area: 1 / 1 / span 2;
+      }
+
+      & > li:nth-child(3) {
+        grid-area: 1 / 4 / span 2;
+      }
+
+      & > li:nth-child(3):not(:last-child) {
+        grid-area: 1 / 4;
+      }
+
+      & > li:nth-child(4) {
+        grid-area: 2 / 4;
+      }
+
+      & > li:nth-child(2):nth-last-child(n + 4) {
+        grid-area: 1 / 1;
+      }
+
+      & > li:nth-child(3):nth-last-child(n + 3) {
+        grid-area: 2 / 1;
+      }
+
+      & > li:nth-child(4):nth-last-child(n + 2) {
+        grid-area: 1 / 4;
+      }
+
+      & > li:nth-child(5) {
+        grid-area: 2 / 4;
+      }
+
+      & > li:nth-child(-n + 5):not(:first-child)::before {
+        content: none;
+      }
+
+      & > li:nth-child(-n + 5) [data-post-excerpt] {
+        -webkit-line-clamp: 4;
+      }
+
+      & > li:nth-child(2) > [data-post-variant="card"] > div:last-child,
+      &
+        > li:nth-child(3):last-child
+        > [data-post-variant="card"]
+        > div:last-child {
+        flex: none;
+      }
+
+      /* The lead picture fills its column, so it ends where the stories beside it do. */
+      &
+        > li:first-child
+        > [data-post-variant="feature"]
+        > [data-post-media]:has(> img) {
+        display: grid;
+        flex: 1;
+      }
+
+      /* Without a picture, a larger headline fills the lead's column. */
+      &
+        > li:first-child
+        > [data-post-variant="feature"]:not(:has(> [data-post-media] > img)) {
+        & [data-post-title] {
+          font-size: clamp(3.25rem, 5.2vw, 4.25rem);
+          line-height: 0.98;
+        }
+
+        & [data-post-excerpt] {
+          font-size: 1.375rem;
+        }
+      }
+
+      & > li:first-child [data-post-media] img {
+        min-height: 100%;
+      }
+
+      /* Of two stories in one column, only the lower one has room for a picture. */
+      & > li:nth-child(3):nth-last-child(2) [data-post-media],
+      & > li:nth-child(2):nth-last-child(n + 4) [data-post-media],
+      & > li:nth-child(4):nth-last-child(n + 2) [data-post-media] {
+        display: none;
+      }
+
+      /* With only two posts, the lead starts on the left. */
+      &:has(> li:nth-child(2):last-child) > li:first-child {
+        grid-area: 1 / 1 / span 2 / span 3;
+      }
+
+      & > li:nth-child(2):last-child {
+        grid-area: 1 / 4 / span 2;
+      }
+    }
+  }
+
+  /* A lead on its own: the picture beside the headline. */
+  @media (min-width: 48rem) {
+    &
+      #content
+      :is([data-category-featured], .author-profile + section, li:only-child)
+      [data-post-variant="feature"]:has(> [data-post-media] > img) {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr);
+      align-items: start;
+      gap: var(--press-gap);
+    }
+
+    &
+      #content
+      :is([data-category-featured], .author-profile + section, li:only-child)
+      [data-post-variant="feature"]
+      > div:last-child {
+      justify-content: flex-start;
+      text-align: start;
+    }
+  }
+
+  & .author-profile + section {
+    margin-top: 2rem;
+    border-top: var(--press-bar);
+    padding-top: 1.25rem;
+  }
+
+  & .author-bio {
+    margin-top: 1rem;
+    font-family: var(--press-serif);
+    font-size: 1.0625rem;
+    line-height: 1.5;
+  }
+
+  & .author-profile + section [data-post-excerpt] {
+    max-width: var(--press-text);
+  }
+
+  & .author-social {
+    border-radius: 0;
+  }
+
+  /* The cards layout: text only, with the first story over two columns. */
+  @media (min-width: 64rem) {
+    & #content .blog-cards {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+
+    & #content .blog-cards > li:first-child {
+      grid-column: span 2;
+    }
+
+    & #content .blog-cards:has(> li:nth-child(4)) > li:first-child {
+      grid-row: span 2;
+    }
+
+    & #content .blog-cards > li:first-child [data-post-title] {
+      font-size: 3rem;
+      line-height: 1.02;
+      letter-spacing: -0.025em;
+    }
+
+    & #content .blog-cards > li:first-child [data-post-excerpt] {
+      font-size: 1.1875rem;
+    }
+  }
+
+  @media (max-width: 39.99rem) {
+    & #content .blog-cards > li + li {
+      border-top: var(--press-rule);
+      padding-top: 1.5rem;
+    }
+  }
+
+  /* Keeps the focus ring visible. */
+  & [data-post-variant="box"] {
+    overflow: visible;
+  }
+
+  & [data-post-variant="box"] > div {
+    gap: 0.5rem;
+  }
+
+  & [data-post-variant="box"] [data-post-meta] {
+    margin-top: 0.75rem;
+  }
+
+  /* The list layout: date, headline and summary in three columns. */
+  & #content ul:has(> li > [data-post-variant="row"]) {
+    border: 0;
+  }
+
+  & [data-post-variant="row"] {
+    padding-block: 1.25rem;
+  }
+
+  & #content ul > li:first-child > [data-post-variant="row"] {
+    padding-top: 0;
+  }
+
+  & [data-post-variant="row"] > div:last-child {
+    flex-flow: row wrap;
+    align-items: baseline;
+    gap: 0.375rem 0.625rem;
+  }
+
+  & [data-post-variant="row"] :is([data-post-title], [data-post-excerpt]) {
+    flex: 0 0 100%;
+  }
+
+  & [data-post-variant="row"] [data-post-title] {
+    font-size: 1.625rem;
+    line-height: 1.1;
+    letter-spacing: -0.018em;
+    text-wrap: balance;
+  }
+
+  @media (min-width: 64rem) {
+    & [data-post-variant="row"] {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 5fr);
+      gap: var(--press-gap);
+    }
+
+    & [data-post-variant="row"] > div:last-child {
+      display: grid;
+      grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+      align-items: start;
+      column-gap: var(--press-gap);
+    }
+
+    & [data-post-variant="row"] [data-post-byline] {
+      grid-area: 2 / 1;
+      margin: 0;
+    }
+
+    & [data-post-variant="row"] [data-post-excerpt] {
+      grid-area: 1 / 2 / span 2;
+    }
+
+    & [data-post-variant="row"] [data-post-excerpt] ~ ul {
+      grid-area: 3 / 1;
+    }
+  }
+
+  /* Posts: headline over the full width, details in a column beside the text. */
+  & #header > p,
+  & #content article > div > [data-changelog-summary] {
+    font-family: var(--press-serif);
+    font-size: 1.1875rem;
+    line-height: 1.45;
+  }
+
+  /* The details of the compact header, in the same type as elsewhere. */
+  & .post-compact #header div:has(> time) {
+    font-family: var(--font-body);
+    font-size: 0.875rem;
+    letter-spacing: 0;
+    text-transform: none;
+  }
+
+  & #header > p {
+    max-width: 48rem;
+  }
+
+  & #header #page-title {
+    margin-top: 1.5rem;
+    font-size: clamp(2.5rem, 6vw, 4.25rem);
+    line-height: 0.98;
+    letter-spacing: -0.03em;
+  }
+
+  @media (max-width: 63.99rem) {
+    & #content article:has(> #header) {
+      max-width: var(--press-text);
+    }
+  }
+
+  @media (min-width: 64rem) {
+    & #content .post-compact:has(> aside) {
+      grid-template-columns: minmax(0, 44rem) 16rem;
+      justify-content: space-between;
+    }
+
+    & #content article:not(.post-compact):has(> #header ~ aside) {
+      grid-template-columns: 13rem minmax(0, var(--press-text)) minmax(0, 1fr);
+      column-gap: calc(var(--press-gap) * 2);
+    }
+
+    & #content article:not(.post-compact):has(> #header ~ aside) > #header {
+      grid-column: 1 / -1;
+      border-bottom: var(--press-bar);
+      padding-bottom: 1.75rem;
+    }
+
+    & #content article:not(.post-compact):has(> #header ~ aside) > div {
+      grid-column: 2;
+      padding-top: 2rem;
+    }
+
+    & #content article:not(.post-compact):has(> #header ~ aside) > aside {
+      grid-column: 1;
+      margin-top: 2rem;
+      margin-right: calc(var(--press-gap) * -1);
+      border-right: var(--press-rule);
+      padding-top: 0;
+      padding-right: var(--press-gap);
+    }
+  }
+
+  @media (min-width: 76rem) {
+    & #content article:not(.post-compact):has(> #header ~ aside) {
+      grid-template-columns:
+        minmax(0, 1fr) minmax(0, var(--press-text))
+        minmax(0, 1fr);
+    }
+  }
+
+  & #content .mdx-content {
+    font-family: var(--press-serif);
+    font-size: 1.0625rem;
+    line-height: 1.6;
+  }
+
+  & .mdx-content :is(h2, h3, h4) {
+    margin-top: 1.75em;
+    margin-bottom: 0.4em;
+    font-size: 1.875rem;
+    line-height: 1.1;
+    letter-spacing: -0.018em;
+  }
+
+  & .mdx-content h3 {
+    font-size: 1.4375rem;
+  }
+
+  & .mdx-content h4 {
+    font-size: 1.1875rem;
+  }
+
+  & .mdx-content code {
+    border-radius: 0;
+  }
+
+  & .mdx-content a {
+    text-decoration-color: var(--accent);
+    text-underline-offset: 0.2em;
+  }
+
+  & .mdx-content blockquote {
+    border-width: 0;
+    border-block: var(--press-ink);
+    padding: 1.125rem 0;
+    font-family: var(--font-heading);
+    font-size: 1.75rem;
+    font-weight: 400;
+    font-style: normal;
+    line-height: 1.2;
+    letter-spacing: -0.015em;
+    text-wrap: balance;
+  }
+
+  & .mdx-content blockquote p {
+    margin: 0;
+  }
+
+  & #content article > div > details {
+    border-width: 1px 0;
+    border-radius: 0;
+    padding-inline: 0;
+  }
+
+  & #content article > div > details > summary > span {
+    border-radius: 0;
+  }
+
+  & #table-of-contents > p {
+    font-family: var(--font-body);
+    font-size: 0.875rem;
+    font-weight: 600;
+    letter-spacing: 0;
+    text-transform: none;
+  }
+
+  & :is(#pagination, #related-posts) a,
+  & :is(#pagination, #related-posts) a:hover {
+    border-width: 1px 0 0;
+    border-color: var(--foreground);
+    border-radius: 0;
+    background: transparent;
+    padding: 0.75rem 0 0;
+  }
+
+  & :is(#pagination, #related-posts) {
+    border-top: 0;
+    padding-top: 0;
+  }
+
+  & #related-posts > h2 {
+    font-size: 1.4375rem;
+    font-weight: var(--font-heading-weight);
+  }
+
+  & :is(#pagination, #related-posts) a > span:nth-child(2) {
+    font-size: 1.125rem;
+    font-weight: var(--font-heading-weight);
+    line-height: 1.2;
+  }
+
+  & :is(#pagination, #related-posts ul) {
+    gap: 1.5rem var(--press-gap);
+  }
+
+  /* Blocks */
+  &
+    :is(
+      .image-outline:not([data-notra-image="avatar"]),
+      .callout,
+      .steps,
+      .tabs,
+      .card,
+      .accordion,
+      .accordion > summary,
+      .code-block,
+      .code-block-copy-button,
+      .mdx-content .code-block pre,
+      .page-actions-copy-button,
+      .page-actions-menu-button,
+      .page-actions-menu,
+      .page-actions-menu a,
+      .frame > div,
+      .mdx-content img
+    ) {
+    border-radius: 0;
+  }
+
+  & .callout {
+    border-width: 1px 0;
+    background: transparent;
+    padding: 0.875rem 0;
+  }
+
+  /* Callouts in a row share one line. */
+  & .callout + .callout {
+    margin-top: calc(-1.5rem - 1px);
+  }
+
+  & .callout [data-callout-title] {
+    font-weight: 700;
+  }
+
+  & .mdx-content .code-block pre {
+    --muted: var(--card);
+    --background: var(--card);
+    border: 0;
+  }
+
+  & .steps {
+    border-top: var(--press-ink);
+  }
+
+  & .steps > .step {
+    margin-block: 0;
+    border-bottom: var(--press-rule);
+    padding: 0.875rem 0 0.875rem 2.5rem;
+  }
+
+  & .step::before {
+    top: 0.8125rem;
+    justify-content: flex-start;
+    background: transparent;
+    color: var(--foreground);
+    font-family: var(--font-heading);
+    font-size: 1.75rem;
+    font-weight: var(--font-heading-weight);
+  }
+
+  /* Block titles are small headlines. */
+  & :is(.step > p, .card > div > :first-child, .accordion > summary) {
+    font-family: var(--font-heading);
+    font-size: 1.25rem;
+    font-weight: var(--font-heading-weight);
+    line-height: 1.25;
+    letter-spacing: -0.01em;
+  }
+
+  & .tabs {
+    border-width: 1px 0;
+  }
+
+  & .tabs > div {
+    padding-inline: 0;
+  }
+
+  & .tabs [role="tab"] {
+    font-family: var(--font-body);
+  }
+
+  & :is(.card-group, .columns) {
+    gap: 1.5rem var(--press-gap);
+  }
+
+  & .card,
+  & .card:hover {
+    border-width: 1px 0 0;
+    border-color: var(--foreground);
+    background: transparent;
+  }
+
+  & .card > div {
+    padding: 0.75rem 0 0;
+  }
+
+  & .table-scroll table {
+    border-block: var(--press-ink);
+  }
+
+  & .table-scroll th {
+    font-family: var(--font-body);
+    font-size: 0.8125rem;
+    font-weight: 600;
+  }
+  /* Charts and updates: labels and numbers in the same type as other details. */
+  & .chart,
+  & .update > div:first-child {
+    font-family: var(--font-body);
+  }
+
+  & .mdx-content .chart > p:first-child {
+    font-family: var(--font-heading);
+    font-size: 1.25rem;
+    line-height: 1.25;
+    letter-spacing: -0.01em;
+  }
+
+  & .mdx-content .chart > p:first-child strong {
+    font-weight: var(--font-heading-weight);
+  }
+
+  & .mdx-content .chart td :is(div, span) {
+    border-radius: 0;
+  }
+
+  & .update {
+    margin-block: 1.5rem 0;
+    padding-top: 1.25rem;
+  }
+
+  & .update + :not(.update) {
+    margin-top: 2rem;
+  }
+
+  /* Changelog: headline in a column on the left, the picture and the notes beside it. */
+  & [data-changelog-meta] {
+    font-size: 0.8125rem;
+  }
+
+  & [data-changelog-layout] [data-changelog-title] {
+    margin-top: 0.75rem;
+    font-size: clamp(1.875rem, 2.8vw, 2.25rem);
+    line-height: 1.05;
+    letter-spacing: -0.022em;
+  }
+
+  & #content [data-changelog-layout] article [data-changelog-summary] {
+    font-size: 1.0625rem;
+    line-height: 1.45;
+  }
+
+  & [data-changelog-layout] .mdx-content :is(h2, h3) {
+    margin-top: 1.5em;
+    margin-bottom: 0.3em;
+    font-size: 1.375rem;
+    line-height: 1.2;
+    letter-spacing: -0.012em;
+  }
+
+  & [data-changelog-layout] .mdx-content > :is(h2, h3):first-child {
+    margin-top: 0;
+  }
+
+  & [data-changelog-layout="timeline"] > section {
+    border-color: var(--foreground);
+    padding-block: 2.25rem;
+  }
+
+  & [data-changelog-layout="timeline"] > section:first-child {
+    padding-top: 0;
+  }
+
+  @media (min-width: 64rem) {
+    &[data-notra-page]:has([data-changelog-layout]) {
+      --layout-reading: var(--layout-post);
+    }
+
+    & [data-changelog-layout="timeline"] article:has(> [data-changelog-meta]) {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+      grid-template-rows: repeat(3, auto) 1fr auto;
+      column-gap: var(--press-gap);
+    }
+
+    &
+      [data-changelog-layout="timeline"]
+      article:has(> [data-changelog-meta])::before {
+      content: "";
+      grid-area: 1 / 2 / span 5;
+      margin-left: calc(var(--press-gap) / -2);
+      border-left: var(--press-rule);
+    }
+
+    & [data-changelog-layout="timeline"] [data-changelog-meta] {
+      grid-area: 1 / 1;
+    }
+
+    & [data-changelog-layout="timeline"] [data-changelog-meta] + div {
+      display: contents;
+    }
+
+    & [data-changelog-layout="timeline"] [data-changelog-meta] + div > * {
+      grid-area: 1 / 2 / span 4;
+      align-self: start;
+      margin-top: 0;
+    }
+
+    & [data-changelog-layout="timeline"] [data-changelog-meta] + div > h2 {
+      grid-area: 2 / 1;
+      margin-top: 0.75rem;
+    }
+
+    & [data-changelog-layout="timeline"] article [data-changelog-summary] {
+      grid-area: 3 / 1;
+      margin-top: 0.75rem;
+    }
+
+    &
+      [data-changelog-layout="timeline"]
+      [data-changelog-meta]
+      + div
+      > .mdx-content {
+      grid-area: 1 / 2 / span 5;
+      max-width: var(--press-text);
+    }
+
+    &
+      [data-changelog-layout="timeline"]
+      article
+      [data-changelog-title]
+      ~ :not([data-changelog-summary])
+      + .mdx-content {
+      grid-area: 5 / 2;
+      margin-top: 1.75rem;
+    }
+  }
+
+  /* The cards and compact layouts: dates in a narrow column on the left. */
+  & [data-changelog-layout="cards"] {
+    gap: 2.25rem;
+  }
+
+  & [data-changelog-layout="cards"] article {
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    padding: 0;
+  }
+
+  & [data-changelog-layout="cards"] section + section article {
+    border-top: var(--press-ink);
+    padding-top: 1.25rem;
+  }
+
+  & [data-changelog-layout="cards"] article > div:first-child {
+    align-self: start;
+  }
+
+  & [data-changelog-layout="compact"] {
+    border: 0;
+  }
+
+  & [data-changelog-layout="compact"] section:first-child article {
+    padding-top: 0;
+  }
+
+  & [data-changelog-layout="cards"] article > div > h2 {
+    font-size: clamp(1.875rem, 3.4vw, 2.75rem);
+    line-height: 1.04;
+    letter-spacing: -0.024em;
+  }
+
+  & [data-changelog-layout="compact"] h2 {
+    font-size: 1.5rem;
+    line-height: 1.12;
+    letter-spacing: -0.015em;
+  }
+
+  & [data-changelog-layout="compact"] h2 ~ p {
+    margin-top: 0.375rem;
+    font-family: var(--press-serif);
+    line-height: 1.45;
+  }
+
+  & [data-changelog-layout] time {
+    font-size: 0.8125rem;
+  }
+
+  @media (min-width: 64rem) {
+    &
+      :is([data-changelog-layout="cards"], [data-changelog-layout="compact"])
+      article {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 3fr);
+      gap: var(--press-gap);
+    }
+
+    & [data-changelog-layout="cards"] .mdx-content {
+      max-width: var(--press-text);
+    }
+  }
+
+  /* The navigator would cover the dates. */
+  @media (max-width: 89.99rem) {
+    & #content .changelog-minimap {
+      display: none;
+    }
+  }
+}

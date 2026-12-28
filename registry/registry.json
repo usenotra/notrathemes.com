@@ -10,6 +10,20 @@
       "author": "usenotra"
     },
     {
+      "name": "tint",
+      "title": "Tint",
+      "audience": "For teams with a strong brand color that want it to carry the whole blog.",
+      "kinds": ["blog", "changelog"],
+      "author": "usenotra"
+    },
+    {
+      "name": "press",
+      "title": "Press",
+      "audience": "For teams that publish often and want the newest stories on one screen.",
+      "kinds": ["blog", "changelog"],
+      "author": "usenotra"
+    },
+    {
       "name": "relay",
       "title": "Relay",
       "audience": "For product teams with strong cover images and little to add to them.",
@@ -17,9 +31,9 @@
       "author": "usenotra"
     },
     {
-      "name": "gauge",
-      "title": "Gauge",
-      "audience": "For infrastructure and tooling teams that like things exact.",
+      "name": "pebble",
+      "title": "Pebble",
+      "audience": "For consumer apps that want a soft, friendly blog.",
       "kinds": ["blog", "changelog"],
       "author": "usenotra"
     },
@@ -31,9 +45,9 @@
       "author": "usenotra"
     },
     {
-      "name": "plain",
-      "title": "Plain",
-      "audience": "For product and engineering teams that publish often and don't make cover images.",
+      "name": "lattice",
+      "title": "Lattice",
+      "audience": "For developer tools and platforms that like visible structure.",
       "kinds": ["blog", "changelog"],
       "author": "usenotra"
     },
@@ -45,9 +59,23 @@
       "author": "usenotra"
     },
     {
+      "name": "gauge",
+      "title": "Gauge",
+      "audience": "For infrastructure and tooling teams that like things exact.",
+      "kinds": ["blog", "changelog"],
+      "author": "usenotra"
+    },
+    {
       "name": "grove",
       "title": "Grove",
       "audience": "For product teams with screenshots or illustrations to show.",
+      "kinds": ["blog", "changelog"],
+      "author": "usenotra"
+    },
+    {
+      "name": "plain",
+      "title": "Plain",
+      "audience": "For product and engineering teams that publish often and don't make cover images.",
       "kinds": ["blog", "changelog"],
       "author": "usenotra"
     },

@@ -1,0 +1,38 @@
+{
+  "$schema": "https://usenotra.com/schemas/theme.json",
+  "name": "pebble",
+  "version": "1.0.0",
+  "description": "Soft grey pages with large rounded panels, bold headings and a pill navbar.",
+  "tokens": {
+    "light": {
+      "background": "#F3F3F5",
+      "foreground": "#1B1B1F",
+      "card": "#FFFFFF",
+      "muted": "#EAEAEE",
+      "muted-foreground": "#5F5F69",
+      "border": "#E2E2E7",
+      "success": "#16A34A",
+      "warning": "#B45309",
+      "info": "#2563EB",
+      "destructive": "#DC2626"
+    },
+    "dark": {
+      "background": "#0B0B0D",
+      "foreground": "#F1F1F4",
+      "card": "#17171A",
+      "muted": "#26262B",
+      "muted-foreground": "#A0A0AA",
+      "border": "#2C2C32",
+      "success": "#4ADE80",
+      "warning": "#FBBF24",
+      "info": "#60A5FA",
+      "destructive": "#F87171"
+    },
+    "fonts": {
+      "body": "\"Inter Variable\", \"Inter\", ui-sans-serif, system-ui, sans-serif",
+      "heading": "ui-rounded, \"SF Pro Rounded\", \"Inter Variable\", \"Inter\", system-ui, sans-serif",
+      "code": "ui-monospace, \"SF Mono\", Menlo, Consolas, monospace"
+    },
+    "headingWeight": 700
+  }
+}

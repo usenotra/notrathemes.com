@@ -1,0 +1,29 @@
+{
+  "$schema": "https://usenotra.com/schemas/theme.json",
+  "name": "press",
+  "version": "1.0.0",
+  "description": "A front page for your blog: a big title, a lead story in the middle and the rest in ruled columns.",
+  "tokens": {
+    "light": {
+      "background": "#FFFFFF",
+      "foreground": "#121212",
+      "card": "#F5F5F4",
+      "muted": "#EFEFED",
+      "muted-foreground": "#5E5E5B",
+      "border": "#D6D6D2"
+    },
+    "dark": {
+      "background": "#121212",
+      "foreground": "#EDEDEB",
+      "card": "#1C1C1C",
+      "muted": "#262626",
+      "muted-foreground": "#A0A09C",
+      "border": "#363634"
+    },
+    "fonts": {
+      "heading": "\"Times New Roman\", Times, \"Liberation Serif\", \"Noto Serif\", serif",
+      "code": "ui-monospace, \"SF Mono\", Menlo, Consolas, monospace"
+    },
+    "headingWeight": 700
+  }
+}
