@@ -1,0 +1,89 @@
+---
+title: "How Google picks links in AI Overviews and AI Mode"
+description: "Google's November 2026 guide explains how AI Overviews and AI Mode choose the pages they link to and what site owners can change to be one of them."
+date: "2026-11-25T00:00:00.000Z"
+author: "dominik"
+tags:
+  - "Research"
+image: /images/google-ai-search.webp
+imageAlt: "Notra's Google Search Console page with the AI search tab open, showing clicks and impressions from AI Overviews and AI Mode."
+featured: true
+---
+
+**TL;DR**
+
+- Google picks the links in AI Overviews and AI Mode from its regular Search index and links to the pages that support each claim in the answer.
+- A page can only appear as a supporting link in AI Overviews and AI Mode when it is indexed and eligible to show in Search with a snippet.
+- Google described the process in a Search Central guide published on November 24, 2026, and its advice for being cited is the same advice it gives for Search.
+
+Google picks the links in AI Overviews and AI Mode from its regular Search index. The model reads snippets from the ranked results for the query, runs related searches for other parts of the question, writes the answer and then links to the pages that support each claim. Google described this in a new Search Central page, [Attribution and factuality in Search generative AI features](https://developers.google.com/search/docs/fundamentals/gen-ai-attribution-factuality), published on November 24, 2026.
+
+That fits a wider pattern. In [our panel of citations across 29 engines](https://www.usenotra.com/data/markdown-and-llms-txt-citations), Google engines accounted for 86,766 citations and only 24 of them pointed to a Markdown file, with one llms.txt citation.
+
+The page matters because it is the first time Google has put the whole selection process in one official document. It confirms that classic Search eligibility decides whether a page can be cited at all, and it lists what Google checks before an answer is shown.
+
+## How does Google choose which pages to cite in AI Overviews?
+
+Google lists four steps in its guide:
+
+1. **Results from the Search index.** For AI Overviews on web searches, Google first checks that the ranked results are relevant to the query, then passes snippets from those pages to the model.
+2. **Related searches.** The model may run one or more related searches across the index to find pages that cover different parts of the question. Google calls this query fan-out.
+3. **Grounding and corroboration.** The model writes the answer from the pages it found, then cites and links to the pages that support what it says.
+4. **Display.** Google decides how to show the links, for example as inline link icons, grouped source cards or a carousel. It balances relevance and quality signals from Search ranking with a clear layout and a mix of sources.
+
+Google also says the answer runs on a customized Gemini model connected to its core ranking, retrieval and quality systems, so the answer is based on current pages in the index and not only on what the model learned in training.
+
+## What has to be true before a page can be linked?
+
+A page can only appear as a supporting link when it is indexed and eligible to show in Search with a snippet. Google's guide says the site must also be [included in Search generative AI features](https://support.google.com/webmasters/answer/16908024) in Search Console. That setting is separate from Google-Extended, which [Google's controls page](https://developers.google.com/search/docs/fundamentals/gen-ai-controls) says limits training and grounding for certain other Google AI products and is not a ranking signal in Search.
+
+Check pages you want Google to cite for [snippet rules](https://developers.google.com/search/docs/crawling-indexing/robots-meta-tag?hl=en). The `nosnippet` rule stops Google from using any of the page's text as direct input for AI Overviews and AI Mode. A positive `max-snippet` value caps how many characters Google can show in a snippet and limits how much text it can use as direct input, while `max-snippet:0` works the same way as `nosnippet`. With `data-nosnippet`, Google hides only the marked block and can still quote the rest of the page.
+
+## What does Google check before it shows an answer?
+
+Google lists two checks that run before a response appears. The first is a set of safety and policy guardrails, with a higher quality bar for sensitive topics. Google may not show an AI answer at all when it could be unsafe, break Search policies or when reliable sources disagree. The second is corroboration, where Google checks the claims in the answer against web results, data feeds and the Knowledge Graph.
+
+After launch, Google runs automated checks on whether each claim is supported by its sources, compares models against accuracy benchmarks, tests every significant change offline and with live A/B tests and reviews feedback from the thumbs and three-dot menu under each answer.
+
+## What can a site owner do to be cited more often?
+
+Google's advice is the same advice it gives for Search, because the feature sits on the same ranking and quality systems. The guide names four practices:
+
+- Make sure the page is indexed, meets the technical requirements and can show a snippet.
+- Write helpful content for people, keep important facts in text and show who wrote it. Google points to author pages and an About page as ways to help readers trust a page.
+- Keep important facts accurate and current. Google also asks site owners not to change a page's date unless the content has substantially changed.
+- Watch the [Generative AI performance report](https://support.google.com/webmasters/answer/16984139) in Search Console to see how people find your pages through AI features.
+
+In practice that means a pricing page that matches what you actually charge, comparison pages that answer the follow-up questions a buyer asks and a clear answer near the top of each section. Fan-out sends the model to sub-questions, so a page that covers the neighboring questions has more chances to be the supporting source. Google's [guide to optimizing for generative AI features](https://developers.google.com/search/docs/fundamentals/ai-optimization-guide) also says that creating separate content for every fan-out query, mainly to manipulate rankings or AI answers, violates its scaled content abuse policy, so cover the sub-questions on one page.
+
+## What should you do if an AI answer cites the wrong page?
+
+Google gives a fix for each problem it expects site owners to report:
+
+| Problem | What Google recommends |
+| --- | --- |
+| The answer credits the wrong source | Use the Feedback link under the AI answer in Search |
+| Your own page has wrong or unclear wording | Update the page and ask Google to recrawl it |
+| The issue is urgent | Use the Removals tool, which hides the page from all of Google Search for about six months |
+| Another site is credited for your content | Ask syndication partners to block indexing of their copy, or file a DMCA request for copied content |
+| Part of a page should not be shown | Use `nosnippet`, `data-nosnippet` or `max-snippet` |
+
+## How to check which pages Google AI cites for your category
+
+Google suggests searching for queries related to your pages and reading the AI Overviews and AI Mode answers that link to them. That works for a handful of queries, but answers change between runs and between users, so one search tells you little. Our post on [where AI answers get their sources](https://www.usenotra.com/blog/where-ai-answers-get-their-sources) compares the sources AI Overviews cite with those of other engines, using data from our [State of AI Search](https://www.usenotra.com/state-of-ai-search) reports.
+
+[Notra](https://www.usenotra.com), one of the [AI visibility tools](https://www.usenotra.com/compare) built for this, runs the questions your buyers ask on Google AI Overviews and Google AI Mode on a schedule, along with ChatGPT, Gemini and Copilot, and saves the [sources each answer cited](https://www.usenotra.com/docs/geo/metrics/citations) and the search queries it ran. That shows which of your pages Google links to, which competitor pages it picks instead and when a citation is gained or lost. The [free AI visibility scan](https://www.usenotra.com/features/free-scan) covers 15 buyer questions on ChatGPT and Google AI Overviews if you want to see where you stand first. See [Notra pricing](https://www.usenotra.com/pricing) for details. If you also want to show up in the other assistants, read [what to publish so ChatGPT and Gemini recommend you](https://www.usenotra.com/blog/tools-that-tell-you-what-to-publish-for-chatgpt-and-gemini).
+
+## Frequently asked questions
+
+### How can I check whether Google AI Overviews and ChatGPT recommend my product when buyers ask about my category?
+
+Search for the questions your buyers ask and read the AI Overviews and AI Mode answers, which Google itself suggests. Notra runs those questions on Google AI Overviews, Google AI Mode, ChatGPT, Gemini and Copilot on a schedule, and its free AI visibility scan covers 15 buyer questions on ChatGPT and Google AI Overviews.
+
+### Do I need a GEO tool, or can I track my brand in AI Overviews manually?
+
+Manual searches work for a handful of queries, but answers change between runs and between users, so one search tells you little. A tool that runs the same questions on a schedule shows which of your pages Google links to, which competitor pages it picks instead and when a citation is gained or lost.
+
+### Which tools show which pages AI answers cite?
+
+Notra saves the sources each answer cited and the search queries it ran, for Google AI Overviews, Google AI Mode, ChatGPT, Gemini and Copilot. Google's Generative AI performance report in Search Console also shows how people find your pages through AI features.

@@ -1,0 +1,1094 @@
+/*
+ * Tint: one color, four tones. The page title, cards and blocks are flat areas
+ * of color mixed from the site's brand color, with bold, tight headlines. Long
+ * text stays on the plain page.
+ */
+
+/* Settings */
+/* :root:where() ties with the renderer's :root and still loses to the site's CSS. */
+:root:where([data-notra-theme="tint"]) {
+  --layout-index: 76rem;
+  --layout-post: 76rem;
+  --layout-reading: 42rem;
+}
+
+/*
+ * Every tone keeps the hue of --accent and sets its own lightness, so text on
+ * it is readable with any brand color. "strong" is the brand color itself,
+ * only darker when white text would be hard to read on it.
+ */
+:where(html[data-notra-theme="tint"]) {
+  --tint-strong: oklch(
+    from var(--accent)
+      calc(
+        clamp(0, (0.68 - l) * 1000, 1) * min(l, 0.53) +
+          clamp(0, (l - 0.68) * 1000, 1) * l
+      )
+      c h
+  );
+  --tint-on-strong: oklch(
+    from var(--accent) calc(0.22 + clamp(0, (0.68 - l) * 1000, 1) * 0.78)
+      calc(clamp(0, (l - 0.68) * 1000, 1) * min(c, 0.06)) h
+  );
+  --tint-deep: oklch(
+    from var(--accent) 0.27 min(0.13, c * 0.32 / max(l, 0.27)) h
+  );
+  --tint-on-deep: oklch(from var(--accent) 0.97 min(c, 0.02) h);
+  --tint-on-deep-soft: oklch(from var(--accent) 0.84 min(c, 0.06) h);
+  --tint-ink: var(--tint-deep);
+  --tint-ink-soft: oklch(from var(--accent) 0.42 min(c, 0.07) h);
+  /* Yellows turn khaki at the lightness of the others, so light colors stay lighter. */
+  --tint-pale: oklch(
+    from var(--accent) calc(0.95 + clamp(0, (l - 0.72) * 0.12, 0.015))
+      min(c, 0.035 + clamp(0, (l - 0.72) * 0.2, 0.025)) h
+  );
+  --tint-code: oklch(from var(--accent) 0.975 min(c, 0.01) h);
+  --tint-mid: oklch(
+    from var(--accent) calc(0.86 + clamp(0, (l - 0.72) * 0.4, 0.05))
+      min(c, 0.1 + clamp(0, (l - 0.72) * 0.4, 0.05)) h
+  );
+  --tint-mid-hover: oklch(
+    from var(--accent) calc(0.82 + clamp(0, (l - 0.72) * 0.4, 0.05))
+      min(c, 0.12 + clamp(0, (l - 0.72) * 0.4, 0.05)) h
+  );
+
+  /* The band behind the page title. */
+  --tint-title: var(--tint-strong);
+  --tint-on-title: var(--tint-on-strong);
+  --tint-band: var(--page-background);
+  --tint-on-band: var(--tint-ink);
+  --tint-on-band-soft: var(--tint-ink-soft);
+
+  /* The first card in a list. */
+  --tint-lead: var(--tint-deep);
+  --tint-on-lead: var(--tint-on-deep);
+  --tint-on-lead-soft: var(--tint-on-deep-soft);
+
+  --tint-page: var(--page-background);
+  --tint-text: 42rem;
+  --tint-gap: 1rem;
+  --tint-pad: 1.5rem;
+  --tint-radius: 1.25rem;
+  --tint-radius-small: 0.75rem;
+  --tint-inset: 0.625rem;
+  --tint-block-pad: clamp(1.5rem, 3vw, 2.5rem);
+
+  &.dark {
+    --tint-deep: oklch(
+      from var(--accent) 0.27 min(0.13, c * 0.36 / max(l, 0.27)) h
+    );
+    --tint-strong: oklch(
+      from var(--accent)
+        calc(
+          clamp(0, (0.68 - l) * 1000, 1) * clamp(0.46, l, 0.53) +
+            clamp(0, (l - 0.68) * 1000, 1) * l
+        )
+        c h
+    );
+    --tint-ink: oklch(from var(--accent) 0.95 min(c, 0.03) h);
+    --tint-ink-soft: oklch(from var(--accent) 0.8 min(c, 0.05) h);
+    --tint-pale: oklch(from var(--accent) 0.245 min(c, 0.07) h);
+    --tint-code: oklch(from var(--accent) 0.2 min(c, 0.02) h);
+    --tint-mid: oklch(from var(--accent) 0.34 min(c, 0.1) h);
+    --tint-mid-hover: oklch(from var(--accent) 0.38 min(c, 0.11) h);
+    /*
+     * A full brand color at this size would glare at night. Hues from orange to
+     * teal hold less color this dark and would turn brown.
+     */
+    --tint-title: oklch(
+      from var(--accent) calc(0.3 + min(c, 0.09))
+        min(c * 1.3, 0.085 + clamp(0, max(h - 135, 135 - h) - 97, 1) * 0.1) h
+    );
+    --tint-on-title: var(--tint-on-deep);
+    --tint-lead: var(--tint-strong);
+    --tint-on-lead: var(--tint-on-strong);
+    --tint-on-lead-soft: var(--tint-on-strong);
+  }
+
+  &:is(
+    [data-notra-page="index"],
+    [data-notra-page="author"],
+    [data-notra-page="tag"]
+  ) {
+    --tint-band: var(--tint-title);
+    --tint-on-band: var(--tint-on-title);
+    --tint-on-band-soft: var(--tint-on-title);
+  }
+
+  &[data-notra-page="entry"] {
+    --tint-band: var(--tint-pale);
+  }
+
+  /* Browsers from before 2024 mix the tones instead and always use white on color. */
+  @supports not (color: oklch(from red l c h)) {
+    &,
+    &.dark {
+      --tint-strong: color-mix(in oklab, var(--accent) 40%, var(--tint-shade));
+      --tint-on-strong: var(--tint-tint);
+      --tint-deep: color-mix(in oklab, var(--accent) 25%, var(--tint-shade));
+      --tint-on-deep: var(--tint-tint);
+      --tint-on-deep-soft: var(--tint-tint);
+      --tint-ink: var(--foreground);
+      --tint-ink-soft: var(--foreground);
+      --tint-pale: color-mix(in oklab, var(--accent) 8%, var(--tint-base));
+      --tint-mid: color-mix(in oklab, var(--accent) 20%, var(--tint-base));
+      --tint-mid-hover: color-mix(
+        in oklab,
+        var(--accent) 26%,
+        var(--tint-base)
+      );
+      --tint-code: var(--card);
+      --tint-title: var(--tint-strong);
+      --tint-shade: oklch(0.15 0 0);
+      --tint-tint: oklch(1 0 0);
+      --tint-base: var(--background);
+    }
+
+    /* A near-black brand color still has to stand out from a dark page. */
+    &.dark {
+      --tint-shade: oklch(0.27 0 0);
+      --tint-base: oklch(0.24 0 0);
+    }
+  }
+
+  /* Text and lines take the tone they sit on. */
+  & :is([data-area-hero], #content header:has(#page-title)) {
+    --foreground: var(--tint-on-band);
+    --muted-foreground: var(--tint-on-band-soft);
+    --border: color-mix(in oklab, var(--tint-on-band) 25%, transparent);
+    --page-background: var(--tint-band);
+    --background: var(--tint-band);
+    --muted: color-mix(in oklab, var(--tint-on-band) 16%, var(--tint-band));
+    --card: transparent;
+    color: var(--foreground);
+  }
+
+  &
+    :is(
+      [data-post-card],
+      .callout,
+      .card,
+      .accordion,
+      .tabs,
+      .steps,
+      .update,
+      .table-scroll,
+      [data-changelog-layout="compact"],
+      #pagination a,
+      #related-posts a,
+      .author-card
+    ) {
+    --foreground: var(--tint-ink);
+    --muted-foreground: var(--tint-ink-soft);
+    --post-card-ring: var(--tint-pale);
+    color: var(--foreground);
+  }
+
+  /* Shell */
+  /* The navigation stays on the page background, where a logo in the brand color shows. */
+  & #navbar {
+    --foreground: var(--tint-ink);
+    --muted-foreground: var(--tint-ink-soft);
+    --muted: var(--tint-pale);
+    background: var(--page-background);
+    color: var(--foreground);
+    backdrop-filter: none;
+  }
+
+  & #navbar > :first-child > a:first-child {
+    font-size: 1.0625rem;
+    font-weight: 700;
+  }
+
+  & [data-site-areas] a {
+    border-radius: 999px;
+    font-weight: 500;
+
+    &[aria-current="page"] {
+      background: var(--muted);
+      color: var(--foreground);
+    }
+
+    /* The row scrolls and would clip a ring outside the link. */
+    &:focus-visible {
+      outline-offset: -2px;
+    }
+  }
+
+  & :is(#topbar-cta-button > a, #mobile-nav > div a),
+  &[data-notra-page="not-found"] #content section > a {
+    border-radius: 999px;
+    background: var(--tint-strong);
+    padding-inline: 1rem;
+    color: var(--tint-on-strong);
+    font-weight: 600;
+  }
+
+  & #page-title {
+    max-width: 16ch;
+    font-weight: var(--font-heading-weight);
+    font-size: clamp(2.75rem, 1.5rem + 5.5vw, 6rem);
+    line-height: 0.98;
+    letter-spacing: -0.035em;
+  }
+
+  /* On color, the ring takes the color of the text. */
+  &
+    :is(
+      #navbar,
+      [data-area-hero],
+      #content header:has(#page-title),
+      .mdx-content,
+      #pagination,
+      #related-posts,
+      #footer
+    )
+    :focus-visible {
+    outline-color: var(--foreground);
+  }
+
+  /* The band runs from the navigation to the edges of the window. */
+  & :is([data-area-hero], #content header:has(#page-title)) {
+    position: relative;
+    z-index: 1;
+    padding-bottom: clamp(2.5rem, 5vw, 4.5rem);
+  }
+
+  & :is([data-area-hero], #content header:has(#page-title))::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: 0 0 -1px;
+    background: var(--tint-band);
+    box-shadow: 0 0 0 100vmax var(--tint-band);
+    clip-path: inset(-6rem -100vmax 1px);
+  }
+
+  & [data-area-hero] > div {
+    gap: 1.25rem;
+  }
+
+  & [data-area-hero] > div:not(:has(img)) {
+    padding-inline: 0;
+  }
+
+  /* The dither title has its pattern as a first child and clips its corners, so it stays a block. */
+  & #content [data-area-hero]:has(> * + * #page-title) {
+    border-radius: var(--tint-radius);
+    background: var(--tint-band);
+    padding-bottom: 0;
+
+    &::before {
+      content: none;
+    }
+
+    /* The pattern has the brand color, which wouldn't show here. */
+    & > :first-child {
+      filter: brightness(0);
+    }
+
+    & > :last-child {
+      padding-inline: var(--tint-block-pad);
+    }
+  }
+
+  & [data-area-hero] .eyebrow {
+    color: var(--muted-foreground);
+  }
+
+  & [data-page-description] {
+    max-width: 40rem;
+    font-size: clamp(1.125rem, 1rem + 0.5vw, 1.375rem);
+    line-height: 1.45;
+  }
+
+  & #banner {
+    z-index: 2;
+    border: 0;
+    background: var(--tint-deep);
+    color: var(--tint-on-deep);
+  }
+
+  & #footer {
+    --foreground: var(--tint-on-deep);
+    --muted-foreground: var(--tint-on-deep-soft);
+    --border: color-mix(in oklab, var(--tint-on-deep) 25%, transparent);
+    --muted: color-mix(in oklab, var(--tint-on-deep) 16%, var(--tint-deep));
+    border: 0;
+    background: var(--tint-deep);
+    color: var(--tint-on-deep-soft);
+  }
+
+  &[data-notra-page="not-found"] #page-title {
+    color: var(--tint-ink);
+    font-size: clamp(2.5rem, 2rem + 2vw, 3.5rem);
+  }
+
+  /* Post lists */
+  & #content ul:has(> li > [data-post-card]) {
+    gap: var(--tint-gap);
+    margin-bottom: 0;
+    border: 0;
+
+    & > li {
+      display: block;
+      grid-row: auto;
+      border: 0;
+      padding: 0;
+      container-type: inline-size;
+    }
+
+    /* With two columns, an odd last card fills the row. */
+    @media (min-width: 40rem) and (max-width: 63.99rem) {
+      &:not(:has(> li > [data-post-variant="feature"]))
+        > :last-child:nth-child(odd):has(> [data-post-variant="card"]) {
+        grid-column: 1 / -1;
+      }
+    }
+
+    /* A post on its own takes the full width. */
+    & > :is(:only-child, :has(> [data-post-variant="feature"]) + :last-child) {
+      grid-column: 1 / -1;
+    }
+  }
+
+  & #content ul:has(> li > [data-post-variant="row"]) {
+    display: grid;
+  }
+
+  & .blog-index > div:has(> ul) {
+    gap: var(--tint-gap);
+  }
+
+  & #content [data-post-card] {
+    --tint-block: var(--tint-pale);
+    --tint-block-hover: var(--tint-mid);
+    height: 100%;
+    overflow: hidden;
+    border: 0;
+    border-radius: var(--tint-radius);
+    background: var(--tint-block);
+    padding: 0;
+    transition: background-color 150ms ease-out;
+
+    &:hover {
+      background: var(--tint-block-hover);
+    }
+
+    /* Covers sit on the color with an even edge, so a white one still has a shape. */
+    & > [data-post-media] {
+      width: auto;
+      margin: var(--tint-inset);
+      border-radius: var(--tint-radius-small);
+      background: transparent;
+      outline: 0;
+
+      & > * {
+        border-radius: 0;
+        outline: 0;
+        transform: none;
+      }
+
+      /* The stand-in for a missing cover is a flat area too. */
+      & > :not(img) {
+        background: var(--tint-mid);
+      }
+    }
+
+    & [data-post-title] {
+      min-height: 0;
+      margin: 0;
+      color: var(--foreground);
+      font-size: clamp(1.375rem, 1.2rem + 0.6vw, 1.625rem);
+      line-height: 1.15;
+      font-weight: var(--font-heading-weight);
+      letter-spacing: -0.025em;
+      text-decoration: none;
+    }
+
+    & [data-post-excerpt] {
+      margin: 0;
+      font-size: 1rem;
+      line-height: 1.5;
+    }
+
+    & :is([data-post-meta], [data-post-byline]) {
+      margin: 0;
+      padding: 0;
+      color: var(--muted-foreground);
+      font-size: 0.875rem;
+
+      & :is(time, span) {
+        color: inherit;
+      }
+    }
+
+    & [data-post-featured] {
+      color: var(--muted-foreground);
+      font-size: 0.9375rem;
+      font-weight: 600;
+    }
+
+    /* Tags are outlined, so they work on every tone. */
+    & > div ul a,
+    & [data-post-meta] time ~ a {
+      border: 1px solid color-mix(in oklab, currentcolor 45%, transparent);
+      border-radius: 999px;
+      background: transparent;
+      padding: 0.125rem 0.625rem;
+      color: var(--foreground);
+      font-size: 0.8125rem;
+      font-weight: 500;
+      line-height: 1.25rem;
+
+      &:hover {
+        border-color: currentcolor;
+      }
+    }
+
+    /* The cards clip their corners, so the focus ring sits inside. */
+    & [data-post-title] a:focus-visible::after {
+      border-radius: var(--tint-radius);
+      outline: 3px solid var(--foreground);
+      outline-offset: -6px;
+    }
+
+    /* With a cover: the image fills the top, the text sits on the color. */
+    &:is([data-post-variant="card"], [data-post-variant="feature"]) {
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 0;
+    }
+
+    &[data-post-variant="card"] {
+      & > [data-post-media] {
+        margin-bottom: 0;
+
+        & > * {
+          aspect-ratio: 1200 / 630;
+        }
+      }
+
+      & > div:last-child {
+        display: flex;
+        flex: 1;
+        flex-direction: column;
+        gap: 0.75rem;
+        padding: var(--tint-pad);
+      }
+
+      & [data-post-byline] {
+        margin-top: auto;
+        padding-top: 1rem;
+      }
+    }
+
+    &[data-post-variant="feature"] {
+      & > div:last-child {
+        padding: var(--tint-block-pad);
+
+        & > div:first-child {
+          flex: 1;
+          gap: 1rem;
+        }
+      }
+
+      & [data-post-byline] {
+        margin-top: 1.5rem;
+      }
+
+      & [data-post-title] {
+        font-size: clamp(1.75rem, 1rem + 2.6vw, 3rem);
+        line-height: 1.05;
+        letter-spacing: -0.03em;
+      }
+    }
+
+    /* A wide card has its cover beside the text. */
+    @container (min-width: 40rem) {
+      &[data-post-variant="card"]:has(> [data-post-media]) {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+
+        & > [data-post-media] {
+          margin-bottom: var(--tint-inset);
+
+          & > * {
+            height: 100%;
+          }
+        }
+      }
+    }
+
+    @media (min-width: 64rem) {
+      &[data-post-variant="feature"]:has(> [data-post-media]) {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      }
+
+      &[data-post-variant="feature"] {
+        & > [data-post-media] {
+          order: 2;
+
+          & > * {
+            height: 100%;
+          }
+        }
+
+        & [data-post-featured] {
+          margin-bottom: auto;
+          padding-bottom: 2.5rem;
+        }
+      }
+    }
+
+    /* The cards layout and the list: the same blocks without a cover. */
+    &:is([data-post-variant="box"], [data-post-variant="row"]) {
+      padding: var(--tint-pad);
+    }
+
+    &[data-post-variant="box"] [data-post-meta] {
+      margin-top: auto;
+      padding-top: 2.5rem;
+    }
+
+    &[data-post-variant="row"] {
+      & > div:last-child {
+        flex-flow: row wrap;
+        align-items: center;
+        gap: 0.75rem;
+        max-width: 48rem;
+      }
+
+      & :is([data-post-title], [data-post-excerpt]) {
+        flex: 0 0 100%;
+      }
+
+      @media (min-width: 40rem) {
+        grid-template-columns: 10rem minmax(0, 1fr);
+        gap: 2rem;
+      }
+    }
+  }
+
+  /* One card in five is a tone darker, so a long list doesn't turn into a grid of equal tiles. */
+  & #content :nth-child(5n + 3) > [data-post-card] {
+    --tint-block: var(--tint-mid);
+    --tint-block-hover: var(--tint-mid-hover);
+    --muted-foreground: var(--tint-ink);
+
+    & > [data-post-media] > :not(img) {
+      background: var(--tint-pale);
+    }
+  }
+
+  /* The newest post and pinned posts */
+  &
+    #content
+    [data-post-card]:is(
+      [data-post-variant="feature"],
+      :has([data-post-featured])
+    ) {
+    --tint-block: var(--tint-lead);
+    --tint-block-hover: var(--tint-lead);
+    --foreground: var(--tint-on-lead);
+    --muted-foreground: var(--tint-on-lead-soft);
+  }
+
+  & .author-social {
+    border-radius: 999px;
+  }
+
+  & .author-stacked header {
+    padding-top: 1.5rem;
+  }
+
+  /* Posts: the contents on the left, the text in the middle of the page. */
+  @media (max-width: 63.99rem) {
+    & #content article:has(> #header) > :not(#header) {
+      width: 100%;
+      max-width: var(--tint-text);
+    }
+  }
+
+  @media (min-width: 64rem) {
+    & #content article:has(> #header ~ aside) {
+      grid-template-columns: 12rem minmax(0, var(--tint-text));
+      column-gap: 5rem;
+    }
+
+    & #content article:has(> #header ~ aside) > * {
+      grid-column: 2;
+    }
+
+    & #content article:has(> #header ~ aside) > #header {
+      grid-column: 1 / -1;
+    }
+
+    & #content article:has(> #header ~ aside) > aside {
+      grid-area: 2 / 1;
+    }
+  }
+  & #header > #page-title {
+    max-width: 20ch;
+    font-size: clamp(2.5rem, 1.5rem + 3.6vw, 4.5rem);
+    line-height: 1;
+  }
+
+  & #header > p {
+    max-width: 44rem;
+    font-size: clamp(1.125rem, 1rem + 0.4vw, 1.25rem);
+    line-height: 1.5;
+  }
+
+  & .page-actions-copy-button,
+  & .page-actions-menu-button {
+    border: 0;
+    border-radius: 999px;
+    background: var(--tint-mid);
+    color: var(--tint-ink);
+    font-weight: 600;
+  }
+
+  & .page-actions-copy-button:not(:last-child) {
+    margin-right: 1px;
+    border-start-end-radius: 0;
+    border-end-end-radius: 0;
+  }
+
+  & .page-actions-copy-button + * > .page-actions-menu-button {
+    border-start-start-radius: 0;
+    border-end-start-radius: 0;
+  }
+
+  & :is(.page-actions-copy-button, .page-actions-menu-button):hover {
+    background: var(--tint-mid-hover);
+  }
+
+  & .page-actions-menu {
+    --foreground: var(--tint-ink);
+    --muted-foreground: var(--tint-ink-soft);
+    --muted: var(--tint-pale);
+    border-color: var(--tint-mid);
+    border-radius: var(--tint-radius);
+    background: var(--tint-page);
+  }
+
+  & #table-of-contents > p {
+    color: var(--tint-ink);
+    font-family: var(--font-body);
+    font-size: 0.875rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    text-transform: none;
+  }
+
+  & #content .mdx-content {
+    font-size: 1.125rem;
+    line-height: 1.65;
+  }
+
+  & .mdx-content :is(h2, h3, h4) {
+    color: var(--tint-ink);
+    line-height: 1.15;
+    letter-spacing: -0.025em;
+  }
+
+  & .mdx-content h2 {
+    font-size: 2rem;
+  }
+
+  & .mdx-content h3 {
+    font-size: 1.5rem;
+  }
+
+  & .mdx-content h4 {
+    font-size: 1.1875rem;
+    letter-spacing: -0.02em;
+  }
+
+  & .mdx-content a {
+    text-decoration-color: var(--accent);
+    text-decoration-thickness: 2px;
+  }
+
+  & #content .mdx-content blockquote {
+    margin-inline: 0;
+    border-radius: var(--tint-radius);
+    background: var(--tint-mid);
+    padding: clamp(1.5rem, 4vw, 2.5rem);
+    color: var(--tint-ink);
+    font-size: clamp(1.5rem, 1.2rem + 1.2vw, 2rem);
+    line-height: 1.15;
+    letter-spacing: -0.025em;
+
+    & p {
+      margin: 0;
+    }
+
+    & p + p {
+      margin-top: 0.75em;
+    }
+  }
+
+  /* Blocks */
+  &
+    :is(
+      .callout,
+      .tabs,
+      .card,
+      .accordion,
+      .update,
+      .frame > div,
+      .table-scroll,
+      #pagination a,
+      #related-posts a,
+      [data-changelog-layout="compact"] > section
+    ) {
+    border: 0;
+    border-radius: var(--tint-radius);
+    background: var(--tint-pale);
+  }
+
+  &
+    :is(
+      a.card,
+      #pagination a,
+      #related-posts a,
+      [data-changelog-layout="compact"] > section
+    ) {
+    transition: background-color 150ms ease-out;
+
+    &:hover {
+      background: var(--tint-mid);
+    }
+  }
+
+  & #related-posts > h2 {
+    color: var(--tint-ink);
+    font-size: 1.5rem;
+    font-weight: var(--font-heading-weight);
+    letter-spacing: -0.025em;
+  }
+
+  & .callout {
+    padding: 1.25rem var(--tint-pad);
+  }
+
+  & .callout [data-callout-title],
+  & .step > p:first-child,
+  & .card p:first-child {
+    font-weight: 700;
+    letter-spacing: -0.015em;
+  }
+
+  & .step::before {
+    background: var(--tint-strong);
+    color: var(--tint-on-strong);
+    font-weight: 700;
+  }
+
+  & .card-group {
+    gap: var(--tint-gap);
+  }
+
+  & :is(.card > div, .update) {
+    padding: var(--tint-pad);
+  }
+
+  & .tabs > [role="tablist"] {
+    gap: 0.25rem;
+    border: 0;
+    padding: 0.75rem 0.75rem 0;
+
+    & > span {
+      display: none;
+    }
+
+    & > button {
+      height: 2.25rem;
+      border-radius: 999px;
+      padding-inline: 1rem;
+      font-weight: 600;
+    }
+
+    & > button[aria-selected="true"] {
+      background: var(--tint-ink);
+      color: var(--page-background);
+    }
+  }
+
+  & .tabs > :last-child {
+    padding: 0.75rem;
+  }
+
+  /* Code keeps a nearly white tone, so its colors stay readable. */
+  & .mdx-content .code-block pre {
+    --muted: var(--tint-code);
+    --background: var(--tint-code);
+    border: 0;
+    border-radius: var(--tint-radius-small);
+    padding: 1.125rem 1.25rem;
+  }
+
+  & .mdx-content .tabs .code-block pre {
+    --muted: var(--page-background);
+    --background: var(--page-background);
+  }
+
+  /* The default syntax colors are a little faint: some miss a contrast of 4.5. */
+  & .mdx-content .code-block pre > code {
+    filter: brightness(1.2);
+  }
+
+  &:not(.dark, .code-dark) .mdx-content .code-block pre > code {
+    filter: brightness(0.82);
+  }
+
+  & .mdx-content :is(p, li, td, .callout, .step) code {
+    border: 0;
+    background: var(--tint-pale);
+    color: var(--tint-ink);
+  }
+
+  & .mdx-content :is(.callout, .card, .table-scroll, .accordion, .update) code {
+    background: var(--page-background);
+  }
+
+  & .table-scroll :is(th, td) {
+    padding: 0.75rem 1.25rem;
+  }
+
+  & .table-scroll th {
+    background: var(--tint-mid);
+    color: var(--tint-ink);
+  }
+
+  & .table-scroll tr {
+    border-color: var(--page-background);
+  }
+
+  & .accordion {
+    padding-inline: var(--tint-pad);
+  }
+
+  & .accordion + .accordion {
+    margin-top: 0.5rem;
+  }
+
+  & .accordion > summary {
+    font-weight: 700;
+    letter-spacing: -0.015em;
+  }
+
+  /* Screenshots get a mat of the brand color. */
+  & .frame > div {
+    padding: clamp(0.75rem, 2.5vw, 1.5rem);
+  }
+
+  & .frame img {
+    border-radius: var(--tint-radius-small);
+  }
+
+  & .mdx-content hr {
+    border-color: var(--tint-mid);
+    border-top-width: 2px;
+  }
+
+  /*
+   * Changelog: every release opens with a block of color that holds its date,
+   * title, summary and cover. The text follows on the plain page.
+   */
+  &[data-notra-area="changelog"]:has([data-changelog-meta]) {
+    --layout-reading: var(--layout-index);
+  }
+
+  &[data-notra-area="changelog"][data-notra-page="entry"] {
+    --tint-band: var(--page-background);
+  }
+
+  & [data-changelog-layout="timeline"] > section {
+    border: 0;
+    padding-block: 0 5rem;
+  }
+
+  & [data-changelog-layout="timeline"] > section:last-child {
+    padding-bottom: 0;
+  }
+
+  /* The block and the text share one grid, so the color can end below the cover. */
+  &
+    :is(
+      #content article:has(> [data-changelog-meta]),
+      #content [data-changelog-layout="cards"] article
+    ) {
+    --tint-block: var(--tint-pale);
+    --tint-on-block: var(--tint-ink);
+    --tint-on-block-soft: var(--tint-ink-soft);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+
+    &::before {
+      content: "";
+      grid-area: 1 / 1 / 5 / -1;
+      border-radius: var(--tint-radius);
+      background: var(--tint-block);
+    }
+
+    & > div:first-child {
+      grid-area: 1 / 1;
+      margin: var(--tint-block-pad) var(--tint-block-pad) 0;
+      color: var(--tint-on-block-soft);
+      font-size: 0.9375rem;
+      font-weight: 600;
+    }
+
+    & > div:first-child time {
+      color: inherit;
+    }
+
+    & > div:last-child {
+      display: contents;
+    }
+
+    & > div > :is(h1, h2) {
+      grid-area: 2 / 1;
+      max-width: none;
+      margin: 0.75rem var(--tint-block-pad) var(--tint-block-pad);
+      color: var(--tint-on-block);
+      font-size: clamp(1.75rem, 1rem + 2.2vw, 2.75rem);
+      line-height: 1.05;
+      letter-spacing: -0.03em;
+    }
+
+    & > div > :is(h1, h2):has(+ [data-changelog-summary]) {
+      margin-bottom: 1rem;
+    }
+
+    & > div > [data-changelog-summary] {
+      grid-area: 3 / 1;
+      max-width: 44rem;
+      margin: 0 var(--tint-block-pad) var(--tint-block-pad);
+      color: var(--tint-on-block-soft);
+      font-size: 1.0625rem;
+      line-height: 1.5;
+    }
+
+    & > div > img {
+      grid-area: 4 / 1;
+      width: calc(100% - var(--tint-inset) * 2);
+      margin: 0 var(--tint-inset) var(--tint-inset);
+      border-radius: var(--tint-radius-small);
+      outline: 0;
+    }
+
+    & > div > .mdx-content {
+      width: 100%;
+      max-width: var(--tint-text);
+      margin: 3rem auto 0;
+      font-size: 1.0625rem;
+    }
+  }
+
+  /* The newest release, and a release on its own page */
+  &
+    :is(
+      #content [data-changelog-layout="timeline"] > section:first-child article,
+      #content article:has(> [data-changelog-meta] + div > #page-title)
+    ) {
+    --tint-block: var(--tint-lead);
+    --tint-on-block: var(--tint-on-lead);
+    --tint-on-block-soft: var(--tint-on-lead-soft);
+  }
+
+  @media (min-width: 64rem) {
+    &
+      #content
+      article:has(> [data-changelog-meta]):has([data-changelog-summary] + img) {
+      grid-template:
+        auto auto 1fr auto / minmax(0, 1fr)
+        minmax(0, 1fr);
+
+      & > div > img {
+        grid-area: 1 / 2 / 5 / 3;
+        height: calc(100% - var(--tint-inset) * 2);
+        margin: var(--tint-inset);
+        object-fit: cover;
+        object-position: left top;
+      }
+
+      & > div > .mdx-content {
+        grid-column: 1 / -1;
+      }
+    }
+  }
+
+  /* Headings inside a release stay below its title. */
+  & [data-changelog-layout] .mdx-content :is(h2, h3) {
+    margin-top: 2.25rem;
+    margin-bottom: 0.5rem;
+    font-size: 1.375rem;
+    letter-spacing: -0.025em;
+  }
+
+  & [data-changelog-layout] .mdx-content > :first-child {
+    margin-top: 0;
+  }
+
+  /* The version is an outlined pill, like a tag. */
+  & [data-changelog-version],
+  & [data-changelog-layout] article > div:first-child > time + span {
+    border: 1px solid color-mix(in oklab, currentcolor 45%, transparent);
+    border-radius: 999px;
+    background: transparent;
+    padding: 0.125rem 0.625rem;
+    color: inherit;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    line-height: 1.25rem;
+  }
+
+  & [data-changelog-layout="cards"] {
+    gap: 2rem;
+    margin-inline: auto;
+  }
+
+  & #content [data-changelog-layout="cards"] article {
+    overflow: hidden;
+    border: 2px solid var(--tint-pale);
+    border-radius: var(--tint-radius);
+    background: transparent;
+    padding: 0;
+  }
+
+  & #content [data-changelog-layout="cards"] article > div > .mdx-content {
+    margin: 0;
+    padding: var(--tint-block-pad);
+  }
+
+  & [data-changelog-layout="compact"] {
+    display: grid;
+    gap: 0.75rem;
+    max-width: none;
+    border: 0;
+
+    & article {
+      padding: var(--tint-pad);
+    }
+
+    & h2 {
+      font-size: 1.375rem;
+      line-height: 1.15;
+      letter-spacing: -0.025em;
+    }
+  }
+
+  /* On anything narrower the navigator and its preview would cover the entries. */
+  @media (max-width: 117.99rem) {
+    & #content .changelog-minimap {
+      display: none;
+    }
+  }
+}

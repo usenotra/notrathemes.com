@@ -1,0 +1,1476 @@
+/*
+ * Lattice: one frame around the whole page, and everything in it is a cell in
+ * a joined grid. Neighbours share their lines, covers fill their cells and a
+ * thin hatched strip closes each section.
+ */
+
+/* Settings */
+/* :root:where() ties with the renderer's :root and still loses to the site's CSS. */
+:root:where([data-notra-theme="lattice"]) {
+  --layout-index: 80rem;
+  --layout-post: 80rem;
+  --layout-reading: 80rem;
+}
+
+:where(html[data-notra-theme="lattice"]) {
+  --lattice-frame: var(--layout-post);
+  --lattice-gutter: 0.75rem;
+  --lattice-pad: 1.25rem;
+  --lattice-bleed: calc(var(--lattice-pad) * -1);
+  --lattice-rail: clamp(9rem, var(--lattice-frame) * 0.2125, 15rem);
+  --lattice-key: 3rem;
+  --lattice-text: 43rem;
+  --lattice-strip: 1.25rem;
+  --lattice-line: 1px solid var(--border);
+  --lattice-mark: color-mix(
+    in oklab,
+    var(--foreground) 45%,
+    var(--page-background)
+  );
+  --lattice-hatch: repeating-linear-gradient(
+    -45deg,
+    var(--border) 0 1px,
+    transparent 1px 6px
+  );
+
+  /* A plus on each corner of a strip, drawn on a box 4px larger than it. */
+  --lattice-x: linear-gradient(var(--lattice-mark) 0 0) no-repeat;
+  --lattice-corners:
+    var(--lattice-x) left 0 top 4px / 9px 1px,
+    var(--lattice-x) left 4px top 0 / 1px 9px,
+    var(--lattice-x) right 0 top 4px / 9px 1px,
+    var(--lattice-x) right 4px top 0 / 1px 9px,
+    var(--lattice-x) left 0 bottom 4px / 9px 1px,
+    var(--lattice-x) left 4px bottom 0 / 1px 9px,
+    var(--lattice-x) right 0 bottom 4px / 9px 1px,
+    var(--lattice-x) right 4px bottom 0 / 1px 9px;
+
+  @media (min-width: 40rem) {
+    --lattice-gutter: 1.5rem;
+    --lattice-pad: 1.5rem;
+  }
+
+  @media (min-width: 64rem) {
+    --lattice-pad: 2rem;
+  }
+
+  @media (min-width: 84rem) {
+    --lattice-rail: clamp(9rem, var(--lattice-frame) * 0.2125, 17rem);
+  }
+
+  /* A brand color close to black would vanish on the dark page. */
+  &.dark {
+    --accent: oklch(from var(--primary-dark-mode) max(l, 0.6) c h);
+  }
+
+  &.dark #topbar-cta-button a {
+    box-shadow: 0 0 0 1px var(--border);
+  }
+
+  /* Shell: the navbar, the page and the footer are parts of the same frame. */
+  & #content-area {
+    display: flex;
+    flex-direction: column;
+    padding: 0;
+  }
+
+  & :is(#navbar > :first-child, #content, #footer > div) {
+    box-sizing: border-box;
+    width: calc(100% - 2 * var(--lattice-gutter));
+    max-width: var(--lattice-frame);
+    margin-inline: auto;
+    border-inline: var(--lattice-line);
+  }
+
+  /* The last cell ends on the footer's line instead of above it. */
+  & #content {
+    flex: 1;
+    margin-bottom: -1px;
+  }
+
+  & #content > * {
+    max-width: none;
+  }
+
+  & #navbar {
+    border-bottom: var(--lattice-line);
+    background: var(--page-background);
+    backdrop-filter: none;
+  }
+
+  & :is(#navbar > :first-child, #footer > div) {
+    padding-inline: var(--lattice-pad);
+  }
+
+  & #mobile-nav > * {
+    padding-inline: calc(var(--lattice-gutter) + var(--lattice-pad) + 1px);
+  }
+
+  /* The blog and the changelog are cells of the navbar. */
+  & [data-site-areas] {
+    gap: 0;
+    border-left: var(--lattice-line);
+
+    & a {
+      height: 3.5rem;
+      border-right: var(--lattice-line);
+      border-radius: 0;
+      padding-inline: 1rem;
+    }
+
+    & a[aria-current="page"] {
+      background: transparent;
+      box-shadow: inset 0 -2px var(--accent);
+    }
+  }
+
+  @media (max-width: 22.99rem) {
+    --lattice-gutter: 0.5rem;
+    --lattice-pad: 1rem;
+
+    & #navbar > :first-child {
+      gap: 0.875rem;
+    }
+
+    & [data-site-areas] a {
+      padding-inline: 0.5rem;
+    }
+  }
+
+  /* The header of a page ends in the strip, with marks where it meets the frame. */
+  &
+    :is(
+      [data-area-hero],
+      #header,
+      .author-profile,
+      #content header:has(> #page-title)
+    ) {
+    position: relative;
+    border-bottom: var(--lattice-line);
+    border-radius: 0;
+
+    &::after {
+      content: "";
+      display: block;
+      height: var(--lattice-strip);
+      border-top: var(--lattice-line);
+      background: var(--lattice-hatch);
+    }
+
+    &::before {
+      content: "";
+      position: absolute;
+      z-index: 1;
+      inset: auto -5px -5px;
+      height: calc(var(--lattice-strip) + 9px);
+      background: var(--lattice-corners);
+      pointer-events: none;
+    }
+  }
+
+  /* Cells that are links or buttons light up, and their focus ring stays inside. */
+  &
+    :is(
+      [data-post-card],
+      #pagination a,
+      #related-posts a,
+      a.card,
+      .accordion > summary
+    ):hover {
+    background: var(--card);
+  }
+
+  &
+    :is(
+      [data-site-areas] a,
+      .blog-index :is(button, input, a:not([data-post-card] a)),
+      .tabs [role="tab"],
+      .accordion > summary,
+      .card-group > a.card,
+      #pagination a,
+      #related-posts a
+    ):focus-visible {
+    outline-offset: -3px;
+  }
+
+  & #page-title {
+    font-weight: var(--font-heading-weight);
+    font-size: clamp(1.875rem, 1.25rem + 2.4vw, 2.75rem);
+    line-height: 1.1;
+    letter-spacing: -0.03em;
+  }
+
+  & [data-area-hero] > :last-child {
+    gap: 0;
+    padding: clamp(2.5rem, 5vw, 4.5rem) var(--lattice-pad)
+      clamp(1.75rem, 3vw, 2.25rem);
+  }
+
+  & .eyebrow {
+    margin-bottom: 0.5rem;
+  }
+
+  & [data-page-description] {
+    margin-top: 0.75rem;
+    font-size: 1.0625rem;
+    line-height: 1.5;
+  }
+
+  /* Wide screens: the description gets the cell above the third column. */
+  @media (min-width: 64rem) {
+    & [data-area-hero] > :last-child:has(> [data-page-description]) {
+      display: grid;
+      grid-template: 1fr auto / 2fr 1fr;
+      padding: 0;
+
+      & > * {
+        grid-column: 1;
+        max-width: none;
+        padding-inline: var(--lattice-pad);
+      }
+
+      & > h1 {
+        grid-row: 2;
+        padding-block: 5rem 2rem;
+      }
+
+      & > .eyebrow {
+        align-self: end;
+        padding-top: 4rem;
+      }
+
+      & > .eyebrow + h1 {
+        padding-top: 0.75rem;
+      }
+
+      & > [data-page-description] {
+        display: flex;
+        grid-area: 1 / 2 / span 2;
+        align-items: flex-end;
+        margin: 0;
+        border-left: var(--lattice-line);
+        padding-block: 2rem 2.25rem;
+      }
+    }
+  }
+
+  /* Post lists: every post is a cell. Its outline lies in the 1px gap it shares. */
+  & .blog-index,
+  & .blog-index > div:has(> ul) {
+    gap: 0;
+  }
+
+  & .blog-index > * {
+    max-width: none;
+    margin: 0;
+  }
+
+  & #content ul:has(> li > [data-post-card]) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1px;
+    max-width: none;
+    margin: 0;
+    border: 0;
+    padding-bottom: 1px;
+    overflow: clip;
+
+    & > li {
+      display: block;
+      container-type: inline-size;
+      grid-row: auto;
+      outline: var(--lattice-line);
+      border: 0;
+      padding: 0;
+    }
+  }
+
+  & [data-post-card] {
+    height: 100%;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    padding: 0;
+    transition: background-color 150ms ease-out;
+
+    & [data-post-title] {
+      min-height: 0;
+      margin: 0;
+      font-size: 1.25rem;
+      font-weight: var(--font-heading-weight);
+      line-height: 1.3;
+      letter-spacing: -0.018em;
+    }
+
+    & [data-post-title] a:focus-visible::after {
+      border-radius: 0;
+      outline-offset: -3px;
+    }
+
+    & [data-post-excerpt] {
+      margin-top: 0.625rem;
+      font-size: 0.9375rem;
+      line-height: 1.55;
+    }
+
+    & :is([data-post-meta], [data-post-byline]) :is(time, a, span) {
+      color: var(--muted-foreground);
+      font-size: 0.875rem;
+    }
+
+    & :is([data-post-meta], [data-post-byline]) a:hover,
+    & [data-post-byline] a:hover span {
+      color: var(--foreground);
+    }
+
+    & [data-post-featured] {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      color: var(--foreground);
+      font-size: 0.875rem;
+      font-weight: 500;
+    }
+
+    & .post-tag {
+      border: 0;
+      padding: 0;
+      font-size: 0.875rem;
+      font-weight: 400;
+    }
+
+    & [data-post-featured]::before {
+      content: "";
+      width: 0.4375rem;
+      height: 0.4375rem;
+      background: var(--accent);
+    }
+  }
+
+  /* A cover fills its cell up to the lines. */
+  & [data-post-media] {
+    position: relative;
+    flex: none;
+    width: 100%;
+    border-bottom: var(--lattice-line);
+    border-radius: 0;
+    outline: 0;
+    aspect-ratio: 1200 / 630;
+
+    & > * {
+      position: absolute;
+      height: 100%;
+    }
+  }
+
+  & [data-post-card]:hover [data-post-media] img {
+    transform: none;
+  }
+
+  /* Light covers would glare on the dark page. */
+  &.dark :is([data-post-media] img, #content article > div > img) {
+    filter: brightness(0.88);
+  }
+
+  & :is([data-post-variant="card"], [data-post-variant="feature"]) {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+
+    & > :last-child {
+      padding: var(--lattice-pad);
+    }
+  }
+
+  /* Tag, title and summary, then the author on the left and the date on the right. */
+  & [data-post-variant="card"] > :last-child {
+    display: grid;
+    grid-template: auto auto 1fr auto / minmax(0, 1fr) auto;
+
+    & > * {
+      grid-column: 1 / -1;
+    }
+
+    & > [data-post-meta] {
+      display: contents;
+    }
+
+    & > [data-post-meta] > * {
+      position: relative;
+      z-index: 20;
+      grid-area: 1 / 1;
+      justify-self: start;
+      margin-bottom: 0.5rem;
+    }
+
+    & > [data-post-title] {
+      grid-row: 2;
+    }
+
+    & > [data-post-excerpt] {
+      grid-row: 3;
+      align-self: start;
+    }
+
+    & > [data-post-byline] {
+      grid-area: 4 / 1;
+      padding-top: 2rem;
+    }
+
+    & > [data-post-meta] time {
+      grid-area: 4 / 2;
+      align-self: end;
+      margin: 0;
+      padding-top: 2rem;
+    }
+
+    &:not(:has(> [data-post-byline])) time {
+      grid-column: 1;
+    }
+
+    /* Without a cover, the text gets more room above its last line. */
+    &:first-child :is([data-post-byline], time) {
+      padding-top: 3.5rem;
+    }
+  }
+
+  & [data-post-card][data-post-variant="feature"] {
+    /* The label and the tags share the line above the title. */
+    & > :last-child > :first-child {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      column-gap: 1rem;
+    }
+
+    & :is([data-post-title], [data-post-excerpt]) {
+      grid-column: 1 / -1;
+    }
+
+    & :is([data-post-featured], ul) {
+      order: -1;
+      padding: 0;
+    }
+
+    & [data-post-title] {
+      max-width: 40rem;
+      font-size: clamp(1.5rem, 1.2rem + 1vw, 1.875rem);
+      line-height: 1.2;
+      letter-spacing: -0.025em;
+    }
+
+    & [data-post-excerpt] {
+      max-width: 40rem;
+      margin-top: 0;
+      font-size: 1rem;
+      line-height: 1.6;
+    }
+  }
+
+  & :is([data-post-byline], .post-card-meta) > time:not(:first-child) {
+    margin-left: auto;
+  }
+
+  & [data-post-variant="box"] {
+    padding: var(--lattice-pad);
+
+    & [data-post-excerpt] {
+      max-width: 40rem;
+    }
+
+    & .post-card-meta {
+      padding-top: 2.5rem;
+    }
+  }
+
+  /* A cell with room for it puts the cover on the left of the text. */
+  & #content :not(ul, li):has(> [data-post-variant="feature"]) {
+    container-type: inline-size;
+  }
+
+  @container (min-width: 43rem) {
+    &
+      :is([data-post-variant="card"], [data-post-variant="feature"]):has(
+        > [data-post-media]
+      ) {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      align-items: stretch;
+
+      & > [data-post-media] {
+        width: calc(100% + 1px);
+        min-height: 100%;
+        border-right: var(--lattice-line);
+        border-bottom: 0;
+      }
+    }
+  }
+
+  @container (min-width: 60rem) {
+    & [data-post-variant="feature"]:has(> [data-post-media]) {
+      grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+    }
+  }
+
+  /*
+   * Six tracks, so no cell stays empty: a post takes a third, a half or the
+   * whole row, and the newest posts get the wider cells.
+   */
+  @media (min-width: 40rem) {
+    & #content ul:has(> li > :is([data-post-variant="card"], .post-card-box)) {
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+
+      & > li {
+        grid-column: span 3;
+      }
+
+      & > li:has(> [data-post-variant="feature"]),
+      &
+        > li:nth-child(
+          1 of :has(> [data-post-variant="card"], > .post-card-box)
+        ):nth-last-child(odd) {
+        grid-column: 1 / -1;
+      }
+    }
+  }
+
+  @media (min-width: 64rem) {
+    & #content ul:has(> li > [data-post-variant="card"]) {
+      &
+        > li:nth-child(n of :has(> [data-post-variant="card"])):nth-last-child(
+          n
+        ) {
+        grid-column: span 2;
+      }
+
+      /* One post left over: the first four are halves. Two: the first two are. */
+      &
+        > li:nth-child(1 of :has(> [data-post-variant="card"])):not(
+          :nth-last-child(3n)
+        ),
+      &
+        > li:nth-child(2 of :has(> [data-post-variant="card"])):not(
+          :nth-last-child(3n + 2)
+        ),
+      &
+        > li:nth-child(3 of :has(> [data-post-variant="card"])):nth-last-child(
+          3n + 2
+        ),
+      &
+        > li:nth-child(4 of :has(> [data-post-variant="card"])):nth-last-child(
+          3n + 1
+        ) {
+        grid-column: span 3;
+      }
+
+      & > li:nth-child(1 of :has(> [data-post-variant="card"])):last-child {
+        grid-column: 1 / -1;
+      }
+    }
+  }
+
+  /* Filters hide posts, so there the last row grows to fill itself instead. */
+  & .blog-index:has(button) ul:has(> li > [data-post-variant]) {
+    display: flex;
+    flex-wrap: wrap;
+
+    & > li {
+      flex: 1 1 100%;
+    }
+
+    @media (min-width: 40rem) {
+      & > li:has(> :is([data-post-variant="card"], .post-card-box)) {
+        flex-basis: calc(50% - 1px);
+      }
+    }
+
+    @media (min-width: 64rem) {
+      & > li:has(> [data-post-variant="card"]) {
+        flex-basis: calc(33.33% - 1px);
+      }
+    }
+  }
+
+  /* The list layout: the date in the rail, the post beside it. */
+  & [data-post-variant="row"] {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+
+    & > :first-child {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      padding: var(--lattice-pad) var(--lattice-pad) 0;
+    }
+
+    & > :last-child {
+      gap: 0;
+      padding: 0.5rem var(--lattice-pad) var(--lattice-pad);
+    }
+
+    & :is([data-post-title], [data-post-excerpt]) {
+      max-width: var(--lattice-text);
+    }
+
+    & ul {
+      margin-top: 1rem;
+    }
+
+    & [data-post-byline] {
+      margin-top: 0.875rem;
+    }
+
+    @media (min-width: 48rem) {
+      & {
+        grid-template-columns: var(--lattice-rail) minmax(0, 1fr);
+      }
+
+      & > :first-child {
+        flex-direction: column;
+        justify-content: flex-start;
+        gap: 0.5rem;
+        border-right: var(--lattice-line);
+        padding-bottom: var(--lattice-pad);
+      }
+
+      & > :last-child {
+        padding-top: var(--lattice-pad);
+      }
+    }
+
+    @media (min-width: 64rem) {
+      & > :last-child {
+        display: grid;
+        grid-template: auto 1fr / minmax(0, 1fr) auto;
+        column-gap: 3rem;
+      }
+
+      & > :last-child > * {
+        grid-column: 1;
+      }
+
+      & > :last-child > [data-post-byline] {
+        grid-area: 1 / 2;
+        margin: 0;
+      }
+
+      & > :last-child > ul {
+        grid-area: 2 / 2;
+        justify-self: end;
+        align-self: end;
+        margin: 0;
+      }
+    }
+  }
+
+  /* The category bar: every filter is a cell. */
+  & .blog-index > div:has(button) {
+    border-bottom: var(--lattice-line);
+
+    & > div,
+    & [role="group"] > div,
+    & :has(> form) {
+      gap: 0;
+    }
+
+    & [role="group"],
+    & [role="group"] > div {
+      padding: 0;
+    }
+
+    & button {
+      min-height: 3rem;
+      border-right: var(--lattice-line);
+      padding-inline: var(--lattice-pad);
+      color: var(--muted-foreground);
+    }
+
+    & button::before {
+      background: transparent;
+    }
+
+    & button:hover,
+    & button[aria-pressed="true"] {
+      color: var(--foreground);
+    }
+
+    & button[aria-pressed="true"] {
+      box-shadow: inset 0 -2px var(--accent);
+    }
+
+    & input {
+      min-height: 3rem;
+      border: 0;
+      border-radius: 0;
+    }
+
+    & a {
+      width: 3rem;
+      height: 3rem;
+      border-left: var(--lattice-line);
+    }
+
+    @media (max-width: 47.99rem) {
+      & [role="group"] + :has(> form) {
+        border-top: var(--lattice-line);
+      }
+    }
+
+    @media (min-width: 48rem) {
+      & form {
+        border-left: var(--lattice-line);
+      }
+    }
+  }
+
+  /* Author and tag pages */
+  &:is([data-notra-page="author"], [data-notra-page="tag"]) #content > * {
+    gap: 0;
+    padding: 0;
+  }
+
+  & .author-profile,
+  &[data-notra-page="tag"] #content > div > header {
+    padding: clamp(2rem, 4vw, 3.5rem) var(--lattice-pad) 0;
+
+    &::after {
+      align-self: stretch;
+      margin: clamp(2rem, 4vw, 3.5rem) var(--lattice-bleed) 0;
+    }
+  }
+
+  & .author-title {
+    margin-top: 0.25rem;
+    font-family: inherit;
+    font-size: 1rem;
+  }
+
+  & .author-bio {
+    font-size: 1.0625rem;
+    line-height: 1.6;
+  }
+
+  &[data-notra-page="author"] #content :has(> .author-post-count) {
+    margin: 0;
+    border: 0;
+    padding: 0;
+  }
+
+  & .author-post-count {
+    border-bottom: var(--lattice-line);
+    padding: 0.875rem var(--lattice-pad);
+    font-family: inherit;
+  }
+
+  & .author-post-count + div {
+    margin: 0;
+    border-bottom: var(--lattice-line);
+  }
+
+  &[data-notra-page="tag"] #content > div > ul:has(> li > a) {
+    border-top: 0;
+
+    & a {
+      padding: 1rem var(--lattice-pad);
+    }
+
+    & a:hover {
+      background: var(--card);
+    }
+  }
+
+  /* Posts: details in the rail, the text in the middle and the contents on the right. */
+  & #header {
+    grid-column: 1 / -1;
+
+    & > * {
+      margin-inline: var(--lattice-pad);
+    }
+
+    & > a:first-child {
+      display: flex;
+      width: fit-content;
+      margin-top: 1.5rem;
+    }
+
+    & > #page-title {
+      max-width: 52rem;
+      margin-top: 1.5rem;
+    }
+
+    & > p {
+      max-width: var(--lattice-text);
+      margin-top: 1rem;
+      font-size: 1.125rem;
+      line-height: 1.55;
+    }
+
+    /* The compact header writes its date in capitals. */
+    & > div > div:has(> time) {
+      font-family: inherit;
+      font-size: 0.875rem;
+      letter-spacing: 0;
+      text-transform: none;
+    }
+
+    &::after {
+      margin-top: 2rem;
+    }
+  }
+
+  & #content:has(article > #header) {
+    container-type: inline-size;
+  }
+
+  & #content article:has(> #header) {
+    gap: 0;
+    padding: 0;
+
+    & > div {
+      border-top: 0;
+      padding: 0 var(--lattice-pad);
+    }
+
+    & > div > * {
+      max-width: var(--lattice-text);
+    }
+
+    & > div > .mdx-content {
+      padding-block: 2.5rem 3rem;
+    }
+
+    /* The cover and the menu on phones are cells of their own. */
+    & > div > :is(img, details, #pagination, #related-posts) {
+      max-width: none;
+      margin: 0 var(--lattice-bleed);
+      border: 0;
+      border-bottom: var(--lattice-line);
+      border-radius: 0;
+      outline: 0;
+      padding: 0;
+    }
+
+    & > div > :is(#pagination, #related-posts) {
+      border-top: var(--lattice-line);
+    }
+
+    & > div > #related-posts {
+      border-bottom: 0;
+    }
+
+    & > div > img {
+      width: calc(100% + 2 * var(--lattice-pad));
+    }
+
+    & > div > details > summary {
+      border-radius: 0;
+      padding: 0.875rem var(--lattice-pad);
+    }
+
+    & > div > details > div {
+      margin: 0;
+      padding: 0.75rem var(--lattice-pad) 1rem;
+    }
+
+    & > aside {
+      padding: 0;
+    }
+
+    @media (max-width: 63.99rem) {
+      &.post-compact > aside:has(.author-card) {
+        border-bottom: var(--lattice-line);
+        padding: 1.125rem var(--lattice-pad);
+      }
+    }
+
+    /* Without a sidebar, the title and the text share the middle of the frame. */
+    &:not(:has(> aside)) {
+      & > #header > * {
+        max-width: min(var(--lattice-text), 100% - 2 * var(--lattice-pad));
+        margin-inline: auto;
+      }
+
+      & > #header > a:first-child {
+        width: 100%;
+      }
+
+      @media (min-width: 64rem) {
+        & > div {
+          box-sizing: border-box;
+          width: calc(var(--lattice-text) + 2 * var(--lattice-pad) + 2px);
+          margin-inline: auto;
+          border-inline: var(--lattice-line);
+        }
+      }
+    }
+
+    @media (min-width: 64rem) {
+      &:has(> aside) {
+        grid-template: auto 1fr / var(--lattice-rail) minmax(0, 1fr);
+      }
+
+      /* The way back sits in the rail, next to the title. */
+      &:has(> aside) > #header {
+        display: grid;
+        grid-template-rows: repeat(8, auto) 2.75rem;
+        grid-template-columns: var(--lattice-rail) minmax(0, 1fr);
+
+        & > * {
+          grid-column: 2;
+        }
+
+        & > a:first-child {
+          grid-area: 1 / 1 / span 9;
+          width: auto;
+          align-items: flex-start;
+          margin: 0 -1px 0 0;
+          border-right: var(--lattice-line);
+          padding: 3.5rem 0 0 var(--lattice-pad);
+        }
+
+        & > :nth-child(2) {
+          margin-top: 3.25rem;
+        }
+
+        &::after {
+          grid-column: 1 / -1;
+          margin-top: 0;
+        }
+      }
+
+      & > aside {
+        grid-area: 2 / 1;
+        padding: 2.75rem 1rem 2.75rem var(--lattice-pad);
+      }
+
+      &.post-compact > aside > :last-child {
+        top: 5.5rem;
+        max-height: calc(100dvh - 7rem);
+      }
+
+      & > aside ~ div {
+        grid-area: 2 / 2;
+        border-left: var(--lattice-line);
+      }
+    }
+
+    /* A frame that is wide enough moves the contents to the right. */
+    @container (min-width: 71.9rem) {
+      &:has(> aside #table-of-contents):not(.post-compact) {
+        grid-template-columns:
+          var(--lattice-rail) minmax(0, 1fr)
+          var(--lattice-rail);
+
+        & > aside,
+        & > aside > div {
+          display: contents;
+        }
+
+        & > aside > div > * {
+          position: sticky;
+          top: 3.5rem;
+          grid-area: 2 / 1;
+          align-self: start;
+          margin: 0;
+          padding: 2.75rem 1rem 2.75rem var(--lattice-pad);
+        }
+
+        & > aside > div > :has(#table-of-contents) {
+          grid-column: 3;
+          max-height: calc(100dvh - 3.5rem);
+        }
+
+        & > aside ~ div {
+          border-right: var(--lattice-line);
+        }
+      }
+    }
+  }
+
+  & #table-of-contents > p,
+  & .author-card-label {
+    color: var(--foreground);
+    font-family: inherit;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    letter-spacing: 0;
+    text-transform: none;
+  }
+
+  & #content .mdx-content {
+    font-size: 1.0625rem;
+    line-height: 1.65;
+  }
+
+  & .mdx-content {
+    & :is(h2, h3, h4) {
+      font-size: 1.5rem;
+      line-height: 1.25;
+      letter-spacing: -0.022em;
+    }
+
+    & h3 {
+      font-size: 1.25rem;
+      letter-spacing: -0.016em;
+    }
+
+    & h4 {
+      font-size: 1.0625rem;
+      letter-spacing: -0.01em;
+    }
+
+    & blockquote {
+      border: var(--lattice-line);
+      background: var(--lattice-hatch) left / 0.75rem 100% no-repeat;
+      padding: 1.25rem 1.5rem 1.25rem 2.25rem;
+      font-size: 1.1875rem;
+      font-weight: 500;
+      line-height: 1.45;
+      letter-spacing: -0.012em;
+    }
+
+    & blockquote p {
+      margin: 0;
+    }
+
+    & hr {
+      height: 0.75rem;
+      border: var(--lattice-line);
+      background: var(--lattice-hatch);
+    }
+  }
+
+  /* Blocks */
+  &
+    :is(
+      .callout,
+      .tabs,
+      .card,
+      .accordion > summary,
+      .frame > div,
+      .code-block pre,
+      .mdx-content img,
+      .image-outline:not([data-notra-image="avatar"])
+    ) {
+    border-radius: 0;
+  }
+
+  & :is(.mdx-content .update, .steps, .card-group, .table-scroll) {
+    border: var(--lattice-line);
+  }
+
+  & .callout {
+    gap: 0;
+    background: var(--card);
+    padding: 0;
+
+    & > :first-child:not(:last-child) {
+      display: flex;
+      justify-content: center;
+      box-sizing: border-box;
+      width: calc(var(--lattice-key) + 1px);
+      margin: 0;
+      border-right: var(--lattice-line);
+      padding-block: 1.125rem;
+    }
+
+    & > :last-child {
+      padding: 0.875rem 1.25rem;
+    }
+
+    & + .callout {
+      margin-top: calc(-1.5rem - 1px);
+    }
+  }
+
+  /* Steps: the number in its own narrow cell. */
+  & .steps {
+    background: linear-gradient(var(--border) 0 0) left var(--lattice-key) top /
+      1px 100% no-repeat;
+
+    & > .step {
+      margin: 0;
+      padding: 1rem 1.25rem 1rem calc(var(--lattice-key) + 1.25rem);
+    }
+
+    & > .step + .step {
+      border-top: var(--lattice-line);
+    }
+
+    & > .step::before {
+      top: 1rem;
+      left: calc(var(--lattice-key) / 2 - 0.75rem);
+      background: transparent;
+      color: var(--foreground);
+      font-size: 0.875rem;
+    }
+  }
+
+  & .tabs {
+    & > [role="tablist"] {
+      gap: 0;
+      padding: 0;
+    }
+
+    & [role="tab"] {
+      border-right: var(--lattice-line);
+      padding-inline: 1.25rem;
+    }
+
+    & > :last-child {
+      padding: 1rem 1.25rem;
+    }
+  }
+
+  & .mdx-content .code-block pre {
+    --muted: var(--card);
+    --background: var(--card);
+  }
+
+  & .mdx-content .tabs .code-block pre {
+    --muted: var(--page-background);
+    --background: var(--page-background);
+    border: 0;
+    padding-inline: 0;
+  }
+
+  & .code-group > * {
+    margin-block: 0;
+  }
+
+  & .code-group > * + * {
+    margin-top: -1px;
+  }
+
+  /* Cards share their lines like the posts do. */
+  & .card-group {
+    gap: 1px;
+    background: var(--lattice-hatch);
+    overflow: clip;
+
+    & > .card {
+      outline: var(--lattice-line);
+      border: 0;
+      background: var(--page-background);
+    }
+
+    & > a.card:focus-visible {
+      outline: 2px solid var(--accent);
+    }
+  }
+
+  & .card > div {
+    padding: 1.25rem;
+  }
+
+  & .table-scroll {
+    & table {
+      font-size: 0.9375rem;
+    }
+
+    & :is(th, td) {
+      padding: 0.75rem 1.25rem;
+    }
+
+    & :is(th, td) + :is(th, td) {
+      border-left: var(--lattice-line);
+    }
+
+    & th {
+      background: var(--card);
+      font-weight: 500;
+    }
+
+    & tr:last-child {
+      border-bottom: 0;
+    }
+  }
+
+  & .accordion {
+    border-inline: var(--lattice-line);
+
+    & > :is(summary, :last-child) {
+      padding-inline: 1.25rem;
+    }
+  }
+
+  & .frame > div + figcaption {
+    margin: 0;
+    border: var(--lattice-line);
+    border-top: 0;
+    padding: 0.75rem 1.25rem;
+    text-align: left;
+  }
+
+  & .mdx-content .update {
+    gap: 0;
+    padding: 0;
+
+    & + .update {
+      margin-top: calc(-2.5rem - 1px);
+    }
+
+    & > * {
+      padding: 1.25rem;
+    }
+
+    & > :first-child {
+      border-bottom: var(--lattice-line);
+    }
+
+    @media (min-width: 40rem) {
+      & > :first-child {
+        border-right: var(--lattice-line);
+        border-bottom: 0;
+      }
+    }
+  }
+
+  & :is(.post-tag, .changelog-version) {
+    border: var(--lattice-line);
+    border-radius: 0.25rem;
+    background: transparent;
+    padding-block: 0;
+    color: var(--muted-foreground);
+  }
+
+  /* Previous, next and related posts: joined cells at the foot of the text. */
+  & :is(#pagination, #related-posts) a {
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    padding: 1.5rem var(--lattice-pad);
+  }
+
+  & #pagination {
+    gap: 0;
+
+    & > div {
+      display: none;
+    }
+
+    & a + a {
+      border-top: var(--lattice-line);
+    }
+
+    & a:only-of-type {
+      grid-column: 1 / -1;
+    }
+  }
+
+  & #related-posts {
+    & h2 {
+      border-bottom: var(--lattice-line);
+      padding: 0.875rem var(--lattice-pad);
+      font-size: 0.875rem;
+      letter-spacing: 0;
+    }
+
+    & ul {
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+      margin: 0;
+      overflow: clip;
+    }
+
+    & li {
+      flex: 1;
+      outline: var(--lattice-line);
+    }
+  }
+
+  @media (min-width: 40rem) {
+    & #pagination a + a {
+      border-top: 0;
+      border-left: var(--lattice-line);
+    }
+
+    & #related-posts ul {
+      flex-direction: row;
+    }
+  }
+
+  /* Changelog: the date in the rail, the release beside it. */
+  & #content div:has(> [data-changelog-layout]) {
+    max-width: none;
+    margin: 0;
+  }
+
+  & [data-changelog-layout] {
+    gap: 0;
+    max-width: none;
+    border: 0;
+
+    & > section {
+      border: 0;
+      border-bottom: var(--lattice-line);
+      padding: 0;
+    }
+  }
+
+  /* Every release, in the three layouts and on its own page. */
+  & #content article:not([data-post-card], :has(> #header)) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    padding: 0;
+
+    & + article {
+      border-top: var(--lattice-line);
+    }
+
+    & > :first-child {
+      padding: var(--lattice-pad) var(--lattice-pad) 0;
+    }
+
+    & > :last-child {
+      max-width: none;
+      padding: 0.75rem var(--lattice-pad) var(--lattice-pad);
+    }
+
+    & > :last-child > :not(img) {
+      max-width: var(--lattice-text);
+    }
+
+    & h2:has(> a) {
+      margin: 0;
+      font-size: 1.125rem;
+      line-height: 1.35;
+      letter-spacing: -0.014em;
+    }
+
+    & > div > h2:has(> a) {
+      font-size: clamp(1.375rem, 1.2rem + 0.8vw, 1.75rem);
+      line-height: 1.2;
+      letter-spacing: -0.025em;
+    }
+
+    & > div > img {
+      width: calc(100% + 2 * var(--lattice-pad));
+      max-width: none;
+      margin: 1.75rem var(--lattice-bleed) 2rem;
+      border-block: var(--lattice-line);
+      outline: 0;
+    }
+
+    & > div > .mdx-content {
+      margin-top: 0;
+      padding-bottom: 1rem;
+    }
+
+    & > div > [data-changelog-summary] + .mdx-content {
+      margin-top: 1.25rem;
+    }
+
+    /* The compact layout: the whole row is a link. */
+    &:has(> div > div:first-child > h2):hover {
+      background: var(--card);
+    }
+
+    /* The cards layout: the date is a bar on top of its release. */
+    &:is([data-changelog-layout="cards"] *) {
+      & > :first-child {
+        border-bottom: var(--lattice-line);
+        padding-block: 0.875rem;
+      }
+
+      & > :last-child {
+        padding-block: 2rem 2.5rem;
+      }
+    }
+
+    @media (min-width: 48rem) {
+      &:not([data-changelog-layout="cards"] *) {
+        grid-template-columns: var(--lattice-rail) minmax(0, 1fr);
+
+        & > :last-child {
+          border-left: var(--lattice-line);
+          padding-top: var(--lattice-pad);
+        }
+      }
+
+      & > [data-changelog-meta] {
+        position: sticky;
+        top: 3.5rem;
+        flex-direction: column;
+        align-items: flex-start;
+        align-self: start;
+        padding-top: 2.625rem;
+      }
+
+      &:has(> [data-changelog-meta]) > :last-child {
+        padding-bottom: 3rem;
+      }
+    }
+  }
+
+  & [data-changelog-layout="cards"] > section + section::before {
+    content: "";
+    display: block;
+    height: var(--lattice-strip);
+    border-bottom: var(--lattice-line);
+    background: var(--lattice-hatch);
+  }
+
+  /* Headings inside a release stay below its title. */
+  & #content [data-changelog-layout] .mdx-content {
+    font-size: 1rem;
+  }
+
+  & [data-changelog-layout] .mdx-content :is(h2, h3) {
+    margin-top: 2rem;
+    margin-bottom: 0.5rem;
+    font-size: 1.125rem;
+    line-height: 1.35;
+    letter-spacing: -0.014em;
+  }
+
+  /* A release on its own page: the way back is a bar above it. */
+  &[data-notra-area="changelog"][data-notra-page="entry"] #content > div {
+    padding: 0;
+
+    & > a:first-child {
+      display: flex;
+      margin: 0;
+      border-bottom: var(--lattice-line);
+      padding: 0.875rem var(--lattice-pad);
+    }
+
+    & > div,
+    & #page-title {
+      margin: 0;
+    }
+  }
+
+  /*
+   * The changelog's navigator takes the whole space beside the frame, so its
+   * parts only show where they and the open preview fit into it.
+   */
+  & #content .changelog-minimap {
+    container-type: inline-size;
+    width: calc((100% - var(--lattice-frame)) / 2 - 1.5rem);
+
+    & > * {
+      display: none;
+    }
+
+    & > :last-child {
+      left: 2.75rem;
+      width: 14rem;
+    }
+
+    @container (min-width: 17.5rem) {
+      & > :is(nav, button) {
+        display: flex;
+        width: 2rem;
+      }
+
+      & > :last-child {
+        display: block;
+      }
+    }
+  }
+}
