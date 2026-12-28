@@ -1,6 +1,6 @@
 # Gauge
 
-Industrial and exact. Dates, labels and summaries are monospace, headings are light, and the newest post stays in its own column beside a tight grid. In the changelog, dates, section labels and text line up in three columns. Dark mode is a neutral near-black.
+Industrial and exact. Dates, labels and summaries are monospace, headings are light, and on wide screens the newest post has its own column beside a tight grid. In the changelog, dates, section labels and text line up in three columns. Dark mode is a neutral near-black.
 
 For infrastructure and tooling teams that like things exact.
 
