@@ -1,7 +1,7 @@
 {
   "$schema": "https://usenotra.com/schemas/theme.json",
   "name": "essay",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "description": "Serif text on warm paper in one centered column, with nothing in the way.",
   "tokens": {
     "light": {
