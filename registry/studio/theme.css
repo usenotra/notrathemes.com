@@ -26,10 +26,10 @@
 
   & [data-site-areas] a[aria-current="page"] {
     background: transparent;
-    color: var(--foreground);
   }
 
-  & #topbar-cta-button > a {
+  & #topbar-cta-button > a,
+  & #navbar:has(#topbar-cta-button) #mobile-nav > div > a:last-child {
     border-radius: 999px;
     background: var(--foreground);
     color: var(--background);
@@ -90,7 +90,6 @@
   }
 
   & #content ul:has(> li > [data-post-card]) > li {
-    display: block;
     grid-row: auto;
     border: 0;
     padding: 0;
@@ -106,25 +105,21 @@
   }
 
   & [data-post-media],
-  & [data-post-media] :is(img, .post-placeholder) {
+  & [data-post-media] > * {
     border-radius: var(--studio-radius);
     outline: 0;
-    transition: none;
-  }
-
-  & [data-post-card]:hover [data-post-media] img {
     transform: none;
   }
 
   & [data-post-card] [data-post-title] {
-    min-height: 0;
     font-size: clamp(1.125rem, 1rem + 0.6vw, 1.375rem);
     font-weight: var(--font-heading-weight);
     line-height: 1.3;
     letter-spacing: -0.01em;
   }
 
-  & [data-post-card]:hover [data-post-title] {
+  /* A panel changes its color instead. */
+  & [data-post-card]:not([data-post-variant="row"]) [data-post-title] {
     text-decoration: none;
   }
 
@@ -150,7 +145,8 @@
     font-weight: 400;
   }
 
-  & .post-tag {
+  & [data-post-card] li > *,
+  & [data-changelog-layout="cards"] ul[aria-label] > li > * {
     background: transparent;
     padding: 0;
     color: var(--muted-foreground);
@@ -159,7 +155,7 @@
   }
 
   & :is(p, .post-card-meta)[data-post-meta] > * + *::before,
-  & [data-post-byline] > a + span::before,
+  & [data-post-byline] > * + span::before,
   & [data-post-variant="feature"] [data-post-featured]::after {
     content: "·";
     margin-inline-end: 0.375rem;
@@ -195,7 +191,6 @@
   /* The large post: the date and tag move above its title, like on the others. */
   & [data-post-variant="feature"] {
     display: flex;
-    flex-direction: column;
     gap: 0;
     padding: 0;
   }
@@ -238,6 +233,7 @@
 
   & [data-post-variant="feature"] [data-post-byline] > :is(a, span) {
     order: 3;
+    align-self: center;
     margin-top: 1rem;
   }
 
@@ -270,7 +266,6 @@
 
       & > li:first-child > [data-post-card] {
         display: flex;
-        flex-direction: column;
       }
 
       /* The cover fills what the small posts leave over. */
@@ -299,7 +294,6 @@
       #content ul:has(> li > [data-post-variant="row"]),
       [data-changelog-layout="compact"]
     ) {
-    display: block;
     border-radius: var(--studio-radius);
     background: var(--card);
     padding-inline: var(--studio-pad);
@@ -322,6 +316,10 @@
 
   & [data-post-variant="row"] :is([data-post-title], [data-post-excerpt]) {
     flex: 0 0 100%;
+  }
+
+  & [data-post-variant="row"] [data-post-byline] {
+    margin: 0;
   }
 
   /* Posts: the details on the left, the title and the text in the middle. */
@@ -401,9 +399,18 @@
   /* Blocks */
   &
     :is(
-      .btn,
-      .changelog-version,
-      .image-outline:not([data-notra-image="avatar"], [data-post-media]),
+      #topbar-primary-button > a,
+      #navbar button,
+      #mobile-nav > div > a:not(:last-child),
+      #content :is(h1, h2) + p + a,
+      #content form > button,
+      #content article > div:not([data-post-media]) > img,
+      #header ~ div > details,
+      [data-notra-area="changelog"]
+        article
+        > div:not([data-changelog-meta])
+        > time
+        + span,
       .code-block,
       .page-actions-copy-button,
       .page-actions-menu-button,
@@ -411,6 +418,17 @@
       .mdx-content img
     ) {
     border-radius: var(--studio-radius);
+  }
+
+  /* The two halves of the button meet in a straight line. */
+  & #content .page-actions-copy-button:not(:only-child) {
+    border-start-end-radius: 0;
+    border-end-end-radius: 0;
+  }
+
+  & #content :not(:only-child) > .page-actions-menu-button {
+    border-start-start-radius: 0;
+    border-end-start-radius: 0;
   }
 
   & :is(.callout, .steps, .card > div) {
@@ -425,12 +443,7 @@
     gap: var(--studio-gap);
   }
 
-  & .step::before {
-    background: var(--muted);
-  }
-
   & .tabs > [role="tablist"] {
-    border-color: var(--border);
     padding-inline: var(--studio-pad);
   }
 
@@ -441,7 +454,6 @@
   & .mdx-content .code-block pre {
     --muted: var(--card);
     --background: var(--card);
-    padding-left: var(--studio-pad);
   }
 
   & .mdx-content .tabs .code-block pre {
@@ -480,10 +492,20 @@
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     gap: var(--studio-gap);
+    max-width: none;
   }
 
   & [data-changelog-layout="timeline"] > section {
     padding: clamp(1.25rem, 4vw, 3rem) var(--studio-pad);
+  }
+
+  & [data-changelog-layout="compact"],
+  & [data-changelog-layout="compact"] article > div {
+    max-width: none;
+  }
+
+  & [data-changelog-layout="compact"] p {
+    max-width: var(--studio-text);
   }
 
   & [data-changelog-layout="compact"] > section:first-child {
@@ -503,7 +525,6 @@
 
   & [data-changelog-layout] [data-changelog-title] {
     font-size: clamp(1.5rem, 2.6vw, 1.75rem);
-    line-height: 1.2;
     letter-spacing: -0.015em;
   }
 
@@ -519,7 +540,8 @@
       --layout-reading: var(--layout-post);
     }
 
-    & #content article:has(> [data-changelog-meta]) {
+    & #content article:has(> [data-changelog-meta]),
+    & [data-changelog-layout="cards"] article {
       display: grid;
       grid-template-columns:
         minmax(0, 1fr) minmax(0, var(--studio-text))
@@ -536,6 +558,11 @@
 
     & #content [data-changelog-title] {
       margin-top: 0;
+    }
+
+    & [data-changelog-layout="cards"] article > div:first-child {
+      align-self: start;
+      padding-top: 0.25rem;
     }
   }
 
