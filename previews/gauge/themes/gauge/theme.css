@@ -7,7 +7,7 @@
 :root:where([data-notra-theme="gauge"]) {
   --layout-index: 87rem;
   --layout-post: 87rem;
-  --layout-reading: 38rem;
+  --layout-reading: 37.5rem;
 }
 
 :where(html[data-notra-theme="gauge"]) {
@@ -16,14 +16,9 @@
   --gauge-row: 3.5rem;
   --gauge-text: 37.5rem;
   --gauge-radius: 0.1875rem;
-  --gauge-columns: 2;
   --gauge-rule: 1px solid var(--border);
   --gauge-label: 400 0.75rem / 1.25rem var(--font-code);
   --gauge-summary: 400 0.875rem / 1.55 var(--font-code);
-
-  @media (min-width: 80rem) {
-    --gauge-columns: 3;
-  }
 
   /* Labels: navigation, dates, authors, tags and buttons share one small size. */
   &
@@ -40,15 +35,21 @@
       [data-post-meta],
       [data-post-byline],
       [data-post-featured],
-      .post-tag,
+      [data-post-card] li > *,
+      [data-changelog-layout="cards"] ul[aria-label] > li > *,
       .author-title,
       .author-post-count,
-      .page-actions .btn,
+      .page-actions-copy-button,
+      .page-actions-menu-button,
       .table-scroll th,
       #table-of-contents > p,
       [data-changelog-meta],
       [data-changelog-layout] time,
-      .changelog-version,
+      [data-notra-area="changelog"]
+        article
+        > div:not([data-changelog-meta])
+        > time
+        + span,
       .blog-index button[aria-pressed]
     ) {
     font: var(--gauge-label);
@@ -59,17 +60,30 @@
   /* One small radius for everything with an edge. */
   &
     :where(
-      .btn,
-      .post-tag,
-      .changelog-version,
+      #topbar-cta-button > a,
+      #topbar-primary-button > a,
+      #navbar button,
+      #mobile-nav > div > a,
+      #content :is(h1, h2) + p + a,
+      #content form > button,
+      [data-post-card] li > *,
+      [data-changelog-layout="cards"] ul[aria-label] > li > *,
+      [data-notra-area="changelog"]
+        article
+        > div:not([data-changelog-meta])
+        > time
+        + span,
+      .page-actions-copy-button,
+      .page-actions-menu-button,
       .page-actions-menu,
       .blog-index input,
-      .image-outline:not([data-notra-image="avatar"]),
+      [data-post-media],
+      #content article > div:not([data-post-media]) > img,
       .callout,
       .tabs,
       .card,
       .frame > div,
-      [data-mobile-toc],
+      #header ~ div > details,
       #footer :is([role="radiogroup"], button),
       :is(#pagination, #related-posts) a,
       [data-changelog-layout="cards"] article
@@ -79,6 +93,17 @@
   & .step::before,
   & .mdx-content :is(img, pre, code) {
     border-radius: var(--gauge-radius);
+  }
+
+  /* The two halves of the button meet in a straight line. */
+  & #content .page-actions-copy-button:not(:only-child) {
+    border-start-end-radius: 0;
+    border-end-end-radius: 0;
+  }
+
+  & #content :not(:only-child) > .page-actions-menu-button {
+    border-start-start-radius: 0;
+    border-end-start-radius: 0;
   }
 
   /* Shell */
@@ -95,10 +120,10 @@
 
   & [data-site-areas] a[aria-current="page"] {
     background: transparent;
-    color: var(--foreground);
   }
 
-  & #topbar-cta-button > a {
+  & #topbar-cta-button > a,
+  & #navbar:has(#topbar-cta-button) #mobile-nav > div > a:last-child {
     background: var(--foreground);
     color: var(--background);
   }
@@ -109,16 +134,28 @@
 
   & [data-area-hero] > div {
     flex-flow: row wrap;
-    align-items: baseline;
     gap: 0.25rem 2rem;
-    padding-top: 0.5rem;
+    padding-block: 0.5rem;
+  }
+
+  & [data-area-hero] {
+    margin-bottom: -0.5rem;
   }
 
   & [data-page-description] {
     font: var(--gauge-label);
   }
 
-  & :is(.post-tag, .changelog-version) {
+  &
+    :is(
+      [data-post-card] li > *,
+      [data-changelog-layout="cards"] ul[aria-label] > li > *,
+      [data-notra-area="changelog"]
+        article
+        > div:not([data-changelog-meta])
+        > time
+        + span
+    ) {
     border: var(--gauge-rule);
     background: transparent;
     padding: 0 0.375rem;
@@ -135,7 +172,7 @@
   }
 
   & .blog-index > div:has(> ul) {
-    gap: 0;
+    gap: var(--gauge-row);
   }
 
   & #content ul:has(> li > [data-post-card]) {
@@ -145,7 +182,7 @@
   }
 
   & #content ul:has(> li > [data-post-card]) > li {
-    display: block;
+    grid-row: auto;
     border: 0;
     padding: 0 0 var(--gauge-row);
   }
@@ -226,15 +263,19 @@
       flex-direction: column;
       align-items: stretch;
       gap: 1.25rem;
+      height: 100%;
     }
 
     & [data-post-variant="card"] > div:last-child {
       display: flex;
     }
+
+    & [data-post-variant="card"] [data-post-byline] {
+      margin-top: auto;
+    }
   }
 
   & [data-post-variant="feature"] {
-    align-items: start;
     gap: 1.25rem var(--gauge-gap);
     border: 0;
     padding: 0;
@@ -243,10 +284,6 @@
   /* Title, details, summary, tags: the same order as in the grid. */
   & [data-post-variant="feature"] > div:last-child > div:first-child {
     display: contents;
-  }
-
-  & [data-post-variant="feature"] [data-post-byline] {
-    order: 1;
   }
 
   & [data-post-variant="feature"] :is([data-post-excerpt], ul) {
@@ -259,18 +296,26 @@
     letter-spacing: -0.03em;
   }
 
+  /* Posts without covers are tiles that fill the row. */
   @media (min-width: 40rem) {
     & #content ul:has(> li > [data-post-variant="card"]) {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr));
     }
   }
 
   @media (min-width: 64rem) {
-    & #content ul:has(> li > [data-post-variant="card"]) {
-      grid-template-columns: repeat(
-        calc(var(--gauge-columns) + 1),
-        minmax(0, 1fr)
-      );
+    & #content ul:has(> li > [data-post-variant="card"] > [data-post-media]) {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    & #content li:has(> [data-post-variant="feature"]) {
+      grid-column: 1 / -1;
+    }
+  }
+
+  @media (min-width: 80rem) {
+    & #content ul:has(> li > [data-post-variant="card"] > [data-post-media]) {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
     }
 
     /* The lead stays in its column while the grid beside it scrolls. */
@@ -279,10 +324,7 @@
       ul:has(> li > [data-post-variant="card"]):has(
         > li > [data-post-variant="feature"]
       ) {
-      grid-template-columns: minmax(0, 1.5fr) repeat(
-          var(--gauge-columns),
-          minmax(0, 1fr)
-        );
+      grid-template-columns: minmax(0, 1.5fr) repeat(3, minmax(0, 1fr));
     }
 
     & #content li:has(> [data-post-variant="feature"]) {
@@ -300,19 +342,31 @@
       height: auto;
     }
 
+    /* Beside a single row, both end together and the summaries fill the space. */
+    &
+      #content
+      li:first-child:nth-last-child(-n + 4):has(
+        > [data-post-variant="feature"]
+      ) {
+      grid-row: 1;
+
+      & ~ li [data-post-excerpt] {
+        -webkit-line-clamp: 6;
+      }
+    }
+
     /* With a category bar, the lead is a list of its own. */
     & .blog-index:has(> [data-category-featured]) {
       display: grid;
-      grid-template-columns: minmax(0, 1.5fr) minmax(
-          0,
-          calc(var(--gauge-columns) * 1fr)
-        );
+      grid-template-columns: minmax(0, 1.5fr) repeat(3, minmax(0, 1fr));
       align-items: start;
       gap: 2rem var(--gauge-gap);
+      max-width: var(--layout-index);
+      margin-inline: auto;
     }
 
     & .blog-index:has(> [data-category-featured]) > * {
-      grid-column: 2;
+      grid-column: 2 / -1;
     }
 
     & .blog-index:has(> [data-category-featured]) > :first-child {
@@ -324,7 +378,7 @@
     }
 
     & #content .blog-index > [data-category-featured] ~ div > ul {
-      grid-template-columns: repeat(var(--gauge-columns), minmax(0, 1fr));
+      grid-template-columns: repeat(3, minmax(0, 1fr));
     }
   }
 
@@ -370,10 +424,6 @@
       margin-right: 0.75rem;
     }
 
-    & [data-post-variant="row"] [data-post-byline] {
-      grid-column: 2;
-    }
-
     & [data-post-variant="row"] [data-post-excerpt] {
       grid-area: 1 / 3 / span 2;
       margin: 0 0 0 calc(var(--gauge-gap) / 2);
@@ -388,7 +438,6 @@
 
   & [data-post-variant="box"] {
     gap: 2.5rem;
-    border-color: var(--border);
     border-radius: var(--gauge-radius);
     background: transparent;
     padding: 1.25rem;
@@ -468,12 +517,10 @@
 
   & .mdx-content {
     font-size: 1.0625rem;
-    line-height: 1.6;
   }
 
   & .mdx-content h2 {
     font-size: 1.5rem;
-    line-height: 1.2;
     letter-spacing: -0.02em;
   }
 
@@ -517,18 +564,19 @@
     font: var(--gauge-label);
   }
 
-  & :is(.post-tag, a.card, #pagination a, #related-posts a):hover {
+  &
+    :is(
+      [data-post-card] li > a,
+      [data-changelog-layout="cards"] ul[aria-label] a,
+      a.card,
+      #pagination a,
+      #related-posts a
+    ):hover {
     border-color: var(--foreground);
     background: transparent;
   }
 
   /* Changelog */
-  &[data-notra-area="changelog"][data-notra-page] {
-    --layout-index: 87rem;
-    --layout-post: 87rem;
-    --layout-reading: var(--gauge-text);
-  }
-
   &[data-notra-area="changelog"][data-notra-page="index"] {
     --layout-reading: var(--layout-index);
   }
@@ -544,7 +592,12 @@
     color: var(--foreground);
   }
 
-  & :is([data-changelog-version], .changelog-version) {
+  & [data-changelog-version],
+  &[data-notra-area="changelog"]
+    article
+    > div:not([data-changelog-meta])
+    > time
+    + span {
     text-transform: none;
   }
 
@@ -599,7 +652,7 @@
       margin-top: -0.25rem;
     }
 
-    & [data-changelog-layout] img[data-notra-image] {
+    & [data-changelog-layout] article > div > img {
       width: calc((100% - var(--gauge-gap)) * 2 / 3);
       margin: 2.5rem 0 0 auto;
     }
