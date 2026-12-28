@@ -15,7 +15,6 @@
   --press-text: 40rem;
   --press-gap: 2.25rem;
   /* Eight lines of a release's summary, and the space above them. */
-  --press-summary: 13.25rem;
   --press-serif: Georgia, "Noto Serif", "Times New Roman", serif;
   --press-rule: 1px solid var(--border);
   --press-ink: 1px solid var(--foreground);
@@ -1034,47 +1033,7 @@
       margin-top: 1.75rem;
     }
   }
-  /*
-   * On wide screens the headline and summary stay in view while the notes
-   * scroll. They are siblings of the notes, so the headline sticks and the
-   * summary hangs on it, in room the headline keeps free. Firefox can't move
-   * an anchored element along with a sticky one, so there both scroll away.
-   */
-  @supports (anchor-scope: --press-headline) and (not (-moz-appearance: none)) {
-    @media (min-width: 64rem) and (min-height: 40rem) {
-      &
-        [data-changelog-layout="timeline"]
-        article:has(> [data-changelog-meta]) {
-        position: relative;
-        anchor-scope: --press-headline;
-      }
 
-      & [data-changelog-layout="timeline"] [data-changelog-meta] + div > h2 {
-        grid-row: 2 / span 4;
-        position: sticky;
-        top: 5.25rem;
-        anchor-name: --press-headline;
-      }
-
-      & [data-changelog-layout="timeline"] h2:has(+ [data-changelog-summary]) {
-        padding-bottom: var(--press-summary);
-      }
-
-      & [data-changelog-layout="timeline"] article [data-changelog-summary] {
-        position: absolute;
-        position-anchor: --press-headline;
-        grid-area: auto;
-        top: calc(anchor(bottom) - var(--press-summary) + 0.75rem);
-        left: anchor(left);
-        display: -webkit-box;
-        width: anchor-size(width);
-        margin: 0;
-        overflow: hidden;
-        -webkit-box-orient: vertical;
-        -webkit-line-clamp: 8;
-      }
-    }
-  }
   /* The cards and compact layouts: dates in a narrow column on the left. */
   & [data-changelog-layout="cards"] {
     gap: 2.25rem;
