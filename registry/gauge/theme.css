@@ -35,21 +35,15 @@
       [data-post-meta],
       [data-post-byline],
       [data-post-featured],
-      [data-post-card] li > *,
-      [data-changelog-layout="cards"] ul[aria-label] > li > *,
+      .post-tag,
       .author-title,
       .author-post-count,
-      .page-actions-copy-button,
-      .page-actions-menu-button,
+      .page-actions .btn,
       .table-scroll th,
       #table-of-contents > p,
       [data-changelog-meta],
       [data-changelog-layout] time,
-      [data-notra-area="changelog"]
-        article
-        > div:not([data-changelog-meta])
-        > time
-        + span,
+      .changelog-version,
       .blog-index button[aria-pressed]
     ) {
     font: var(--gauge-label);
@@ -60,30 +54,17 @@
   /* One small radius for everything with an edge. */
   &
     :where(
-      #topbar-cta-button > a,
-      #topbar-primary-button > a,
-      #navbar button,
-      #mobile-nav > div > a,
-      #content :is(h1, h2) + p + a,
-      #content form > button,
-      [data-post-card] li > *,
-      [data-changelog-layout="cards"] ul[aria-label] > li > *,
-      [data-notra-area="changelog"]
-        article
-        > div:not([data-changelog-meta])
-        > time
-        + span,
-      .page-actions-copy-button,
-      .page-actions-menu-button,
+      .btn,
+      .post-tag,
+      .changelog-version,
       .page-actions-menu,
       .blog-index input,
-      [data-post-media],
-      #content article > div:not([data-post-media]) > img,
+      .image-outline:not([data-notra-image="avatar"]),
       .callout,
       .tabs,
       .card,
       .frame > div,
-      #header ~ div > details,
+      [data-mobile-toc],
       #footer :is([role="radiogroup"], button),
       :is(#pagination, #related-posts) a,
       [data-changelog-layout="cards"] article
@@ -96,14 +77,12 @@
   }
 
   /* The two halves of the button meet in a straight line. */
-  & #content .page-actions-copy-button:not(:only-child) {
-    border-start-end-radius: 0;
-    border-end-end-radius: 0;
+  & .page-actions-copy-button:not(:only-child) {
+    border-radius: var(--gauge-radius) 0 0 var(--gauge-radius);
   }
 
-  & #content :not(:only-child) > .page-actions-menu-button {
-    border-start-start-radius: 0;
-    border-end-start-radius: 0;
+  & :not(:only-child) > .page-actions-menu-button {
+    border-radius: 0 var(--gauge-radius) var(--gauge-radius) 0;
   }
 
   /* Shell */
@@ -123,7 +102,7 @@
   }
 
   & #topbar-cta-button > a,
-  & #navbar:has(#topbar-cta-button) #mobile-nav > div > a:last-child {
+  & #mobile-nav .btn-primary {
     background: var(--foreground);
     color: var(--background);
   }
@@ -146,16 +125,7 @@
     font: var(--gauge-label);
   }
 
-  &
-    :is(
-      [data-post-card] li > *,
-      [data-changelog-layout="cards"] ul[aria-label] > li > *,
-      [data-notra-area="changelog"]
-        article
-        > div:not([data-changelog-meta])
-        > time
-        + span
-    ) {
+  & :is(.post-tag, .changelog-version) {
     border: var(--gauge-rule);
     background: transparent;
     padding: 0 0.375rem;
@@ -363,18 +333,18 @@
       gap: 2rem var(--gauge-gap);
       max-width: var(--layout-index);
       margin-inline: auto;
-    }
 
-    & .blog-index:has(> [data-category-featured]) > * {
-      grid-column: 2 / -1;
-    }
+      & > * {
+        grid-column: 2 / -1;
+      }
 
-    & .blog-index:has(> [data-category-featured]) > :first-child {
-      grid-area: 1 / 1;
-    }
+      & > :first-child {
+        grid-area: 1 / 1;
+      }
 
-    & .blog-index > [data-category-featured] {
-      grid-area: 2 / 1 / span 9;
+      & > [data-category-featured] {
+        grid-area: 2 / 1 / span 9;
+      }
     }
 
     & #content .blog-index > [data-category-featured] ~ div > ul {
@@ -480,16 +450,16 @@
           1fr
         );
       column-gap: var(--gauge-gap);
-    }
 
-    & #content article:has(> #header ~ aside) > :not(aside) {
-      grid-column: 2;
-    }
+      & > :not(aside) {
+        grid-column: 2;
+      }
 
-    & #content article:has(> #header ~ aside) > aside {
-      grid-column: 3;
-      width: 13rem;
-      margin-left: auto;
+      & > aside {
+        grid-column: 3;
+        width: 13rem;
+        margin-left: auto;
+      }
     }
 
     & #content aside .page-actions-menu {
@@ -564,14 +534,7 @@
     font: var(--gauge-label);
   }
 
-  &
-    :is(
-      [data-post-card] li > a,
-      [data-changelog-layout="cards"] ul[aria-label] a,
-      a.card,
-      #pagination a,
-      #related-posts a
-    ):hover {
+  & :is(.post-tag, a.card, #pagination a, #related-posts a):hover {
     border-color: var(--foreground);
     background: transparent;
   }
@@ -592,12 +555,7 @@
     color: var(--foreground);
   }
 
-  & [data-changelog-version],
-  &[data-notra-area="changelog"]
-    article
-    > div:not([data-changelog-meta])
-    > time
-    + span {
+  & :is([data-changelog-version], .changelog-version) {
     text-transform: none;
   }
 
@@ -652,7 +610,7 @@
       margin-top: -0.25rem;
     }
 
-    & [data-changelog-layout] article > div > img {
+    & [data-changelog-layout] .image-outline {
       width: calc((100% - var(--gauge-gap)) * 2 / 3);
       margin: 2.5rem 0 0 auto;
     }
