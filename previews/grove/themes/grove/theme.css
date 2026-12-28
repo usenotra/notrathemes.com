@@ -54,11 +54,6 @@
 
   & [data-site-areas] a[aria-current="page"] {
     background: transparent;
-    color: var(--foreground);
-  }
-
-  & :is(.btn, #topbar-cta-button > a) {
-    border-radius: 0.375rem;
   }
 
   & #page-title {
@@ -67,9 +62,13 @@
     letter-spacing: -0.02em;
   }
 
+  & [data-area-hero] {
+    padding-bottom: clamp(0.5rem, 2vw, 1.5rem);
+  }
+
   & [data-area-hero] > div {
     gap: 1rem;
-    padding-block: clamp(3rem, 6vw, 5rem) clamp(0.5rem, 2vw, 1.5rem);
+    padding-top: clamp(3rem, 6vw, 5rem);
   }
 
   & [data-page-description] {
@@ -83,10 +82,9 @@
       [data-area-hero] + *,
       [data-changelog-layout="compact"] > section + section,
       [data-changelog-layout="timeline"] > section + section,
-      #pagination,
-      #related-posts,
       .update
     ),
+  & :is(#pagination, #related-posts),
   & #content li:has(> [data-post-variant="row"]) + li,
   & .mdx-content hr {
     border: 0;
@@ -109,6 +107,10 @@
     grid-row: auto;
     border: 0;
     padding-block: 0;
+  }
+
+  & #content ul:has(> li > [data-post-variant="box"]) {
+    gap: 2rem;
   }
 
   & .blog-index > div:has(> ul) {
@@ -151,7 +153,6 @@
     align-items: center;
     gap: 0.5rem;
     color: var(--muted-foreground);
-    font-size: 0.875rem;
     font-weight: 400;
   }
 
@@ -165,8 +166,7 @@
 
   /* Covers sit in a frame with a faint gradient. */
   & [data-post-media],
-  & [data-post-variant="box"],
-  & [data-post-variant="box"]:hover {
+  & [data-post-variant="box"] {
     outline: 0;
     border: 1px solid var(--border);
     border-radius: 0.75rem;
@@ -183,9 +183,8 @@
     padding: 0.4375rem;
   }
 
-  & [data-post-media] :is(img, .post-placeholder) {
+  & [data-post-media] > * {
     border-radius: 0.3125rem;
-    transition: none;
   }
 
   & [data-post-card]:hover [data-post-media] img {
@@ -209,6 +208,10 @@
 
   & [data-post-variant="row"] {
     padding-block: 2rem;
+  }
+
+  & .blog-index li:first-child > [data-post-variant="row"] {
+    padding-top: 0;
   }
 
   & [data-post-variant="row"] > div:last-child {
@@ -255,16 +258,34 @@
       order: -1;
     }
 
-    & [data-post-variant="card"] [data-post-byline] {
-      margin-left: -0.25rem;
-    }
-
     & [data-post-variant="card"] [data-post-byline] a > :first-child {
       display: none;
     }
 
-    & [data-post-variant="card"] [data-post-byline] > *::before {
+    /* The dot follows the date, so a wrapped line never starts with one. */
+    &
+      [data-post-variant="card"]
+      [data-post-meta]:has(~ [data-post-byline])
+      time::after {
       content: "·";
+      margin-left: 0.5rem;
+    }
+
+    & [data-post-variant="card"] [data-post-byline] > * + *::before {
+      content: "·";
+      margin-right: 0.5rem;
+    }
+
+    & .post-card-tile {
+      align-content: flex-start;
+      height: 100%;
+      border: 1px solid var(--border);
+      border-radius: 0.75rem;
+      background: var(--grove-frame);
+    }
+
+    & .post-card-tile [data-post-title] {
+      margin-top: 0;
     }
   }
 
@@ -314,6 +335,10 @@
 
   & #table-of-contents > p {
     color: var(--foreground);
+  }
+
+  & #table-of-contents > p,
+  & .post-compact > #header div:has(> time) {
     font-family: var(--font-body);
     font-size: 0.8125rem;
     letter-spacing: 0;
@@ -360,18 +385,17 @@
       .tabs,
       .card,
       .table-scroll,
-      #pagination a,
-      #related-posts a,
       [data-changelog-layout="cards"] article
-    ) {
+    ),
+  & :is(#pagination, #related-posts) a {
     border: 1px solid var(--border);
     border-radius: var(--grove-radius);
     background: var(--grove-frame);
   }
 
-  & :is(a.card, #pagination a, #related-posts a):hover {
+  & a.card:hover,
+  & :is(#pagination, #related-posts) a:hover {
     border-color: var(--grove-hover);
-    background: var(--grove-frame);
   }
 
   &
@@ -420,7 +444,7 @@
   }
 
   & .table-scroll {
-    padding: 0.25rem 1.125rem;
+    padding: 0.75rem 1.125rem 0.25rem;
   }
 
   & .table-scroll th {
@@ -448,7 +472,6 @@
 
   & [data-changelog-layout] [data-changelog-title] {
     font-size: clamp(1.625rem, 2.6vw, 2rem);
-    line-height: 1.2;
     letter-spacing: -0.02em;
   }
 
@@ -493,10 +516,6 @@
     /* A release's own page: long titles stay within three lines. */
     & #content h1[data-changelog-title] {
       font-size: 2.5rem;
-    }
-
-    & [data-changelog-layout="timeline"] > section + section {
-      background: none;
     }
 
     & [data-changelog-layout="timeline"] {
