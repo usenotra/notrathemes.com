@@ -1,8 +1,8 @@
 # Plain
 
-White text cards on a pale gray page. The first three posts are cards with the date and category on one line, a big title, and the summary and author at the bottom. The rest follow in the same columns without the card. No list shows a cover image, so a blog looks finished without any.
+White text cards on a pale gray page. Every post is a card with the date and category on one line, a big title, and the summary and author at the bottom. No list shows a cover image, so a blog looks finished without any.
 
-The layouts stay yours: `cards` puts every post on a card, `magazine` opens with one wide card and `list` keeps its rows.
+The layouts stay yours: `grid` and `cards` fill equal columns, `magazine` opens with one wide card and `list` keeps its rows.
 
 For product and engineering teams that publish often and don't make cover images.
 

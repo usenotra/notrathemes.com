@@ -1,7 +1,7 @@
 {
   "$schema": "https://usenotra.com/schemas/theme.json",
   "name": "plain",
-  "version": "2.0.0",
+  "version": "2.0.1",
   "description": "White text cards on a pale gray page, with big titles and no images.",
   "tokens": {
     "light": {
