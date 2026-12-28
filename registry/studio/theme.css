@@ -29,7 +29,7 @@
   }
 
   & #topbar-cta-button > a,
-  & #navbar:has(#topbar-cta-button) #mobile-nav > div > a:last-child {
+  & #mobile-nav .btn-primary {
     border-radius: 999px;
     background: var(--foreground);
     color: var(--background);
@@ -145,8 +145,7 @@
     font-weight: 400;
   }
 
-  & [data-post-card] li > *,
-  & [data-changelog-layout="cards"] ul[aria-label] > li > * {
+  & .post-tag {
     background: transparent;
     padding: 0;
     color: var(--muted-foreground);
@@ -342,15 +341,15 @@
 
     & #content article:not(.post-compact):has(> #header ~ aside) {
       grid-template-columns: 13rem minmax(0, var(--studio-text));
-    }
 
-    & #content article:not(.post-compact):has(> #header ~ aside) > * {
-      grid-column: 2;
-    }
+      & > * {
+        grid-column: 2;
+      }
 
-    & #content article:not(.post-compact):has(> #header ~ aside) > aside {
-      grid-area: 1 / 1 / span 2;
-      padding-top: 0;
+      & > aside {
+        grid-area: 1 / 1 / span 2;
+        padding-top: 0;
+      }
     }
   }
 
@@ -359,10 +358,10 @@
       grid-template-columns:
         minmax(0, 1fr) minmax(0, var(--studio-text))
         minmax(0, 1fr);
-    }
 
-    & #content article:not(.post-compact):has(> #header ~ aside) > aside {
-      width: 13rem;
+      & > aside {
+        width: 13rem;
+      }
     }
   }
 
@@ -399,21 +398,11 @@
   /* Blocks */
   &
     :is(
-      #topbar-primary-button > a,
-      #navbar button,
-      #mobile-nav > div > a:not(:last-child),
-      #content :is(h1, h2) + p + a,
-      #content form > button,
-      #content article > div:not([data-post-media]) > img,
-      #header ~ div > details,
-      [data-notra-area="changelog"]
-        article
-        > div:not([data-changelog-meta])
-        > time
-        + span,
+      .btn,
+      .changelog-version,
+      .image-outline:not([data-notra-image="avatar"]),
+      [data-mobile-toc],
       .code-block,
-      .page-actions-copy-button,
-      .page-actions-menu-button,
       .frame > div,
       .mdx-content img
     ) {
@@ -421,14 +410,12 @@
   }
 
   /* The two halves of the button meet in a straight line. */
-  & #content .page-actions-copy-button:not(:only-child) {
-    border-start-end-radius: 0;
-    border-end-end-radius: 0;
+  & .page-actions-copy-button:not(:only-child) {
+    border-radius: var(--studio-radius) 0 0 var(--studio-radius);
   }
 
-  & #content :not(:only-child) > .page-actions-menu-button {
-    border-start-start-radius: 0;
-    border-end-start-radius: 0;
+  & :not(:only-child) > .page-actions-menu-button {
+    border-radius: 0 var(--studio-radius) var(--studio-radius) 0;
   }
 
   & :is(.callout, .steps, .card > div) {
