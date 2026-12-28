@@ -29,7 +29,7 @@
 
   /* The brand color is for the dots, so the button stays neutral. */
   & #topbar-cta-button > a,
-  & #navbar:has(#topbar-cta-button) #mobile-nav > div > a:last-child {
+  & #mobile-nav .btn-primary {
     border-radius: 999px;
     background: var(--foreground);
     color: var(--background);
@@ -164,26 +164,20 @@
       gap: var(--signal-gap);
       margin-bottom: 0;
       clip-path: inset(-0.5rem);
-    }
 
-    &
-      #content
-      ul:has(> li > [data-post-card]:not([data-post-variant="row"]))
-      > li {
-      position: relative;
-      grid-row: auto;
-      padding: 0;
-    }
+      & > li {
+        position: relative;
+        grid-row: auto;
+        padding: 0;
+      }
 
-    &
-      #content
-      ul:has(> li > [data-post-card]:not([data-post-variant="row"]))
-      > li::before {
-      content: "";
-      position: absolute;
-      inset-block: 0;
-      left: calc(var(--signal-gap) / -2);
-      border-left: var(--signal-rule);
+      & > li::before {
+        content: "";
+        position: absolute;
+        inset-block: 0;
+        left: calc(var(--signal-gap) / -2);
+        border-left: var(--signal-rule);
+      }
     }
 
     & .blog-index > div:has(> ul) {
@@ -266,11 +260,11 @@
     & #content article:has(> #header ~ aside) {
       grid-template-columns: minmax(0, var(--signal-text)) 14rem;
       justify-content: space-between;
-    }
 
-    & #content article:has(> #header ~ aside) > aside {
-      border-left: var(--signal-rule);
-      padding-left: 2rem;
+      & > aside {
+        border-left: var(--signal-rule);
+        padding-left: 2rem;
+      }
     }
   }
 
@@ -280,21 +274,21 @@
       grid-template-columns:
         minmax(0, 1fr) minmax(0, var(--signal-text))
         minmax(0, 1fr);
-    }
 
-    & #content article:not(.post-compact):has(> #header ~ aside) > * {
-      grid-column: 2;
-    }
+      & > * {
+        grid-column: 2;
+      }
 
-    & #content article:not(.post-compact):has(> #header ~ aside) > #header {
-      grid-column: 2 / -1;
-      max-width: 52rem;
-    }
+      & > #header {
+        grid-column: 2 / -1;
+        max-width: 52rem;
+      }
 
-    & #content article:not(.post-compact):has(> #header ~ aside) > aside {
-      grid-column: 3;
-      justify-self: end;
-      width: 14rem;
+      & > aside {
+        grid-column: 3;
+        justify-self: end;
+        width: 14rem;
+      }
     }
   }
 
@@ -331,9 +325,8 @@
   /* Blocks */
   &
     :is(
-      [data-post-media],
-      #content article > div:not([data-post-media]) > img,
-      #header ~ div > details,
+      .image-outline:not([data-notra-image="avatar"]),
+      [data-mobile-toc],
       [data-changelog-layout="cards"] article,
       .callout,
       .tabs,
@@ -345,16 +338,7 @@
     border-radius: var(--signal-radius);
   }
 
-  &
-    :is(
-      [data-post-card] li > *,
-      [data-changelog-layout="cards"] ul[aria-label] > li > *,
-      [data-notra-area="changelog"]
-        article
-        > div:not([data-changelog-meta])
-        > time
-        + span
-    ) {
+  & :is(.post-tag, .changelog-version) {
     border: var(--signal-rule);
     border-radius: 999px;
     background: transparent;
