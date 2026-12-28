@@ -25,11 +25,11 @@
 
   & [data-site-areas] a[aria-current="page"] {
     background: transparent;
-    color: var(--foreground);
   }
 
   /* The brand color is for the dots, so the button stays neutral. */
-  & #topbar-cta-button > a {
+  & #topbar-cta-button > a,
+  & #navbar:has(#topbar-cta-button) #mobile-nav > div > a:last-child {
     border-radius: 999px;
     background: var(--foreground);
     color: var(--background);
@@ -51,8 +51,7 @@
   }
 
   /* Post lists: no panels, only columns with a rule between them. */
-  & [data-post-card],
-  & [data-post-card]:hover {
+  & [data-post-card] {
     border: 0;
     border-radius: 0;
     background: transparent;
@@ -62,17 +61,12 @@
     padding: 0;
   }
 
-  & [data-post-media] {
-    border-radius: var(--signal-radius);
-  }
-
   /* Light covers would glare on the dark page. */
   &.dark [data-post-media] img {
     filter: brightness(0.85);
   }
 
   & [data-post-card] [data-post-title] {
-    min-height: 0;
     font-size: clamp(1.125rem, 1rem + 0.4vw, 1.25rem);
     font-weight: var(--font-heading-weight);
     line-height: 1.33;
@@ -115,10 +109,6 @@
     display: none;
   }
 
-  & [data-post-byline] a {
-    gap: 0.375rem;
-  }
-
   & [data-post-variant="row"] > div:last-child {
     flex-flow: row wrap;
     align-items: center;
@@ -128,6 +118,10 @@
 
   & [data-post-variant="row"] :is([data-post-title], [data-post-excerpt]) {
     flex: 0 0 100%;
+  }
+
+  & [data-post-variant="row"] [data-post-byline] {
+    margin: 0;
   }
 
   & :is(p, .post-card-meta)[data-post-meta] > * + *::before,
@@ -149,7 +143,6 @@
     content: "";
     width: var(--signal-dot);
     height: var(--signal-dot);
-    margin: 0;
     border-radius: 999px;
     background: var(--accent);
   }
@@ -178,7 +171,6 @@
       ul:has(> li > [data-post-card]:not([data-post-variant="row"]))
       > li {
       position: relative;
-      display: block;
       grid-row: auto;
       padding: 0;
     }
@@ -220,15 +212,11 @@
       padding-top: 1.75rem;
     }
 
-    & [data-post-variant="card"] [data-post-byline] {
-      grid-column: 1;
-    }
-
     & [data-post-variant="card"] [data-post-meta] {
       grid-column: 2;
     }
 
-    & [data-post-variant="card"] [data-post-byline] > :last-child::after {
+    & [data-post-variant="card"] [data-post-byline]::after {
       content: "·";
       margin-inline-end: 0.375rem;
     }
@@ -343,7 +331,10 @@
   /* Blocks */
   &
     :is(
-      .image-outline:not([data-notra-image="avatar"]),
+      [data-post-media],
+      #content article > div:not([data-post-media]) > img,
+      #header ~ div > details,
+      [data-changelog-layout="cards"] article,
       .callout,
       .tabs,
       .code-block,
@@ -354,7 +345,16 @@
     border-radius: var(--signal-radius);
   }
 
-  & :is(.post-tag, .changelog-version) {
+  &
+    :is(
+      [data-post-card] li > *,
+      [data-changelog-layout="cards"] ul[aria-label] > li > *,
+      [data-notra-area="changelog"]
+        article
+        > div:not([data-changelog-meta])
+        > time
+        + span
+    ) {
     border: var(--signal-rule);
     border-radius: 999px;
     background: transparent;
@@ -422,8 +422,7 @@
     font-weight: 400;
   }
 
-  & :is(#pagination, #related-posts) a,
-  & :is(#pagination, #related-posts) a:hover {
+  & :is(#pagination, #related-posts) a {
     border: 0;
     border-radius: 0;
     background: transparent;
@@ -444,10 +443,6 @@
   }
 
   /* Changelog: a dot before every date, in the brand color on the newest. */
-  & [data-changelog-meta] {
-    font-size: 0.875rem;
-  }
-
   & [data-changelog-meta] time::before {
     content: "";
     display: inline-block;
@@ -478,6 +473,29 @@
     margin-top: 2.5rem;
     margin-bottom: 0.5rem;
     font-size: 1.25rem;
+  }
+
+  /* The other layouts are as wide as the page. */
+  & [data-changelog-layout]:not([data-changelog-layout="timeline"]),
+  & [data-changelog-layout="compact"] article > div {
+    max-width: none;
+  }
+
+  & [data-changelog-layout="compact"] p {
+    max-width: var(--signal-text);
+  }
+
+  @media (min-width: 64rem) {
+    & [data-changelog-layout="cards"] article {
+      grid-template-columns:
+        minmax(0, 1fr) minmax(0, var(--signal-text))
+        minmax(0, 1fr);
+    }
+
+    & [data-changelog-layout="cards"] article > div:first-child {
+      align-self: start;
+      padding-top: 0.25rem;
+    }
   }
 
   /* Wide screens: the text in the middle, dates on a line at the left edge. */
