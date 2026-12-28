@@ -25,13 +25,8 @@
   &
     :where(
       .eyebrow,
-      [data-post-card] li > *,
-      [data-changelog-layout="cards"] ul[aria-label] > li > *,
-      [data-notra-area="changelog"]
-        article
-        > div:not([data-changelog-meta])
-        > time
-        + span,
+      .post-tag,
+      .changelog-version,
       .author-title,
       .author-post-count,
       [data-post-featured],
@@ -52,13 +47,8 @@
   /* Categories and versions are filled labels. */
   &
     :where(
-      [data-post-card] li > *,
-      [data-changelog-layout="cards"] ul[aria-label] > li > *,
-      [data-notra-area="changelog"]
-        article
-        > div:not([data-changelog-meta])
-        > time
-        + span,
+      .post-tag,
+      .changelog-version,
       [data-changelog-version],
       [data-changelog-meta] li > a,
       [data-post-meta] time + a,
@@ -70,12 +60,7 @@
     color: var(--foreground);
   }
 
-  &
-    :is(
-      [data-post-card] li > a,
-      [data-changelog-layout="cards"] ul[aria-label] a,
-      [data-post-meta] time + a
-    ):hover {
+  & :is(.post-tag, [data-post-meta] time + a):hover {
     background: var(--border);
     color: var(--foreground);
   }
@@ -88,17 +73,15 @@
   /* One small radius for everything with an edge. */
   &
     :where(
-      .page-actions-copy-button,
-      .page-actions-menu-button,
+      .page-actions .btn,
       .page-actions-menu,
       .blog-index input,
-      [data-post-media],
-      #content article > div:not([data-post-media]) > img,
+      .image-outline:not([data-notra-image="avatar"]),
       .callout,
       .tabs,
       .card,
       .frame > div,
-      #header ~ div > details,
+      [data-mobile-toc],
       :is(#pagination, #related-posts) a,
       [data-changelog-layout="cards"] article
     ),
@@ -110,14 +93,12 @@
   }
 
   /* The two halves of the button meet in a straight line. */
-  & #content .page-actions-copy-button:not(:only-child) {
-    border-start-end-radius: 0;
-    border-end-end-radius: 0;
+  & .page-actions-copy-button:not(:only-child) {
+    border-radius: var(--relay-radius) 0 0 var(--relay-radius);
   }
 
-  & #content :not(:only-child) > .page-actions-menu-button {
-    border-start-start-radius: 0;
-    border-end-start-radius: 0;
+  & :not(:only-child) > .page-actions-menu-button {
+    border-radius: 0 var(--relay-radius) var(--relay-radius) 0;
   }
 
   /* Shell */
@@ -132,7 +113,7 @@
   }
 
   & #topbar-cta-button > a,
-  & #navbar:has(#topbar-cta-button) #mobile-nav > div > a:last-child {
+  & #mobile-nav .btn-primary {
     border-radius: 999px;
     background: var(--foreground);
     color: var(--background);
@@ -178,7 +159,7 @@
     }
   }
 
-  & :is(.page-actions-copy-button, .page-actions-menu-button) {
+  & .page-actions .btn {
     border: 0;
     background: var(--muted);
   }
@@ -205,7 +186,7 @@
   }
 
   /* Without a border, a white image needs a little shade to show its edge. */
-  & :is([data-post-media], #content article > div:not([data-post-media]) > img),
+  & .image-outline:not([data-notra-image="avatar"]),
   & .mdx-content img {
     outline: 0;
     filter: brightness(0.97);
@@ -523,7 +504,7 @@
       .tabs,
       .card,
       .frame > div,
-      #header ~ div > details,
+      [data-mobile-toc],
       :is(#pagination, #related-posts) a,
       [data-changelog-layout="cards"] article
     ) {
@@ -573,12 +554,7 @@
     padding-block: 0 6rem;
   }
 
-  & [data-changelog-version],
-  &[data-notra-area="changelog"]
-    article
-    > div:not([data-changelog-meta])
-    > time
-    + span {
+  & :is([data-changelog-version], .changelog-version) {
     text-transform: none;
   }
 
@@ -657,11 +633,11 @@
       width: calc(50% - var(--relay-half) * 2);
     }
 
-    & [data-changelog-layout] :is(article > div > img, .mdx-content) {
+    & [data-changelog-layout] :is(.image-outline, .mdx-content) {
       margin-left: calc(50% + var(--relay-half) / 2);
     }
 
-    & [data-changelog-layout] article > div > img {
+    & [data-changelog-layout] .image-outline {
       width: calc(50% - var(--relay-half) / 2);
       margin-block: 0 1.5rem;
     }
